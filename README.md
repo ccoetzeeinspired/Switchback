@@ -1,15 +1,23 @@
-# Switchback 1.0
+# Switchback 1.0.1
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
 ![Saltwater loop in chase view with the pace partner](docs/chase.png)
+
+## Seeing the gradient
+
+Choose **Ride → Summit sampler · 400 m → Terrain → Start demo** with the trainer disconnected. The road climbs to 10%, crests and descends at up to 10%. Try chase view to see the rider rise out of the saddle under cadence and tuck on faster descents. Press C on desktop or tap Camera to change views. A steadier horizon and deeper roadside cuttings make slope changes more visible. This 3D update leaves trainer commands and speed calculations unchanged.
+
+| +10% climb | −10% descent |
+| --- | --- |
+| ![Standing on the pedals](docs/climb.png) | ![Descending in a tuck](docs/descent.png) |
 
 ## What's in 1.0
 
 - **Today** shows the previous seven days, a weekly goal, milestones and a suggested session. Complete a spotlight course in stages of up to about 15 km. Only finished trainer stages advance that progress.
 - **Train** includes nine FTP-based routines, a custom editor, ZWO import, a self-paced assessment and a capped ramp. Choose an eight-week plan for endurance, climbing or speed with two to five sessions per week. Suggestions use local rules and recent load. These are estimates. Assessments never update your FTP automatically.
 - **Describe a workout** accepts short, explicit instructions. Try “5 min at 55%, 4 x 2 min at 90% with 1 min at 50%, 3 min at 50%”. Watts are converted to a fraction of your current FTP. Include a duration and intensity for each step. ZWO supports steady efforts, warm-ups, cooldowns, ramps and interval repeats. Check the preview before starting.
-- **Ride** adds five courses, animated cyclists, three camera views, light, mist, rain and optional audio. A pace partner rides at your chosen power. Following within 12 m can reduce simulated drag. The 2D fallback omits the partner. Mark laps manually and follow your position on the mini-map for GPX courses.
+- **Ride** adds six courses, animated cyclists, three camera views, light, mist, rain and optional audio. A pace partner rides at your chosen power. Following within 12 m can reduce simulated drag. The 2D fallback omits the partner. Mark laps manually and follow your position on the mini-map for GPX courses.
 - **Log** lets you inspect second-by-second power, cadence, speed, grade and optional sensors. Export TCX for activities or CSV for analysis. Normalised power uses 30-second rolling averages and fourth powers. Load is active hours × 100 × (normalised power / FTP)². Short rides under 30 seconds have no load estimate. Demo records stay out of weekly totals and records.
 - **Sensors** on Android pairs optional Bluetooth heart rate, crank cadence and a separate comparison power meter. Stale external cadence falls back to trainer cadence. Trainer power remains the recording source.
 
@@ -76,7 +84,7 @@ The public checkout includes no personal GPX, ride recordings, credentials, sign
 - assets/app.js handles route parsing, ride control and the simulation loop. assets/studio.js covers profile, physics, media and recording.
 - src/world.js builds the 3D road with Three.js. assets/road.js provides a 2D fallback. The Three.js licence is in assets/three-LICENSE.txt.
 - assets/engine.js provides deterministic ride and training calculations. assets/release.js connects the home dashboard, trainer data, training library and analytics. src/cyclist.js animates riders.
-- Node unit tests cover physics, long simulations, metrics, plans and workout parsing. Five Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
+- Node unit tests cover physics, long simulations, metrics, plans and workout parsing. Six Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
 
 ### Hardware verification still needed
 

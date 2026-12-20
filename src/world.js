@@ -42,6 +42,12 @@ function path(a) {
     x += sin(angle) * ds;
     z -= cos(angle) * ds;
   }
+  // Open the downhill side of steep cuts, using a broad elevation trend.
+  for (let i = 0; i < p.length; i++) {
+    const l = p[max(0, i - 18)],
+      r = p[min(p.length - 1, i + 18)];
+    p[i].relief = T.MathUtils.smoothstep(Math.abs(r.y - l.y), 2, 10);
+  }
   return p;
 }
 function panorama(theme, options) {
@@ -116,7 +122,7 @@ class World {
       alpha: false,
       powerPreference: "high-performance",
     });
-    this.cam = new T.PerspectiveCamera(67, 2, 0.09, 320);
+    this.cam = new T.PerspectiveCamera(56, 2, 0.09, 320);
     this.scene = new T.Scene();
     this.scene.fog = new T.FogExp2(0xf8d9b9, 0.008);
     this.mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
@@ -181,7 +187,16 @@ class World {
         strip(side * 4, side * 4.55, -0.01, -0.03, color("#c3ad86"));
         const ground = color(forest ? "#698849" : "#a6a258").multiplyScalar(0.9 + 0.08 * sin(i * 0.7));
         strip(side * 4.55, side * 6, -0.03, -0.15, ground);
-        const height = (j) => (sea ? -19 : 1 + 5 * sin(j / 17) + 6 * random(floor(j / 6)));
+        const relief = (j) => p[max(0, j)].relief;
+        const height = (j) =>
+          sea
+            ? -19 - 12 * relief(j)
+            : 1 +
+              5 * sin(j / 17) +
+              6 * random(floor(j / 6)) +
+              (side === -1 && (!coast || !waterSide) ? -19 : 7) * relief(j);
+        const ridge = (j) =>
+          28 + 18 * sin(j / 11) + (side === -1 && (!coast || !waterSide) ? -53 : 11) * relief(j);
         quad(
           at(here, side * 6, -0.15),
           at(next, side * 6, -0.15),
@@ -193,11 +208,12 @@ class World {
           quad(
             at(here, side * 28, height(i)),
             at(next, side * 28, height(i + 1)),
-            at(next, side * 90, 28 + 18 * sin((i + 1) / 11)),
-            at(here, side * 90, 28 + 18 * sin(i / 11)),
+            at(next, side * 90, ridge(i + 1)),
+            at(here, side * 90, ridge(i)),
             color(forest ? "#376856" : "#82746a"),
           );
-        if (sea) {
+        const openCut = side === -1 && (!coast || !waterSide) && relief(i) > 0.42;
+        if (sea || openCut) {
           strip(side * 4.58, side * 4.58, 0.58, 0.76, color("#dbd3b5"));
           strip(side * 4.58, side * 4.68, 0.76, 0.76, line);
           quad(
@@ -248,7 +264,7 @@ class World {
         if (random(seed + 0.1) < (forest ? 0.77 : 0.32)) {
           const r = side * (6.8 + random(seed + 6) * 8),
             size = 3 + random(seed + 1) * 8;
-          cone(r, -3, 0.42, size + 3, "#553b2a");
+          cone(r, -6, 0.42, size + 6, "#553b2a");
           for (let j = 0; j < 3; j++)
             cone(
               r,
@@ -322,12 +338,23 @@ class World {
       chase = live && options.camera !== "eyes",
       high = options.camera === "high";
     const position = sample(d),
-      camera = sample(d - (chase ? (high ? 7 : 3.55) : 0));
+      back = chase ? (high ? 7.8 : 4.45) : 0,
+      camera = sample(d - back);
+    // Keep the rider framed and let the road climb through the view.
+    // Smooth over 24 m to avoid pitching on every GPX sample.
+    const slopeAt = (x) => (100 * (sample(x + 14).pos.y - sample(x - 14).pos.y)) / 28;
+    const grade = slopeAt(d),
+      response = T.MathUtils.clamp(grade / 100, -0.2, 0.2) * 0.22;
     this.cam.position.copy(camera.pos);
-    this.cam.position.y += chase ? (high ? 4.15 : 1.95) : 1.53;
+    this.cam.position.y = position.pos.y + (chase ? (high ? 4.15 : 2.04) : 1.53) - back * response;
     const look = sample(d + (chase ? 6 : 14)).pos;
-    look.y += chase ? 0.63 : 0.41;
+    const reach = Math.hypot(look.x - camera.pos.x, look.z - camera.pos.z);
+    const pitch = (chase ? (high ? -0.31 : -0.16) : -0.081) + response;
+    look.y = this.cam.position.y + pitch * reach;
     this.cam.lookAt(look);
+    // Align the distant skyline with the world horizon, including high chase.
+    this.scene.background.offset.y = (pitch + 0.08) * 0.86;
+
     const bank = (p) => max(-0.32, min(0.32, (-p.turn * options.speed ** 2) / 9.81));
     this.player(
       chase && position.pos,
@@ -337,6 +364,8 @@ class World {
       d,
       options.seconds,
       options.rpm,
+      grade,
+      options.speed,
     );
     const gap = options.gap || 0,
       peer = sample(d + gap, -0.42 + 0.36 * max(0, 1 - Math.abs(gap) / 3));
@@ -348,6 +377,8 @@ class World {
       d + gap,
       options.seconds,
       options.paceRPM,
+      slopeAt(d + gap),
+      (options.paceRPM || 0) / 11,
     );
     this.weather(this.cam, options);
     this.renderer.render(this.scene, this.cam);

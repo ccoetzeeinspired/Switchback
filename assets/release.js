@@ -700,7 +700,18 @@ Engine.workouts
   .slice(0, 9)
   .forEach(([name, desc], i) => (add("option", $("routine"), name + " · " + desc).value = i));
 $("routine").value = 1;
-book.unshift(...routeLibrary.map(localRoute));
+// A short course for seeing a crest and both riding positions without a long lead-in.
+book.unshift(...routeLibrary.map(localRoute), {
+  ...makeRoute(
+    "Summit sampler · 400 m",
+    "Mountains",
+    400,
+    [0, 0, 0, 0, 0.4, 1.6, 3.4, 5.4, 7.4, 9, 9.6, 9, 7.4, 5.4, 3.4, 1.6, 0.4, 0, 0, 0, 0],
+  ),
+  stock: true,
+  key: "stockSummit",
+  origin: "Flat start · 10% climb · 10% descent",
+});
 populate();
 setInterval(() => {
   if (!inRide) {

@@ -35,6 +35,7 @@ export function rider(scene, jersey) {
     skin = 0xc97952,
     white = 0xfff6db;
   scene.add(bike);
+  bike.name = "rider";
   const rear = V(0, 0.35, 0.43),
     front = V(0, 0.35, -0.59),
     hub = V(0, 0.295, 0),
@@ -73,25 +74,43 @@ export function rider(scene, jersey) {
   });
   const hip = V(0, 1.087, 0.094),
     shoulder = V(0, 1.415, -0.34);
-  oval(bike, hip, [0.176, 0.147, 0.16], rubber);
-  const top = oval(bike, hip.clone().lerp(shoulder, 0.6), [0.203, 0.325, 0.144], jersey);
-  top.rotation.x = -0.905;
-  const stripe = oval(bike, hip.clone().lerp(shoulder, 0.46), [0.201, 0.041, 0.148], white);
-  stripe.rotation.x = -0.905;
-  bar(bike, shoulder, V(0, 1.52, -0.415), 0.073, skin);
-  oval(bike, V(0, 1.525, -0.45), [0.108, 0.124, 0.12], skin);
-  oval(bike, V(0, 1.597, -0.444), [0.129, 0.095, 0.159], white).rotation.x = -0.2;
+  const shorts = oval(bike, hip, [0.176, 0.144, 0.16], rubber);
+  shorts.name = "shorts";
+  const top = oval(bike, hip, [0.203, 0.325, 0.144], jersey);
+  const stripe = oval(bike, hip, [0.201, 0.041, 0.148], white);
+  const neck = add(bike, tube, skin);
+  const head = new T.Group();
+  bike.add(head);
+  head.name = "head";
+  oval(head, V(0, 0, 0), [0.108, 0.124, 0.12], skin);
+  oval(head, V(0, 0.072, 0.006), [0.129, 0.095, 0.159], white).rotation.x = -0.2;
   for (const x of [-0.055, 0, 0.055])
-    oval(bike, V(x, 1.64, -0.414), [0.014, 0.045, 0.12], rubber).rotation.x = -0.2;
-  const legs = [];
+    oval(head, V(x, 0.115, 0.036), [0.014, 0.045, 0.12], rubber).rotation.x = -0.2;
+  const legs = [],
+    arms = [];
   for (const side of [-1, 1]) {
     let s = V(side * 0.178, 1.407, -0.33),
       elbow = V(side * 0.239, 1.161, -0.358),
       grip = V(side * 0.2, 0.888, -0.602);
-    bar(bike, s, elbow, 0.054, skin);
-    bar(bike, elbow, grip, 0.043, skin);
-    bar(bike, s, s.clone().lerp(elbow, 0.57), 0.068, jersey);
-    oval(bike, s, [0.071, 0.07, 0.074], jersey);
+    const upper = add(bike, tube, skin),
+      fore = add(bike, tube, skin),
+      sleeve = add(bike, tube, jersey);
+    const cap = oval(bike, s, [0.071, 0.07, 0.074], jersey);
+    arms.push(() => {
+      s.copy(shoulder);
+      s.x += side * 0.178;
+      const reach = grip.clone().sub(s);
+      const bend = V(side * 0.144, reach.z, -reach.y);
+      bend.addScaledVector(reach, -bend.dot(reach) / reach.lengthSq()).normalize();
+      elbow
+        .copy(s)
+        .lerp(grip, 0.5)
+        .addScaledVector(bend, Math.sqrt(Math.max(0, 0.353 ** 2 - reach.lengthSq() / 4)));
+      cap.position.copy(s);
+      link(upper, s, elbow, 0.054);
+      link(fore, elbow, grip, 0.043);
+      link(sleeve, s, s.clone().lerp(elbow, 0.57), 0.068);
+    });
     oval(bike, grip, [0.045, 0.047, 0.071], rubber);
     bar(bike, V(side * 0.2, 0.85, -0.53), grip, 0.02, rubber);
     bar(bike, grip, V(side * 0.2, 0.69, -0.485), 0.018, rubber);
@@ -103,16 +122,23 @@ export function rider(scene, jersey) {
     const knee = oval(bike, joint, [0.061, 0.071, 0.061], skin);
     const shoe = oval(bike, hub, [0.05, 0.05, 0.132], white);
     legs.push((phase) => {
+      joint.copy(hip);
+      joint.x += side * 0.1;
       const ankle = V(
         side * 0.105,
         0.39 + side * 0.17 * Math.cos(phase),
         0.036 + side * 0.17 * Math.sin(phase),
       );
       const pedal = V(side * 0.105, ankle.y - 0.095, ankle.z - 0.036);
+      // Lift the heel through the standing downstroke. Keep the pedal on its crank circle.
+      const heel = standing * (0.5 - 0.5 * side * Math.cos(phase));
+      ankle.y += 0.048 * heel;
+      ankle.z += 0.025 * heel;
+      shoe.rotation.x = -0.4 * heel;
       const mid = joint.clone().lerp(ankle, 0.5),
         axis = ankle.clone().sub(joint);
       // Equal-length femur and shin, knee bent towards the front wheel.
-      const offset = Math.sqrt(Math.max(0, 0.45 ** 2 - axis.lengthSq() / 4));
+      const offset = Math.sqrt(Math.max(0, 0.475 ** 2 - axis.lengthSq() / 4));
       const k = mid.add(V(0, -axis.z, axis.y).normalize().multiplyScalar(offset));
       link(thigh, joint, k, 0.076);
       link(shin, k, ankle, 0.049);
@@ -120,22 +146,47 @@ export function rider(scene, jersey) {
       link(crank, V(side * 0.105, 0.295, 0), pedal, 0.015);
       knee.position.copy(k);
       shoe.position.copy(pedal);
-      shoe.position.y += 0.045;
+      shoe.position.y += 0.045 + 0.019 * heel;
     });
   }
   let angle = 0,
-    prev = null;
-  return function move(pos, yaw, tilt, bank, d, t, rpm) {
+    prev = null,
+    standing = 0,
+    tuck = 0;
+  return function move(pos, yaw, tilt, bank, d, t, rpm, grade, speed) {
     bike.visible = !!pos;
     if (!pos) {
       prev = null;
       return;
     }
     bike.position.copy(pos);
-    bike.rotation.set(tilt, -yaw, bank, "YXZ");
+
     let dt = prev === null ? 0 : Math.max(0, Math.min(0.2, t - prev));
+    const blend = prev === null || t < prev ? 1 : 1 - Math.exp(-dt * 3);
+    const smooth = T.MathUtils.smoothstep;
+    standing += (smooth(grade, 4, 9) * smooth(rpm, 5, 35) - standing) * blend;
+    tuck += (smooth(-grade, 2.5, 8) * smooth(speed, 3, 9) - tuck) * blend;
     prev = t;
     angle = (angle + (rpm * Math.PI * dt) / 30) % (2 * Math.PI);
+    // Move weight over the crank as the bike rocks beneath the rider.
+    const rock = standing * Math.sin(angle) * 0.056;
+    bike.rotation.set(tilt, -yaw, bank + rock, "YXZ");
+    shadow.rotation.z = -rock;
+    hip.set(
+      rock * 1.28,
+      1.087 + standing * (0.112 - 0.018 * Math.cos(2 * angle)),
+      0.094 - 0.132 * standing + 0.027 * tuck,
+    );
+    const lean = 0.905 - 0.112 * standing + 0.421 * tuck;
+    shoulder.copy(hip).add(V(rock * 0.54, 0.544 * Math.cos(lean), -0.544 * Math.sin(lean)));
+    shorts.position.copy(hip);
+    top.position.copy(hip).lerp(shoulder, 0.6);
+    stripe.position.copy(hip).lerp(shoulder, 0.46);
+    top.rotation.x = stripe.rotation.x = -lean;
+    head.position.copy(shoulder).add(V(0, 0.11 - 0.041 * tuck, -0.11 - 0.025 * tuck));
+    head.rotation.x = -0.1 * tuck;
+    link(neck, shoulder, head.position, 0.073);
+    arms.forEach((f) => f());
     legs.forEach((f) => f(angle));
     wheels.forEach((w) => (w.rotation.x = -d / 0.336));
   };

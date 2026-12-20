@@ -34,7 +34,7 @@ if(!(Test-Path $key)){
 Invoke-BuildStep apksigner.bat sign --ks $key --ks-pass "file:$t\keypass" --out Switchback.apk out/aligned.apk
 Invoke-BuildStep apksigner.bat verify --verbose Switchback.apk
 # The secondary APK uses the same signing key and data directory. Only this variant can open a LAN socket.
-$xml=(Get-Content AndroidManifest.xml -Raw).Replace('<uses-sdk','<uses-permission android:name="android.permission.INTERNET"/><uses-sdk').Replace('versionName="1.0"','versionName="1.0-lan"')
+$xml=(Get-Content AndroidManifest.xml -Raw).Replace('<uses-sdk','<uses-permission android:name="android.permission.INTERNET"/><uses-sdk').Replace('versionName="1.0.1"','versionName="1.0.1-lan"')
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'out/AndroidManifest.xml'),$xml,[Text.UTF8Encoding]::new($false))
 Invoke-BuildStep aapt2 link -I $jar --manifest out/AndroidManifest.xml -A assets -o out/lan.apk out/res.zip
 Invoke-BuildStep jar uf out/lan.apk -C out classes.dex
