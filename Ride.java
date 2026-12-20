@@ -17,6 +17,29 @@ import org.json.JSONObject;
 public class Ride extends Activity {
 
   WebView web;
+  final ClickPair clicks = new ClickPair(this);
+
+  @JavascriptInterface
+  public void controllers(boolean enable) {
+    h.post(() -> {
+      if (!enable) {
+        clicks.stop();
+        return;
+      }
+      if (!foreground) return;
+      String[] needs =
+        Build.VERSION.SDK_INT >= 31
+          ? new String[] { "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT" }
+          : new String[] { "android.permission.ACCESS_FINE_LOCATION" };
+      for (String permission : needs)
+        if (checkSelfPermission(permission) != 0) {
+          requestPermissions(needs, 3);
+          return;
+        }
+      clicks.pair();
+    });
+  }
+
   Button pair;
   LinearLayout banner;
 
@@ -48,7 +71,7 @@ public class Ride extends Activity {
     banner.setOrientation(LinearLayout.VERTICAL);
     banner.setPadding(dp(18), dp(12), dp(18), dp(8));
     TextView title = new TextView(this);
-    title.setText("Switchback    ·    v0.4");
+    title.setText("Switchback    ·    v0.5");
     title.setTextSize(21);
     title.setTypeface(Typeface.DEFAULT_BOLD);
     title.setTextColor(0xff103b35);
@@ -263,6 +286,19 @@ public class Ride extends Activity {
   }
 
   public void onRequestPermissionsResult(int c, String[] p, int[] result) {
+    if (c == 3) {
+      if (result.length == 0) {
+        msg("Click permissions cancelled.");
+        return;
+      }
+      for (int r : result)
+        if (r != 0) {
+          msg("Allow Bluetooth access for Click pairing in Android settings.");
+          return;
+        }
+      clicks.pair();
+      return;
+    }
     if (c != 2) return;
     if (result.length == 0) {
       failed("Permission request cancelled.");
@@ -621,6 +657,7 @@ public class Ride extends Activity {
   }
 
   protected void onDestroy() {
+    clicks.dispose();
     h.removeCallbacks(watchdog);
     close("Closed");
     super.onDestroy();

@@ -1,0 +1,96 @@
+#clickPanel {
+  border: 1px solid #cbdbce;
+  border-radius: 16px;
+  padding: 7px 14px;
+  margin: 10px 0;
+  background: #fff;
+}
+#clickCount {
+  float: right;
+  font-size: 13px;
+  line-height: 22px;
+  color: #326557;
+}
+#clickPanel .row {
+  margin: 8px 0;
+}
+#hands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.clickHand {
+  border-radius: 14px;
+  background: #eef0e9;
+  padding: 10px 8px;
+}
+.clickHand.online {
+  background: #ddefdf;
+}
+.clickHand p {
+  font-size: 12px;
+  min-height: 34px;
+  margin: 4px 0;
+}
+.clickKeys {
+  display: flex;
+  gap: 3px;
+}
+.clickKeys b {
+  border-radius: 7px;
+  background: white;
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  line-height: 30px;
+}
+.clickKeys .pressed {
+  background: #ff763b;
+  color: #152e28;
+}
+#lastPress {
+  font-weight: 600;
+  color: #275e50;
+}
+#bindings select {
+  width: 65%;
+  font-size: 14px;
+}
+#clickLive {
+  font-size: 11px;
+  background: #103b35;
+  color: white;
+  white-space: nowrap;
+  border-radius: 8px;
+  padding: 3px 7px;
+}
+#clickLive.missing {
+  background: #ffdda5;
+  color: #103b35;
+}
+#clickReadout {
+  position: absolute;
+  top: 65px;
+  left: 12px;
+  background: #0e362fe8;
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+@media (max-width: 365px) {
+  #clickPanel {
+    padding: 7px;
+  }
+  #clickPanel button {
+    font-size: 12px;
+    padding: 11px 7px;
+  }
+  .clickKeys b {
+    font-size: 13px;
+  }
+  #live #mode {
+    font-size: 12px;
+  }
+}

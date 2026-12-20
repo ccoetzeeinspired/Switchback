@@ -1,10 +1,10 @@
 {
   "name": "switchback-ride",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "bundle": "esbuild src/world.js --bundle --minify --outfile=assets/world.js --target=chrome84",
-    "test": "node -e \"require('fs').mkdirSync('out',{recursive:true});require('fs').appendFileSync('assets/personal.js','')\" && npm run bundle && node test.cjs && node advanced.cjs"
+    "test": "node -e \"require('fs').mkdirSync('out',{recursive:true});require('fs').appendFileSync('assets/personal.js','')\" && npm run bundle && node test.cjs && node advanced.cjs && node clicks.cjs"
   },
   "dependencies": {
     "three": "0.160.1"

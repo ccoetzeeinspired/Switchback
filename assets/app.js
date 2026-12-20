@@ -366,6 +366,7 @@ function startRide() {
   $("live").hidden = false;
   $("place").append($("world"));
   buttons();
+  clickPage = 0;
   toolbar();
   recordStart();
   window.scrollTo(0, 0);
@@ -385,6 +386,7 @@ function resume() {
 }
 function pauseRide() {
   if (!running) return;
+  clearClickCommand();
   running = false;
   $("video").pause();
   $("ack").textContent = "Paused";
@@ -475,6 +477,7 @@ function render(dt) {
   );
   showScene(a, view ? dist % a.len : Math.min(dist, a.len), grade);
   graph(a.heights, progress);
+  clickOverlay();
 }
 function tick() {
   if (!running) return;
@@ -496,6 +499,7 @@ function finish(discard) {
   testRoute = null;
   $("gradient").hidden = true;
   inRide = false;
+  clickOverlay();
   $("home").hidden = false;
   $("live").hidden = true;
   buttons();

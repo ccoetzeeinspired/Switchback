@@ -16,7 +16,7 @@ function Invoke-BuildStep($program){ & $program @args; if($LASTEXITCODE){throw "
 Invoke-BuildStep npm.cmd run bundle
 if(!(Test-Path assets/personal.js)){New-Item -ItemType File assets/personal.js | Out-Null}
 New-Item -ItemType Directory -Force out | Out-Null
-Invoke-BuildStep javac -encoding UTF-8 --release 8 -classpath $jar -d out Ride.java
+Invoke-BuildStep javac -encoding UTF-8 --release 8 -classpath $jar -d out Ride.java ClickInput.java ClickPair.java
 New-Item -ItemType Directory -Force out/tests | Out-Null
 Invoke-BuildStep javac -encoding UTF-8 -classpath out -d out/tests TestFrames.java
 Invoke-BuildStep java -cp 'out;out/tests' local.switchback.ride.TestFrames

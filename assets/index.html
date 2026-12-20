@@ -258,7 +258,7 @@
         padding: 10px;
       }
     }</style
-  ><link rel="stylesheet" href="studio.css" />
+  ><link rel="stylesheet" href="studio.css" /><link rel="stylesheet" href="clicks.css" />
   <header>
     <strong
       ><svg viewBox="0 0 70 42" width="39">
@@ -273,6 +273,25 @@
       <button onclick="tab(0)">Routes</button><button onclick="tab(1)">Workouts</button
       ><button onclick="tab(2)">Ride log</button><button onclick="tab(3)">Rider</button>
     </nav>
+    <details id="clickPanel" hidden>
+      <summary>Click V2 <span id="clickCount">Pair controllers</span></summary>
+      <p>Tap Find Clicks, then wake each controller. Pair the KICKR separately.</p>
+      <div class="row">
+        <button class="wide dark" id="clickFind" onclick="native.controllers(true)">Find Clicks</button>
+        <button id="clickStop" onclick="native.controllers(false)">Disconnect</button>
+      </div>
+      <div id="hands"></div>
+      <p id="lastPress" role="status">Test any button here. This screen never changes resistance.</p>
+      <details>
+        <summary>Button settings</summary>
+        <p>
+          Harder and Easier move one gear in Terrain or adjust ERG by 5 W. Quick tests keep fixed
+          targets. Resume is always on screen.
+        </p>
+        <div id="bindings"></div>
+        <button onclick="restoreClicks()">Restore defaults</button>
+      </details>
+    </details>
     <div id="plan">
       <h1 id="heading">Where to today?</h1>
       <div id="library">
@@ -432,14 +451,17 @@
   <div id="world" class="scene">
     <canvas id="road" width="840" height="390"></canvas><canvas id="gl" hidden></canvas
     ><video id="video" playsinline muted preload="metadata" hidden></video
-    ><span class="tag" id="title"></span><b id="gradient" hidden></b>
+    ><span class="tag" id="title"></span><b id="gradient" hidden></b
+    ><span id="clickReadout" hidden></span>
     <div class="panel">
       <div class="row" id="rideInfo"></div>
       <canvas width="800" height="100" id="profile"></canvas>
     </div>
   </div>
   <div id="live" hidden>
-    <div class="row"><strong id="mode"></strong><strong id="timer"></strong></div>
+    <div class="row">
+      <strong id="mode"></strong><span id="clickLive" hidden></span><strong id="timer"></strong>
+    </div>
     <div id="place"></div>
     <div id="console">
       <section class="row center">
@@ -467,4 +489,5 @@
   <script src="road.js"></script>
   <script src="studio.js"></script>
   <script src="app.js"></script>
+  <script src="clicks.js"></script>
 </html>

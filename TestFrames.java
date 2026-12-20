@@ -2,6 +2,57 @@ package local.switchback.ride;
 
 class TestFrames {
 
+  static byte[] buttonFrame(int pressed) {
+    int bits = 0xffff ^ pressed;
+    return new byte[] {
+      35,
+      8,
+      (byte) ((bits & 127) | 128),
+      (byte) (((bits >> 7) & 127) | 128),
+      (byte) (bits >> 14),
+    };
+  }
+
+  static void check(int actual, int expected) {
+    if (actual != expected) throw new AssertionError(actual + " != " + expected);
+  }
+
+  static void clickTest() {
+    check(ClickInput.side(new byte[] { 11 }), 0);
+    check(ClickInput.side(new byte[] { 10 }), 1);
+    check(ClickInput.side(new byte[] { 8 }), -1);
+    check(ClickInput.side(null), -1);
+    check(ClickInput.buttons(new byte[] { 35, 8, -1, -1, -1, -1, -1 }), -1);
+    check(ClickInput.buttons(new byte[] { 25, 8, 0 }), -1);
+    check(ClickInput.buttons(new byte[] { 35, 8, -1, -1, -1, -1, 15 }), 0);
+    check(ClickInput.buttons(new byte[] { 35, 8, -1, -33, -1, -1, 15 }), 512);
+    int[] raw = { 1, 2, 4, 8, 16, 32, 64, 128, 256, 4096 };
+    ClickInput l = new ClickInput(),
+      r = new ClickInput();
+    for (int i = 0; i < raw.length; i++) {
+      int m = ClickInput.buttons(buttonFrame(raw[i]));
+      check(m, 1 << i);
+      check(l.accept(0, m) + r.accept(1, m), 1 << i);
+      for (int j = 0; j < 12; j++) check(l.accept(0, m) + r.accept(1, m), 0);
+      check(l.accept(0, 0) + r.accept(1, 0), 0);
+    }
+    // Overlapping shifters, followed by the relayed +, then staggered releases.
+    check(r.accept(1, 512), 512);
+    check(l.accept(0, 256), 256);
+    check(l.accept(0, 768), 0);
+    check(l.accept(0, 512), 0);
+    check(r.accept(1, 0), 0);
+    check(l.accept(0, 0), 0);
+    check(l.accept(0, 1), 1);
+    check(l.accept(0, 3), 2);
+    check(l.accept(0, 1), 0);
+    check(l.accept(0, -1), 0);
+    check(l.accept(0, 1), 0);
+    l.clear();
+    check(l.accept(0, 1), 1);
+    System.out.println("Click V2 frame and relay tests passed");
+  }
+
   public static void main(String[] args) {
     if (
       !java.util.Arrays.equals(Frames.control(17, 1700), new byte[] { 17, 0, 0, -44, -2, 50, 40 })
@@ -25,6 +76,7 @@ class TestFrames {
     for (int i = 0; i < full.length; i++) if (
       Frames.power(java.util.Arrays.copyOf(full, i)) != -1
     ) throw new AssertionError();
+    clickTest();
     System.out.println("FTMS frame tests passed");
   }
 }
