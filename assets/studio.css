@@ -1,0 +1,313 @@
+body {
+  padding: 0 14px 16px;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  font-size: 14px;
+}
+summary {
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 5px 0;
+}
+nav {
+  margin: 4px 0 14px;
+}
+nav button {
+  white-space: nowrap;
+}
+h1 {
+  font-size: 27px;
+  margin: 14px 2px;
+}
+select {
+  background: #e6eae0;
+  color: #103b35;
+  border: none;
+  border-radius: 12px;
+  font: 600 15px Arial;
+  padding: 13px 8px;
+  width: 100%;
+  min-width: 0;
+}
+#library .row {
+  margin: 8px 0;
+}
+#library button {
+  white-space: nowrap;
+}
+#library select {
+  flex: 1;
+  background: #103b35;
+  color: white;
+}
+#check {
+  padding: 9px 15px;
+}
+#routeCard h2 {
+  margin: 0;
+}
+#eta {
+  white-space: nowrap;
+}
+#styleCard details,
+#parts,
+#work details {
+  border-top: 1px solid #dce4db;
+  margin-top: 12px;
+  padding-top: 9px;
+}
+#parts .row {
+  margin-top: 9px;
+}
+#splits button {
+  margin: 4px 2px;
+  padding: 9px;
+  font-size: 13px;
+}
+#map {
+  width: 100%;
+  background: #e8eee5;
+  border-radius: 14px;
+  margin: 6px 0 10px;
+}
+#climbStats div,
+#fitness div {
+  flex: 1;
+}
+#climbStats {
+  padding-top: 8px;
+}
+#climbStats small,
+#fitness small {
+  font-size: 10px;
+  margin: 0 0 3px;
+}
+#gl,
+#video,
+#road {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2/1;
+  object-fit: cover;
+}
+#video {
+  background: #16231e;
+}
+#film {
+  width: 100%;
+  margin: 6px 0;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fields input,
+.fields select,
+#parts input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+}
+label {
+  line-height: 1.3;
+}
+#zones div {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+#intervals {
+  height: 144px;
+  margin: 10px 0;
+}
+.zonestrip {
+  display: flex;
+  gap: 2px;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+#history button {
+  margin: 5px 6px 0 0;
+}
+#history h2 {
+  overflow-wrap: anywhere;
+}
+#history canvas {
+  width: 100%;
+  background: #103b35;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+#history .summary {
+  background: #103b35;
+  color: white;
+}
+#history summary {
+  font-size: 14px;
+}
+#fitness {
+  font-size: 16px;
+  text-align: center;
+  background: #e6eae0;
+  border-radius: 16px;
+  padding: 10px 5px;
+  margin: 6px 0;
+}
+#feedback {
+  font-size: 12px;
+  min-height: 16px;
+}
+#live .big {
+  font-size: clamp(26px, 8vw, 42px);
+}
+#live #mode {
+  font-size: 14px;
+}
+#live #console {
+  display: contents;
+}
+#details {
+  margin: 5px 0;
+}
+#live #pause {
+  margin-top: 6px;
+}
+@media (max-height: 800px) {
+  #live #gl,
+  #live #road,
+  #live #video {
+    height: min(25vh, 160px);
+  }
+  #live .panel {
+    padding: 7px 13px;
+  }
+  #live #profile {
+    height: 32px;
+  }
+  #live section {
+    padding: 10px;
+  }
+  #live button {
+    min-height: 42px;
+    padding: 11px;
+  }
+  #live #fitness {
+    padding: 6px;
+  }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  body {
+    max-width: 940px;
+  }
+  #plan:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 8px 16px;
+  }
+  #plan > * {
+    grid-column: 1;
+    margin: 4px 0;
+  }
+  #plan #preview {
+    grid-column: 2;
+    grid-row: 1/5;
+  }
+  #plan #launch {
+    grid-column: 2;
+    grid-row: 5/7;
+  }
+  #plan #routeCard {
+    grid-column: 1;
+  }
+  #plan #styleCard {
+    grid-column: 1;
+  }
+  #live:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(265px, 35%);
+    gap: 0 10px;
+    padding: 4px 0;
+  }
+  #live > :first-child {
+    grid-column: 1;
+    height: 24px;
+  }
+  #live #console {
+    display: block;
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: start;
+  }
+  #live #place {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+  }
+  #live .scene {
+    margin: 0;
+  }
+  #live #gl,
+  #live #road,
+  #live #video {
+    height: calc(100dvh - 129px);
+    min-height: 145px;
+    aspect-ratio: auto;
+  }
+  #live .panel {
+    padding: 7px 12px;
+  }
+  #live #profile {
+    height: 36px;
+  }
+  #live section {
+    padding: 9px 8px;
+    margin: 2px 0;
+  }
+  #live .big {
+    font-size: 30px;
+  }
+  #live small {
+    letter-spacing: 0.6px;
+    font-size: 10px;
+  }
+  #live #fitness {
+    padding: 6px 2px;
+  }
+  #live button {
+    font-size: 13px;
+    min-height: 40px;
+    padding: 10px 5px;
+  }
+  #live #pause {
+    font-size: 16px;
+  }
+  #trim {
+    font-size: 13px;
+  }
+  #details {
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  nav button,
+  #live button {
+    font-size: 12px;
+  }
+  body {
+    padding: 0 9px;
+  }
+  #live small {
+    letter-spacing: 0.5px;
+  }
+}

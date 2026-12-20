@@ -1,0 +1,17 @@
+/out/
+/node_modules/
+/assets/personal.js
+/assets/world.js
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.gpx
+*.fit
+*.tcx
+*.mp4
+*.csv
+*.env
+keypass
+local.properties
+.DS_Store
