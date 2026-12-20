@@ -22,7 +22,7 @@ const { chromium } = require("playwright-core"),
       await run('!inRide&&$("lastPress").textContent.includes("Right")&&document.body.scrollWidth<=360'),
     );
     await p.screenshot({ path: "out/clicks.png" });
-    await run("setStyle(true);startRide();clickPress(1,512)");
+    await run("tab(0);setStyle(true);startRide();clickPress(1,512)");
     await settle();
     assert.equal(await run("gear"), 13);
     await run("clickPress(0,256);clickPress(1,512)");

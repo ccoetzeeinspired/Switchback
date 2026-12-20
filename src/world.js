@@ -1,4 +1,5 @@
 import * as T from "three";
+import { rider, environment } from "./cyclist.js";
 const { sin, cos, PI, max, min, floor } = Math;
 const random = (i) => {
   let v = sin(i * 471.813 + 48) * 21341;
@@ -43,7 +44,7 @@ function path(a) {
   }
   return p;
 }
-function panorama(theme) {
+function panorama(theme, options) {
   const el = document.createElement("canvas");
   el.width = 2048;
   el.height = 1024;
@@ -88,6 +89,21 @@ function panorama(theme) {
     c.fillStyle = i % 3 ? "#fdf4b635" : "#1e718633";
     c.fillRect(2048 * random(i), 568 + random(i + 3) * 320, random(i + 8) * 112, 2);
   }
+  if (options.light === "blue") {
+    c.fillStyle = "#193663a8";
+    c.fillRect(0, 0, 2048, 1024);
+    for (let i = 0; i < 180; i++) {
+      c.fillStyle = "rgba(255,246,208,.67)";
+      c.fillRect(random(i + 174) * 2048, random(i + 310) * 320, 2.5, 2.5);
+    }
+  } else if (options.light === "day") {
+    c.fillStyle = "#a5e7f85c";
+    c.fillRect(0, 0, 2048, 1024);
+  }
+  if (options.weather !== "clear") {
+    c.fillStyle = options.weather === "mist" ? "#abbcc8de" : "#607a8bb5";
+    c.fillRect(0, 0, 2048, 1024);
+  }
   let t = new T.CanvasTexture(el);
   t.colorSpace = T.SRGBColorSpace;
   return t;
@@ -106,6 +122,9 @@ class World {
     this.mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
     this.mesh = new T.Mesh(new T.BufferGeometry(), this.mat);
     this.scene.add(this.mesh);
+    this.weather = environment(this.scene);
+    this.leader = rider(this.scene, 0x11bcaa);
+    this.player = rider(this.scene, 0xff4f13);
     el.addEventListener("webglcontextlost", () => {
       this.failed = true;
     });
@@ -127,9 +146,18 @@ class World {
     const asphalt = color("#424751"),
       line = color("#fff8dc"),
       gold = color("#ffd580");
-    for (let i = max(0, index - 8); i < min(p.length - 1, index + 102); i++) {
-      const here = p[i],
-        next = p[i + 1];
+    for (let i = index - 8; i < min(p.length - 1, index + 102); i++) {
+      const roadPoint = (j) =>
+        j >= 0
+          ? p[j]
+          : {
+              ...p[0],
+              x: p[0].x + (p[1].x - p[0].x) * j,
+              y: p[0].y + (p[1].y - p[0].y) * j,
+              z: p[0].z + (p[1].z - p[0].z) * j,
+            };
+      const here = roadPoint(i),
+        next = roadPoint(i + 1);
       const at = (q, r, h = 0, f = 0) => [
         q.x + r * cos(q.a) + f * sin(q.a),
         q.y + h,
@@ -253,14 +281,18 @@ class World {
     this.mesh.geometry = buffer(points, colors);
     this.index = index;
   }
-  draw(a, d) {
+  draw(a, d, options = { light: "gold", weather: "clear" }) {
     if (this.failed) throw Error("WebGL lost");
     if (a !== this.a) {
       this.a = a;
       this.path = path(a);
       this.index = -100;
+    }
+    const sky = a.type + options.light + options.weather;
+    if (this.sky !== sky) {
+      this.sky = sky;
       this.scene.background?.dispose();
-      this.scene.background = panorama(a.type);
+      this.scene.background = panorama(a.type, options);
     }
     const el = this.renderer.domElement,
       w = el.clientWidth,
@@ -271,21 +303,53 @@ class World {
       this.renderer.setSize(floor(w * scale), floor(h * scale), false);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
-    let i = floor(d / 3),
-      t = d / 3 - i;
+    let i = floor(d / 3);
     if (i < this.index || i >= this.index + 18) this.rebuild(i);
-    let pos = (j) => {
-      let l = this.path[i + j],
-        r = this.path[i + j + 1];
-      return new T.Vector3(l.x - cos(l.a) * 1.58, l.y + 1.53, l.z - sin(l.a) * 1.58).lerp(
-        new T.Vector3(r.x - cos(r.a) * 1.58, r.y + 1.53, r.z - sin(r.a) * 1.58),
-        t,
+    const sample = (meters, lane = -1.58) => {
+      const index = max(0, min(this.path.length - 2, floor(meters / 3)));
+      const l = this.path[index],
+        r = this.path[index + 1],
+        part = meters / 3 - index;
+      const a = l.a + (r.a - l.a) * part;
+      let pos = new T.Vector3(
+        l.x + (r.x - l.x) * part + cos(a) * lane,
+        l.y + (r.y - l.y) * part,
+        l.z + (r.z - l.z) * part + sin(a) * lane,
       );
+      return { pos, a, tilt: Math.atan2(r.y - l.y, 3), turn: (r.a - l.a) / 3 };
     };
-    this.cam.position.copy(pos(0));
-    const look = pos(5);
-    look.y -= 1.12;
+    const live = options.live,
+      chase = live && options.camera !== "eyes",
+      high = options.camera === "high";
+    const position = sample(d),
+      camera = sample(d - (chase ? (high ? 7 : 3.55) : 0));
+    this.cam.position.copy(camera.pos);
+    this.cam.position.y += chase ? (high ? 4.15 : 1.95) : 1.53;
+    const look = sample(d + (chase ? 6 : 14)).pos;
+    look.y += chase ? 0.63 : 0.41;
     this.cam.lookAt(look);
+    const bank = (p) => max(-0.32, min(0.32, (-p.turn * options.speed ** 2) / 9.81));
+    this.player(
+      chase && position.pos,
+      position.a,
+      position.tilt,
+      bank(position),
+      d,
+      options.seconds,
+      options.rpm,
+    );
+    const gap = options.gap || 0,
+      peer = sample(d + gap, -0.42 + 0.36 * max(0, 1 - Math.abs(gap) / 3));
+    this.leader(
+      options.partner && gap > -2 && gap < 140 && d + gap < a.len && peer.pos,
+      peer.a,
+      peer.tilt,
+      bank(peer),
+      d + gap,
+      options.seconds,
+      options.paceRPM,
+    );
+    this.weather(this.cam, options);
     this.renderer.render(this.scene, this.cam);
   }
 }

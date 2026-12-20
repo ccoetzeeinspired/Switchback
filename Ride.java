@@ -17,6 +17,70 @@ import org.json.JSONObject;
 public class Ride extends Activity {
 
   WebView web;
+  private boolean lanEnabled, lanReceiving;
+  final DirectPower wifi = new DirectPower(
+    new DirectPower.Sink() {
+      public void state(String message) {
+        h.post(() -> {
+          if (lanReceiving) {
+            lanReceiving = false;
+            js("lanStatus(" + JSONObject.quote(message) + ")");
+          }
+        });
+      }
+
+      public void power(int watts) {
+        h.post(() -> {
+          if (lanReceiving && foreground) js("lanPower(" + watts + ")");
+        });
+      }
+    }
+  );
+
+  @JavascriptInterface
+  public boolean hasLan() {
+    return lanEnabled;
+  }
+
+  @JavascriptInterface
+  public void localPower(String ip, int port) {
+    h.post(() -> {
+      if (!lanEnabled) return;
+      lanReceiving = !ip.isEmpty() && foreground;
+      if (lanReceiving) wifi.start(ip, port);
+      else {
+        wifi.stop();
+        js("lanStatus('Disconnected')");
+      }
+    });
+  }
+
+  final Sensors sensors = new Sensors(this);
+  int pendingSensor = -1;
+
+  @JavascriptInterface
+  public void sensor(int index, boolean on) {
+    h.post(() -> {
+      if (index < 0 || index > 2 || !foreground) return;
+      if (on) {
+        String[] perms =
+          Build.VERSION.SDK_INT >= 31
+            ? new String[] {
+                "android.permission.BLUETOOTH_SCAN",
+                "android.permission.BLUETOOTH_CONNECT",
+              }
+            : new String[] { "android.permission.ACCESS_FINE_LOCATION" };
+        for (String permission : perms)
+          if (checkSelfPermission(permission) != 0) {
+            pendingSensor = index;
+            requestPermissions(perms, 9);
+            return;
+          }
+      }
+      sensors.toggle(index, on);
+    });
+  }
+
   final ClickPair clicks = new ClickPair(this);
 
   @JavascriptInterface
@@ -68,11 +132,11 @@ public class Ride extends Activity {
       return i.consumeSystemWindowInsets();
     });
     banner = new LinearLayout(this);
-    banner.setOrientation(LinearLayout.VERTICAL);
+    banner.setOrientation(LinearLayout.HORIZONTAL);
     banner.setPadding(dp(18), dp(12), dp(18), dp(8));
     TextView title = new TextView(this);
-    title.setText("Switchback    ·    v0.5");
-    title.setTextSize(21);
+    title.setText("Switchback 1.0");
+    title.setTextSize(19);
     title.setTypeface(Typeface.DEFAULT_BOLD);
     title.setTextColor(0xff103b35);
     title.setCompoundDrawablesWithIntrinsicBounds(getApplicationInfo().icon, 0, 0, 0);
@@ -80,7 +144,15 @@ public class Ride extends Activity {
     icon.setBounds(0, 0, dp(30), dp(30));
     title.setCompoundDrawables(icon, null, null, null);
     title.setCompoundDrawablePadding(dp(10));
-    banner.addView(title);
+    title.setSingleLine(true);
+    title.setAutoSizeTextTypeUniformWithConfiguration(
+      11,
+      19,
+      1,
+      android.util.TypedValue.COMPLEX_UNIT_SP
+    );
+    banner.setGravity(android.view.Gravity.CENTER_VERTICAL);
+    banner.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
     pair = new Button(this);
     pair.setText("Pair KICKR");
     pair.setAllCaps(false);
@@ -101,8 +173,11 @@ public class Ride extends Activity {
       pair.setText("Checking Bluetooth…");
       connect();
     });
-    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(52));
-    lp.topMargin = dp(10);
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(44));
+    lp.leftMargin = dp(5);
+    pair.setPadding(dp(12), 0, dp(12), 0);
+    pair.setTextSize(13);
+    pair.setMaxWidth(dp(165));
     banner.addView(pair, lp);
     root.addView(banner, -1, -2);
     root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -160,6 +235,7 @@ public class Ride extends Activity {
 
   protected void onCreate(Bundle b) {
     super.onCreate(b);
+    lanEnabled = checkSelfPermission("android.permission.INTERNET") == 0;
     h.post(watchdog);
     web = new WebView(this);
     mount();
@@ -188,7 +264,7 @@ public class Ride extends Activity {
           startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT)
               .addCategory(Intent.CATEGORY_OPENABLE)
-              .setType("video/*"),
+              .setType(Arrays.asList(params.getAcceptTypes()).contains("video/*") ? "video/*" : "*/*"),
             6
           );
           return true;
@@ -214,7 +290,8 @@ public class Ride extends Activity {
 
   @JavascriptInterface
   public void saveActivity(String xml) {
-    if (xml.length() > 20000000 || !xml.startsWith("<?xml")) {
+    boolean csv = xml.startsWith("seconds,distance_m,power_w,");
+    if (xml.length() > 20000000 || !(csv || xml.startsWith("<?xml"))) {
       h.post(() -> msg("Activity export unavailable."));
       return;
     }
@@ -224,7 +301,10 @@ public class Ride extends Activity {
         new Intent(Intent.ACTION_CREATE_DOCUMENT)
           .addCategory(Intent.CATEGORY_OPENABLE)
           .setType("application/octet-stream")
-          .putExtra(Intent.EXTRA_TITLE, "Switchback-" + System.currentTimeMillis() + ".tcx"),
+          .putExtra(
+            Intent.EXTRA_TITLE,
+            "Switchback-" + System.currentTimeMillis() + (csv ? ".csv" : ".tcx")
+          ),
         7
       );
     });
@@ -244,7 +324,7 @@ public class Ride extends Activity {
         try (OutputStream stream = getContentResolver().openOutputStream(d.getData(), "wt")) {
           stream.write(document.getBytes("UTF-8"));
           stream.flush();
-          h.post(() -> msg("TCX activity saved."));
+          h.post(() -> msg("Activity saved."));
         } catch (Exception e) {
           h.post(() -> msg("Could not write activity."));
         }
@@ -286,6 +366,18 @@ public class Ride extends Activity {
   }
 
   public void onRequestPermissionsResult(int c, String[] p, int[] result) {
+    if (c == 9) {
+      int which = pendingSensor;
+      pendingSensor = -1;
+      if (result.length == 0) return;
+      for (int item : result)
+        if (item != 0) {
+          msg("Bluetooth permissions are required for sensors.");
+          return;
+        }
+      sensors.toggle(which, true);
+      return;
+    }
     if (c == 3) {
       if (result.length == 0) {
         msg("Click permissions cancelled.");
@@ -485,7 +577,7 @@ public class Ride extends Activity {
           if (watts >= 0) sample = SystemClock.elapsedRealtime();
           int rpm = Frames.rpm(v);
           if (ready && watts >= 0) pair.setText(
-            watts + " W   ·   " + (rpm < 0 ? "–" : String.valueOf(rpm)) + " rpm   ·   Disconnect"
+            watts + " W · " + (rpm < 0 ? "–" : String.valueOf(rpm)) + " rpm\nDisconnect"
           );
           long now = SystemClock.elapsedRealtime();
           if (previousPacket > 0 && now > previousPacket) {
@@ -642,6 +734,11 @@ public class Ride extends Activity {
 
   protected void onPause() {
     foreground = false;
+    if (lanReceiving) {
+      lanReceiving = false;
+      wifi.stop();
+      js("lanStatus('Disconnected while in background')");
+    }
     release();
     js("pauseRide()");
     super.onPause();
@@ -657,6 +754,9 @@ public class Ride extends Activity {
   }
 
   protected void onDestroy() {
+    lanReceiving = false;
+    wifi.stop();
+    sensors.dispose();
     clicks.dispose();
     h.removeCallbacks(watchdog);
     close("Closed");

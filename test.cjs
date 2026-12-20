@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core"),
     p.on("console", (e) => console.log(e.text()));
     await p.goto(require("url").pathToFileURL(process.cwd() + "/assets/index.html").href);
     let run = (s) => p.evaluate(s);
-    await run("if(window.privateTrack){generate();$('prompt').hidden=false}");
+    await run("tab(0);generate();$('prompt').hidden=false");
     await p.screenshot({ path: "out/home.png", fullPage: true });
     console.log(errors, await run("[route.len,route.gain,document.body.scrollWidth]"));
     assert.deepEqual(await run("[route.len,route.gain]"), [25000, 300]);

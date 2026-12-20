@@ -31,15 +31,20 @@ function quick(m) {
   startRide();
 }
 function metrics() {
-  $("watts").textContent = power;
-  $("rpm").textContent = cad < 0 || (real && performance.now() - lastRPM > 3000) ? "–" : cad;
+  $("watts").textContent = typeof displayPower === "function" ? displayPower() : power;
+  $("rpm").textContent =
+    real && aux(1) !== null
+      ? aux(1)
+      : cad < 0 || (real && performance.now() - lastRPM > 3000)
+        ? "–"
+        : cad;
 }
 let historyList = JSON.parse(localStorage.getItem("rides") || "[]");
 function statusMsg(s) {
   $("note").textContent = s;
 }
 function pairBike() {
-  if (!native) return statusMsg("Bluetooth is available inside the Android APK.");
+  if (!native) return statusMsg("Use Android or a desktop browser with Web Bluetooth for pairing.");
   if (inRide) return;
   if (connected) native.disconnect();
   else native.connect();
@@ -56,6 +61,7 @@ function paired() {
   buttons();
 }
 function lost() {
+  if (native?.hasLan?.() && lanActive) native.localPower("", 0);
   if (inRide && real) pauseRide();
   connected = false;
   lastData = lastRPM = -Infinity;
@@ -279,6 +285,11 @@ function workout(i) {
 }
 function tab(i) {
   view = i;
+  if ($("today")) {
+    $("today").hidden = i !== 4;
+    if (i === 4) today();
+    window.scrollTo(0, 0);
+  }
   $("check").hidden = i !== 0;
   $("history").hidden = i !== 2;
   $("plan").hidden = i >= 2;
@@ -286,7 +297,9 @@ function tab(i) {
   $("rider").hidden = i !== 3;
   for (let id of ["library", "styleCard", "routeCard"]) $(id).hidden = i !== 0;
   if (i !== 0) $("prompt").hidden = true;
-  document.querySelectorAll("nav button").forEach((b, j) => (b.className = i === j ? "on" : ""));
+  document
+    .querySelectorAll("nav button")
+    .forEach((b, j) => (b.className = i === +(b.dataset.page ?? j) ? "on" : ""));
   $("heading").textContent = i ? "Train with purpose" : "Where to today?";
   if (i === 2) historyView();
   else if (i < 2) preview();
@@ -332,9 +345,12 @@ function preview() {
       ["Climbing", route.gain + " m"],
       ["Scenery", route.type],
     );
+  if (typeof refreshSession === "function") refreshSession();
   buttons();
 }
 function startRide() {
+  if (inRide) return;
+  if (view > 1 || (testRoute && view !== 0)) tab(0);
   real = connected;
   if (
     !view &&
@@ -369,6 +385,7 @@ function startRide() {
   clickPage = 0;
   toolbar();
   recordStart();
+  startExtras();
   window.scrollTo(0, 0);
   resume();
 }
@@ -378,6 +395,7 @@ function resume() {
   statusMsg("");
   lastGoal = acknowledged = null;
   running = true;
+  soundStart();
   last = performance.now();
   nextSend = 0;
   $("pause").textContent = "Pause";
@@ -388,6 +406,7 @@ function pauseRide() {
   if (!running) return;
   clearClickCommand();
   running = false;
+  if (windLevel) windLevel.gain.value = 0;
   $("video").pause();
   $("ack").textContent = "Paused";
   $("pause").textContent = "Resume";
@@ -411,8 +430,8 @@ function render(dt) {
       : view
         ? Math.min(a.len - 1, Math.floor(elapsed))
         : Math.floor(progress * (a.heights.length - 1));
-  let grade = view ? 0 : num(clamp(gradeAt(a, i), -20, 20), 2);
-  let load = clamp(Math.round(((grade * rider.difficulty) / 100 + (gear - 12) * 0.5) * 100), -600, 800);
+  let grade = view ? 0 : num(testRoute ? gradeAt(a, i) : Engine.grade(a, dist), 2);
+  let load = Engine.load(grade, gear, rider.difficulty);
   let goal = free()
     ? 2000 + load
     : testRoute
@@ -441,8 +460,9 @@ function render(dt) {
   }
   if (dt) {
     updateGhost();
-    velocity = speedStep(velocity, power, grade, dt);
+    motion(dt, grade);
     dist += velocity * dt;
+    if (!view) dist = Math.min(dist, a.len);
     energy += power * dt;
     record(dt, grade);
   }
@@ -478,6 +498,7 @@ function render(dt) {
   showScene(a, view ? dist % a.len : Math.min(dist, a.len), grade);
   graph(a.heights, progress);
   clickOverlay();
+  liveExtras();
 }
 function tick() {
   if (!running) return;

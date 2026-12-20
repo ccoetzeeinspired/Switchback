@@ -89,20 +89,13 @@ function saveProfile(e) {
   }
   localStorage.setItem("profile", JSON.stringify(rider));
   drawZones();
-  if (plan.custom) customWorkout();
+  if (plan.custom && !plan.ends) customWorkout();
+  if (plan.assessment === "ramp") workout(0);
   statusMsg("Profile saved · " + rider.name);
   window.scrollTo(0, 0);
 }
 function speedStep(v, w, g, dt) {
-  let mass = rider.weight + rider.bike,
-    air = v + rider.headwind / 3.6;
-  let cda =
-    { Upright: 0.48, Hoods: 0.34, Drops: 0.29, Aero: 0.235 }[rider.position] *
-    (rider.height / 175) ** 1.25 *
-    (rider.weight / 75) ** 0.35;
-  let drag =
-    (mass * 9.80665 * (0.005 + g / 100)) / Math.hypot(1, g / 100) + 0.6125 * cda * air * Math.abs(air);
-  return clamp(v + clamp(((0.965 * w) / Math.max(v, 1.6) - drag) / mass, -4, 2) * dt, 0, 32);
+  return Engine.speed(v, w, g, dt, rider);
 }
 function gradeAt(a, i) {
   return (100 * ((a.heights[i + 1] ?? a.heights[i]) - a.heights[i]) * (a.heights.length - 1)) / a.len;
@@ -133,7 +126,7 @@ function setStyle(on) {
   if (!view) preview();
 }
 function free() {
-  return terrain && !view && !testRoute;
+  return !testRoute && ((terrain && view === 0) || (view === 1 && plan.assessment === "twenty"));
 }
 function shift(dir) {
   if (free()) {
@@ -203,7 +196,7 @@ function populate() {
   for (let [key, name] of [["", "Current route"], ...book.map((r) => [r.key, r.name])])
     add("option", l, name).value = key;
   l.value = currentKey;
-  $("remove").hidden = !currentKey || currentKey === "personal";
+  $("remove").hidden = !currentKey || currentKey === "personal" || currentKey.startsWith("stock");
 }
 function loadRoute(key) {
   let r = book.find((a) => a.key === key);
@@ -214,7 +207,10 @@ function loadRoute(key) {
 }
 function persist() {
   try {
-    localStorage.setItem("library", JSON.stringify(book.filter((r) => r.key !== "personal")));
+    localStorage.setItem(
+      "library",
+      JSON.stringify(book.filter((r) => r.key !== "personal" && !r.stock)),
+    );
     return true;
   } catch {
     statusMsg("Route storage full. Remove an old saved route.");
@@ -224,7 +220,7 @@ function persist() {
 function saveRoute() {
   const field = $("routeAlias");
   let name = field.value.trim() || route.name;
-  let r = { ...route, key: String(Date.now()), name };
+  let r = { ...route, stock: false, key: String(Date.now()), name };
   book.push(r);
   if (!persist()) {
     book.pop();
@@ -236,7 +232,7 @@ function saveRoute() {
   statusMsg("Saved " + name + " on this device.");
 }
 function removeRoute() {
-  if (!currentKey || currentKey === "personal") return;
+  if (!currentKey || currentKey === "personal" || currentKey.startsWith("stock")) return;
   book = book.filter((a) => a.key !== currentKey);
   currentKey = "";
   persist();
@@ -253,6 +249,7 @@ function reverseRoute() {
   detach();
   route = {
     ...a,
+    leg: null,
     ...makeRoute(a.name + " · Reverse", a.type, a.len, [...a.heights].reverse()),
     coords: a.coords ? [...a.coords].reverse() : null,
     times: null,
@@ -276,6 +273,7 @@ function cut() {
       ((j - i) * a.len) / n,
       a.heights.slice(i, j + 1),
     ),
+    leg: null,
     coords: a.coords?.slice(i, j + 1),
     times: a.times?.slice(i, j + 1),
     startKm: (a.startKm || 0) + (a.len * i) / n / 1000,
@@ -326,10 +324,14 @@ function drawMap(a) {
   c.fillStyle = "#b54315";
   c.fillText("● Finish", 24, 340);
 }
+let syncRoute;
 function routeInfo() {
   const a = route;
   $("syncLabel").hidden = !a.times;
-  $("syncGPX").checked = !!a.times;
+  if (syncRoute !== a) {
+    syncRoute = a;
+    $("syncGPX").checked = !!a.times;
+  }
   $("routeName").textContent = a.name;
   $("eta").textContent = "≈ " + estimate(a);
   $("source").textContent =
@@ -467,7 +469,7 @@ function showScene(a, d, grade) {
   } else if (gl) {
     try {
       engine ??= new SwitchWorld($("gl"));
-      engine.draw(a, d);
+      engine.draw(a, d, window.sceneState?.());
     } catch (e) {
       rendererError = true;
       console.warn(e);
@@ -482,7 +484,7 @@ function animate(now) {
     const a = testRoute || (view ? plan : route);
     const x = dist + velocity * clamp((now - last) / 1000, 0, 0.1);
     try {
-      engine.draw(a, view ? x % plan.len : Math.min(x, a.len));
+      engine.draw(a, view ? x % plan.len : Math.min(x, a.len), sceneState());
     } catch {
       rendererError = true;
     }
@@ -515,20 +517,18 @@ function record(dt, grade) {
       sec,
       Math.round(dist),
       power,
-      cad < 0 || (real && performance.now() - lastRPM > 3000) ? 0 : cad,
+      rpmNow(),
       num(velocity, 2),
       num(grade, 1),
       Math.round(ascent),
+      heart() || 0,
+      real ? aux(2) : null,
     ]);
     if (sec > 0 && sec % 30 === 0) checkpoint();
   }
-  let rpmDiff = cad - rider.cadence;
+  let rpmDiff = rpmNow() - rider.cadence;
   const label =
-    real && performance.now() - lastRPM > 3000
-      ? "–"
-      : Math.abs(rpmDiff) <= 3
-        ? "On pace"
-        : (rpmDiff > 0 ? "+" : "") + rpmDiff;
+    real && !rpmNow() ? "–" : Math.abs(rpmDiff) <= 3 ? "On pace" : (rpmDiff > 0 ? "+" : "") + rpmDiff;
   cells($("fitness"), [
     ["Zone", "Z" + (z + 1)],
     ["RPM Δ", label],
@@ -541,7 +541,7 @@ function snapshot() {
   let a = testRoute || (view ? plan : route);
   return {
     routeId: routeId(a),
-    complete: !view && dist >= a.len - 0.5,
+    complete: view ? elapsed >= a.len : dist >= a.len - 0.5,
     name: a.name,
     date: new Date(started).toLocaleDateString(),
     mode: real ? "KICKR" : "Demo",
@@ -578,7 +578,7 @@ async function samples(action, key, value) {
   });
 }
 function checkpoint() {
-  let r = snapshot();
+  let r = enrich(snapshot());
   samples("put", "draft", { r, rows: records.slice() }).catch(() => {});
 }
 async function recover() {
@@ -593,7 +593,7 @@ async function recover() {
   if (draft) await samples("delete", "draft");
 }
 function saveSummary() {
-  const s = snapshot();
+  const s = enrich(snapshot());
   historyList.unshift(s);
   try {
     localStorage.setItem("rides", JSON.stringify(historyList));
@@ -609,12 +609,14 @@ function tcx(r, rows) {
   let iso = (s) => new Date(r.started + s * 1000).toISOString();
   let points = rows
     .map(
-      ([s, d, w, c, v]) =>
+      ([s, d, w, c, v, g, m, hr]) =>
         "<Trackpoint><Time>" +
         iso(s) +
         "</Time><DistanceMeters>" +
         d +
-        "</DistanceMeters><Cadence>" +
+        "</DistanceMeters>" +
+        (hr ? "<HeartRateBpm><Value>" + Math.min(255, hr) + "</Value></HeartRateBpm>" : "") +
+        "<Cadence>" +
         clamp(c, 0, 254) +
         '</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>' +
         v +
@@ -641,15 +643,15 @@ function tcx(r, rows) {
     "</Notes></Activity></Activities></TrainingCenterDatabase>"
   );
 }
-async function exportRide(r) {
+async function exportRide(r, csv = false) {
   let rows = await samples("get", r.started).catch(() => null);
   if (!rows?.length) return statusMsg("No recorded samples for this ride.");
-  let xml = tcx(r, rows);
+  let xml = csv ? csvRows(rows) : tcx(r, rows);
   if (native?.saveActivity) native.saveActivity(xml);
   else {
     let a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
-    a.download = "Switchback-" + r.started + ".tcx";
+    a.href = URL.createObjectURL(new Blob([xml], { type: csv ? "text/csv" : "application/xml" }));
+    a.download = "Switchback-" + r.started + (csv ? ".csv" : ".tcx");
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -667,6 +669,7 @@ function historyView() {
     banner,
     num(sum("km"), 1) + " km   ·   " + timeText(sum("sec")) + "   ·   " + sum("ascent") + " m",
   );
+  totals(el);
   if (!historyList.length) add("p", el, "Your saved rides will appear here.");
   for (let r of historyList) {
     const card = add("section", el);
@@ -675,6 +678,7 @@ function historyView() {
     add("p", card, fmt(r.sec) + " · " + r.km + " km · " + r.avg + " W avg");
     if (!r.started) continue;
     add("p", card, r.peak + " W peak · " + r.ascent + " m climbed · " + r.work + " kJ");
+    statsHistory(el, card, r);
     let strip = add("div", card, null, "zonestrip");
     r.zones.forEach((t, i) => {
       if (t) {
@@ -692,16 +696,9 @@ function historyView() {
       });
       const rows = await samples("get", r.started).catch(() => null);
       if (!rows?.length) return;
-      const series = rows.map((row) => row[2]),
-        cv = add("canvas", more);
-      cv.width = 760;
-      cv.height = 190;
-      const ctx = cv.getContext("2d");
-      ctx.strokeStyle = "#ffc17a";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      series.forEach((w, i) => ctx.lineTo((i * 760) / series.length, 180 - (165 * w) / (r.peak || 1)));
-      ctx.stroke();
+      const series = rows.map((row) => row[2]);
+      traceInspector(more, rows);
+      add("button", more, "Export CSV").onclick = () => exportRide(r, true);
       for (let n of [5, 60, 300, 1200]) {
         if (series.length < n) continue;
         let rolling = 0,
@@ -812,6 +809,11 @@ function showClimbs(a) {
 }
 function guidance(a, progress) {
   if (view) {
+    if (a.assessment === "twenty")
+      return (
+        fmt(Math.max(0, Math.ceil((elapsed < 600 ? 600 : elapsed < 1800 ? 1800 : 2100) - elapsed))) +
+        " remaining in segment"
+      );
     let end = 0;
     for (let i = 0; i < a.blocks.length; i++) {
       end += Math.round(a.blocks[i][0] * 60);

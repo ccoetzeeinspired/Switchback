@@ -53,7 +53,8 @@ class TestFrames {
     System.out.println("Click V2 frame and relay tests passed");
   }
 
-  public static void main(String[] args) {
+  public static void main(String[] args) throws Exception {
+    TestDirect.test();
     if (
       !java.util.Arrays.equals(Frames.control(17, 1700), new byte[] { 17, 0, 0, -44, -2, 50, 40 })
     ) throw new AssertionError();
@@ -76,6 +77,20 @@ class TestFrames {
     for (int i = 0; i < full.length; i++) if (
       Frames.power(java.util.Arrays.copyOf(full, i)) != -1
     ) throw new AssertionError();
+    SensorFrames sensor = new SensorFrames();
+    check(sensor.value(0, new byte[] { 0, 97 }), 97);
+    check(sensor.value(0, new byte[] { 1, (byte) 160, 0 }), 160);
+    check(sensor.value(0, new byte[] { 1, 20 }), -1);
+    check(sensor.value(0, new byte[] { 4, 60 }), -1);
+    check(sensor.value(1, new byte[] { 2, -1, -1, 0, -2 }), -1);
+    check(sensor.value(1, new byte[] { 2, 0, 0, 0, 2 }), 60);
+    check(sensor.value(1, new byte[] { 2, 0, 0, 0, 2 }), -1);
+    check(sensor.value(1, new byte[] { 3, 0, 0, 0, 0, 0, 0, 2, 0, 0, 3 }), -1);
+    check(sensor.value(1, new byte[] { 3, 0, 0, 0, 0, 0, 0, 3, 0, 0, 5 }), 120);
+    check(sensor.value(2, new byte[] { 0, 0, 44, 1 }), 300);
+    check(sensor.value(2, new byte[] { 0, 0, -1, -1 }), 0);
+    for (int i = 0; i < 3; i++) for (int len = 0; len < 14; len++) sensor.value(i, new byte[len]);
+    System.out.println("Heart rate, cadence rollover and external power checks passed");
     clickTest();
     System.out.println("FTMS frame tests passed");
   }

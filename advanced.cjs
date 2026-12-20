@@ -26,6 +26,7 @@ const { chromium } = require("playwright-core"),
     await page.goto(require("url").pathToFileURL(process.cwd() + "/assets/index.html").href);
     const run = (s) => page.evaluate(s),
       shot = (name) => page.screenshot({ path: "out/" + name + ".png", fullPage: true });
+    await run("tab(0)");
     const stats = await run("[route.name,route.len,route.gain,rendererError,document.body.scrollWidth]");
     console.log(stats);
     assert(!stats[3]);

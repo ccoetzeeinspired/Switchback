@@ -1,0 +1,430 @@
+body {
+  background: #f4f5ec;
+  color: #113e39;
+  font-family: Arial, sans-serif;
+}
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #f4f5ec;
+  padding: 6px 0 8px;
+  border-radius: 0;
+  gap: 2px;
+}
+nav button {
+  background: none;
+  letter-spacing: -0.2px;
+  font-size: 13px;
+  padding: 11px 4px;
+}
+nav button.on {
+  background: #103b35;
+  color: white;
+}
+nav button[data-page="4"] {
+  order: -1;
+}
+#today h1 {
+  font-size: 31px;
+  letter-spacing: -1.3px;
+  margin: 5px 0 15px;
+  overflow-wrap: anywhere;
+}
+#today section {
+  padding: 17px;
+  margin: 12px 0;
+}
+#today #hero {
+  position: relative;
+  background: #123d3a url(headland.svg) center/cover;
+  color: #fff;
+  border-radius: 21px;
+  min-height: 177px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+}
+#hero h2 {
+  font-size: clamp(23px, 6.1vw, 35px);
+  max-width: 51%;
+  letter-spacing: -1px;
+  margin: 4px 0;
+  text-shadow: 0 1px 9px #082f33;
+}
+#hero p {
+  font-weight: 600;
+  background: #093435bc;
+  padding: 3px 7px;
+  border-radius: 6px;
+  margin: 6px 0 14px;
+}
+#hero small {
+  color: #ffdbad;
+}
+#hero button,
+.orange {
+  background: #ff793f;
+  color: #192f28;
+}
+#today .three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.three button {
+  padding: 12px 3px;
+  font-size: 13px;
+}
+#today #week {
+  background: #103b35;
+  color: #fbf8e9;
+}
+#week h2 {
+  font-size: 17px;
+}
+#week small {
+  color: #c9decd;
+  letter-spacing: 0.8px;
+}
+#weekStats b {
+  font-size: clamp(17px, 5vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+#weekStats div {
+  flex: 1;
+}
+#weekBars {
+  display: flex;
+  height: 68px;
+  gap: 5px;
+  align-items: flex-end;
+  margin: 8px 0 13px;
+}
+#weekBars div {
+  flex: 1;
+  text-align: center;
+  color: #cad8cc;
+  font-size: 10px;
+}
+#weekBars i {
+  display: block;
+  min-height: 3px;
+  border-radius: 4px;
+  margin: 0 0 5px;
+  background: #f7b279;
+}
+#weekBars div:last-child i {
+  background: #ff713c;
+}
+#weekBars .blank {
+  background: #38615b !important;
+}
+#week progress,
+#today progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #ff793f;
+}
+#today .kicker {
+  color: #4b7268;
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  margin-top: 14px;
+}
+#agenda article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #e8ede8;
+  padding: 10px 0;
+}
+#agenda article div {
+  flex: 1;
+}
+#agenda article small {
+  margin: 3px 0;
+}
+#agenda article.done {
+  opacity: 0.65;
+}
+#today input,
+#today select,
+#courseTools select,
+#sensorHub button,
+#lab select {
+  width: 100%;
+  margin: 5px 0;
+}
+#today .fields {
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+}
+#today details,
+#sensorHub,
+#courseTools,
+#lab details {
+  margin-top: 12px;
+}
+#today h2 {
+  margin-bottom: 7px;
+}
+#today .widebutton,
+#lab .widebutton {
+  width: 100%;
+  margin-top: 7px;
+}
+#lab {
+  padding-top: 4px;
+}
+#lab small {
+  margin-top: 12px;
+}
+#lab .row button {
+  flex: 1;
+}
+#lab button {
+  margin: 4px 0;
+}
+#lab #zwo {
+  width: 100%;
+  font-size: 13px;
+}
+#routeName {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#courseTools .row {
+  flex-wrap: wrap;
+}
+#courseTools label {
+  flex: 1;
+  min-width: 100px;
+}
+#courseTools input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  accent-color: #103b35;
+}
+#courseTools input[type="number"] {
+  display: block;
+  width: 95%;
+  margin-top: 6px;
+}
+#courseTools button {
+  padding: 9px 10px;
+}
+#sensorHub {
+  background: #fff;
+  border-radius: 14px;
+  padding: 8px 12px;
+  margin: 6px 0;
+}
+#sensorHub summary span {
+  float: right;
+  font-size: 13px;
+  color: #4b7268;
+}
+#sensorHub .row {
+  gap: 8px;
+}
+#sensorHub .row button {
+  padding: 11px 4px;
+  font-size: 13px;
+}
+#sensorHub p {
+  overflow-wrap: anywhere;
+}
+#today .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tags span {
+  font-weight: bold;
+  font-size: 12px;
+  padding: 9px 10px;
+  background: #f1f1e7;
+  color: #667873;
+  border-radius: 10px;
+}
+.tags .earned {
+  color: #133e37;
+  background: #ffddaf;
+}
+#rideStrip {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-top: 6px;
+  justify-content: space-between;
+}
+#rideStrip button {
+  min-height: 33px;
+  font-size: 12px;
+  padding: 8px 9px;
+}
+#rideStrip span {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: bold;
+}
+#live #rideStrip {
+  flex-wrap: wrap;
+}
+#live #rideStrip button {
+  min-height: 32px;
+}
+#live #mode {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mini {
+  position: absolute;
+  right: 10px;
+  top: 68px;
+  width: 85px;
+  height: 75px;
+  background: #082f33bd;
+  border-radius: 14px;
+  pointer-events: none;
+}
+#world #mini {
+  width: 85px;
+}
+#world #title {
+  max-width: 70%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#lapFlash {
+  position: absolute;
+  left: 12px;
+  top: 84px;
+  padding: 6px 9px;
+  color: #19302d;
+  background: #ffcb8f;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+#rideInsight {
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  margin: 5px 0;
+  color: #296759;
+}
+#history .chart {
+  padding: 10px;
+  font-size: 13px;
+}
+#history .chart b {
+  display: block;
+  padding: 4px 0;
+  margin: 7px 0;
+  border-bottom: 5px solid #f3834f;
+}
+#history details {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 750px) {
+  #today:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    column-gap: 16px;
+    align-items: start;
+  }
+  #today #hero {
+    min-height: 215px;
+  }
+  #today #todayTitle {
+    grid-column: 1/-1;
+  }
+  #today #week {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 369px) {
+  nav button {
+    font-size: 12px;
+  }
+  #hero h2 {
+    font-size: 22px;
+  }
+  #weekStats b {
+    font-size: 16px;
+  }
+  #live #rideStrip button {
+    padding: 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #live #rideStrip {
+    margin: 3px 0;
+  }
+  #live #rideStrip button {
+    min-height: 28px;
+    padding: 6px;
+  }
+  #live #fitness {
+    margin: 4px 0;
+  }
+  #live #pause {
+    margin-top: 4px;
+  }
+  #live #console #details {
+    margin: 2px 0;
+  }
+  #live #rideInsight {
+    font-size: 11px;
+    margin: 2px 0;
+  }
+  #live #rideStrip span {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 749px) {
+  #today:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  #today > div:not(#todayTitle) {
+    display: contents;
+  }
+  #today #todayTitle {
+    order: -4;
+  }
+  #today #hero {
+    order: -3;
+    margin-top: 0;
+  }
+  #today .three {
+    order: -2;
+  }
+  #today #week {
+    order: -1;
+    margin-bottom: 0;
+  }
+  #today section {
+    margin-bottom: 0;
+  }
+  #today #hero {
+    margin-bottom: 12px;
+  }
+}
+
+#brief {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #a9bdb6;
+  background: #fafbf5;
+  color: #113e39;
+}
