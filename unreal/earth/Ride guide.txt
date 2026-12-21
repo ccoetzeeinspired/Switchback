@@ -1,0 +1,28 @@
+SWITCHBACK    /    ATLAS 5.2 PREVIEW
+Cape Peninsula
+
+For a quick look, play Watch Atlas.mp4. The group is riding through Sea Point.
+Open Compare Atlas and drag the divider. Try Aerial at Cape Town and Road at Camps Bay.
+The comparison needs the Switchback project and both sets of local captures.
+
+Ride on this PC
+
+1. Open Host. Leave its window open on your trusted home network.
+2. Wait for Unreal to connect. Type D and press Enter to open the paired demo.
+3. Open Ride. In the Atlas section picker choose Sea Point or Camps Bay.
+4. Click Load showcase. Wait for the live PC picture and Start Unreal demo.
+5. Start the demo. Switch between chase, side and orbit to inspect the riders.
+
+If you use PC Demo directly, connect it to Host first using the address and code
+from the host window. Start standalone demo uses the phone-style graphics.
+If the stream stutters, close Host and try Host - Eco 720p.
+
+For Android, install Switchback-Atlas52.apk alongside your earlier app.
+It has separate settings and history. Check your rider details and pair the trainer
+in this version. Use the same home network and connect to the 5.2 Host using its
+address and current code. Close the desktop viewer before connecting the phone.
+
+Map data © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Modified Copernicus Sentinel data (2021), ESA WorldCover, CC BY 4.0.
+Palm by Mint, CC0. https://mint.gg/free-3d-models/palm-tree
+Roads and scenery are simulated. Map coverage and building heights vary.
