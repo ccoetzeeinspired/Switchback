@@ -1,0 +1,46 @@
+SWITCHBACK   /   VÉLUM 6.1 PREVIEW
+Chapman's Peak at sunset
+
+Start with 1 - Watch the rides. Click a chapter to jump to that camera.
+West bend looks out to the Atlantic. Chapmans Peak follows the longer descent.
+Sea Point repeats the camera schedule from Atlas 6.0.
+
+Compare riders allows slow playback, magnification and frame stepping.
+Graphics benchmark compares four fixed test runs against Atlas 6.0.
+Compare scenery shows ten stops in both road and aerial views.
+The links need the Switchback project folder and its earlier local recordings.
+
+Ride the descent
+
+1. Open Host and keep it open on your trusted home network.
+2. Wait for Unreal to connect. Type D and press Enter in Host for the PC demo.
+3. In Ride, choose Chapman's Peak / Sunset descent. It starts at km 83.2.
+4. Select Director / Sunset under PC camera to reproduce the film's sequence.
+   Leave the light and weather cycles fixed. Load showcase sets golden hour.
+5. Click Load showcase, then wait for the live picture and Start Unreal demo.
+   Tap Camera for manual control and the view badge to resume the director.
+
+For the short west-facing drop, select West bend / Sunset instead.
+PC Demo opened separately needs the address and code shown in Host.
+If streaming stutters, close Host and try Host - Eco 720p.
+
+Android
+
+Install Switchback-Atlas61.apk alongside the previous preview. Check your
+profile, FTP and trainer settings in this installation. Close the desktop
+viewer before connecting the phone to the same Host on your home network.
+Use the host address and current code. Pair your KICKR in the phone app.
+The signed preview has separate local settings and history. To bring a ride
+over, export its Ride file and use Transfer a ride in the new Log.
+
+Cape Tour
+
+Choose KICKR or Demo in Cape Tour to find the first uncovered stretch.
+Saved rides in either direction count once. Removing a ride removes its
+contribution. Very short gaps include overlap to align with route samples.
+
+Scenery is illustrative. Solar direction, flora and animated riders are
+artistic approximations. Elevation follows the supplied course.
+© OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Modified Copernicus Sentinel data (2021), ESA WorldCover, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchback · Velum 6.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:26px 0;background:#071f20;color:#fff8ec;width:min(94%,1490px);font:16px system-ui,sans-serif}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{margin-bottom:28px}
+strong{font-size:21px;letter-spacing:-.04em}strong svg{vertical-align:-2px;margin-right:6px}
+button,a{background:transparent;border:1px solid #426362;color:#e2ece6;padding:11px 16px;border-radius:12px;font:600 14px system-ui;text-decoration:none;cursor:pointer}
+button:hover,a:hover,button[aria-pressed=true]{background:#ff8950;color:#081e1b;border-color:transparent}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+video{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#102e31;border-radius:20px}
+small{color:#ff9961;letter-spacing:.14em;font:bold 12px monospace;text-transform:uppercase}
+h1{font:650 clamp(36px,4.2vw,76px)/1.1 system-ui;letter-spacing:-.06em;margin:8px 0 20px}
+aside{background:#113535;border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+#chapters{display:grid;gap:4px;margin:12px 0}
+#chapters button{display:flex;justify-content:space-between;padding:7px 12px;align-items:center}
+#chapters button span{font:13px monospace}
+p,footer{font-size:14px;color:#b1c7bf;line-height:1.5;margin:0}footer{margin-top:18px}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#113535;border-radius:16px;padding:14px 20px;margin-top:12px}
+output{display:block;margin-top:4px;font-weight:650;font-size:clamp(16px,1.5vw,22px);font-variant-numeric:tabular-nums}
+#hill{width:100%}#hill path{stroke:#ffad6c;fill:#ffad6c27;stroke-width:1.6}
+@media(max-width:1040px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}#chapters{grid-template-columns:1fr 1fr}}
+@media(max-width:660px){aside{display:block;padding:16px}header{margin-bottom:16px}button,a{padding:10px;font-size:13px}#chapters{grid-template-columns:1fr 1fr}nav{gap:5px}section{padding:12px;gap:8px}small{font-size:10px}#hill{max-height:70px}}
+</style>
+<header><strong><svg viewBox="0 0 45 22" width="42" fill="#ff7638"><path d="M0 22 14 0 20 8 11 22ZM15 22 28 2 43 22Z"/></svg>Switchback</strong>
+<nav><a href="lab.html">Graphics test</a><a href="index.html">Compare scenery</a><a href="motion.html">Rider lab</a></nav></header>
+<div class="line"><small>Velum 6.1 &nbsp; / &nbsp; The Cape Peninsula</small><nav><button id="cape">Chapman’s Peak</button><button id="west">West bend</button><button id="sea">Sea Point</button></nav></div>
+<h1 id="name">Chapman’s Peak</h1>
+<main><div>
+<video id="film" controls playsinline preload="auto"></video>
+<section><div><small>Course km</small><output id="km"></output></div><div><small>Camera</small><output id="shot"></output></div><div><small>Light</small><output id="light"></output></div></section>
+</div>
+<aside><div><small>Jump to a shot</small><div id="chapters"></div><p id="caption"></p></div>
+<div><small>Cape Town Cycle Tour</small><svg id="hill" viewBox="0 0 270 94" aria-label="Route elevation and location"><path/><line y1="6" y2="90" stroke="#fff" stroke-width="2"/></svg>
+<p>108.87 km · Simulated group ride</p></div></aside></main>
+<footer><span>Recorded from the local Unreal stream. Ride data sampled once a second.</span><span>© OpenStreetMap contributors · Copernicus DEM · ESA WorldCover 2021</span></footer>
+<script src="line.js"></script><script src="shots.js"></script>
+<script>
+const el=id=>document.getElementById(id),v=el('film'),labels={wheel:'Wheel',lead:'Lead',crane:'Crane',chase:'Chase',eyes:'First person',side:'Side',orbit:'Orbit',high:'Overhead'};
+let take,buttons;
+document.querySelector('#hill path').setAttribute('d','M0 90 '+route.pts.filter((_,i)=>i%10===0).map((p,i)=>'L'+(2700*i/(route.pts.length-1)).toFixed(1)+' '+(86-p[2]*.44).toFixed(1)).join(' ')+' L270 90');
+function select(key){
+ take=clips[key];
+ for(const id of ['sea','cape','west'])el(id).setAttribute('aria-pressed',key===id);
+ el('name').textContent=el(key).textContent;
+ el('caption').textContent=key==='west'?'The short west-facing drop at km 79.5. Look across the railing for the sun on the water.':key==='cape'?'Sunset director / The descent from km 83.2. Try the lead camera for a view back up the pass.':'Manual cameras · Look for the race arch on the promenade.';
+ v.src=key==='west'?'West.mp4':key==='cape'?'Chapman.mp4':'Atlas.mp4';
+ el('chapters').replaceChildren();buttons=[];
+ take.rows.forEach(([t,d,c],i)=>{
+  if(i&&take.rows[i-1][2]===c)return;
+  const b=document.createElement('button'),s=i?t:0;
+  b.textContent=labels[c];const stamp=document.createElement('span');stamp.textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');b.append(stamp);
+  b.onclick=()=>{v.currentTime=s;v.play().catch(()=>{})};buttons.push([s,b]);el('chapters').append(b)
+ });
+ render();
+}
+function render(){
+ const t=v.currentTime||0,rows=take.rows;
+ const [sec,d,cam,sun]=rows.findLast(r=>r[0]<=t)||rows[0];
+ const m=take.start+d/1000;
+ el('km').textContent=m.toFixed(2);el('shot').textContent=labels[cam];el('light').textContent=sun<.5?'Daylight':sun<1.5?'Golden hour':'Blue hour';
+ for(const a of ['x1','x2'])document.querySelector('#hill line').setAttribute(a,270000*m/route.length);
+ const active=buttons.findLast(([s])=>s<=t);
+ buttons.forEach(b=>b[1].setAttribute('aria-pressed',b===active));
+}
+v.ontimeupdate=render;
+for(const id of ['sea','cape','west'])el(id).onclick=()=>select(id);
+select('cape');
+</script></html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velum 6.1 · Cape Peninsula</title>
+<style>
+*{box-sizing:border-box}body{background:#092421;color:#faf4e9;font:16px system-ui;margin:3vh auto;width:min(95%,1440px)}
+header,footer,nav,section{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+small,output{font:700 12px monospace;letter-spacing:.12em;color:#ffa267}h1{font-size:clamp(32px,4vw,52px);margin:4px 0 12px;letter-spacing:-.055em}
+main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:18px}figure{margin:0;position:relative}img{display:block;width:100%;border-radius:18px;aspect-ratio:16/9;background:#123834}
+aside{background:#123834;border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+button,select,a{border:1px solid #416660;background:#123834;color:inherit;border-radius:12px;padding:12px 15px;font:600 15px system-ui;cursor:pointer;text-decoration:none}
+a,button[aria-pressed=true]{background:#ffa267;border-color:#ffa267;color:#092421}
+nav{margin:0 0 16px}footer{margin-top:12px;color:#bfd6ce;font-size:14px}#map{width:100%;max-height:55vh;flex:1;min-height:200px}
+#profile{width:100%;height:94px}circle{stroke:#08221f;stroke-width:2;fill:#edebd5;cursor:pointer}
+circle.active{fill:#ff8739;stroke:white}figure output{pointer-events:none;position:absolute;left:12px;top:12px;background:#092421ee;padding:9px 12px;border-radius:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{flex-direction:row;gap:14px}#map{max-width:120px;height:210px}section{gap:6px}select{max-width:100%}}
+
+#compare{position:relative;overflow:hidden;border-radius:18px;--cut:33%}
+#old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#handle{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#split{position:absolute;top:0;bottom:0;width:2px;background:white;left:var(--cut);pointer-events:none}
+#split:after{content:"\2194";display:grid;place-items:center;width:36px;height:36px;border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);background:white;color:#092421;font-size:20px}
+#compare:focus-within{outline:3px solid #ffa267}
+#compare b{pointer-events:none;position:absolute;bottom:12px;background:#0c2825da;color:white;padding:6px 11px;border-radius:24px;left:12px;font-size:12px}
+#compare b+b{right:12px;left:auto;color:#ffab76}
+footer a{background:none;color:inherit;padding:0;border:0;text-decoration:underline;font:inherit}
+</style>
+<header><div><small>▲▲ &nbsp; SWITCHBACK &nbsp; / &nbsp; VELUM 6.1</small><h1>Cape Peninsula</h1></div><section><a href="motion.html">Compare riders</a><a href="cinema.html">▶ &nbsp; Ride with the group</a></section></header>
+<nav><section><button id="prev" aria-label="Previous stop">←</button><select id="stops" aria-label="Route stop"></select><button id="next" aria-label="Next stop">→</button></section>
+<section><button id="road">Road</button><button id="air">Aerial</button></section></nav>
+<main><figure><div id="compare"><img id="scene" alt="Velum 6.1"><img id="old" alt="Atlas 6.0"><output id="km"></output><b>Atlas 6.0</b><b>Velum 6.1</b><input type="range" id="handle" aria-label="Reveal Atlas 6.0" value="33"><i id="split"></i></div><svg id="profile" viewBox="0 0 960 100" preserveAspectRatio="none"></svg></figure>
+<aside><svg id="map" viewBox="0 0 200 420"></svg><div><small id="coords"></small><p id="elev"></p></div></aside></main>
+<footer><span>Drag to compare. Select a route marker to change location.</span><span><a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a> &middot; ODbL &middot; Copernicus DEM &middot; <a href="https://registry.opendata.aws/esa-worldcover-vito-composites/">ESA WorldCover &amp; Sentinel-2 2021</a> &middot; CC BY 4.0 &middot; Simulated scenery</span></footer>
+<script src="line.js"></script>
+<script>
+const $=id=>document.getElementById(id),points=route.pts;
+const stops=[[800,'Cape Town'],[17500,'Southern suburbs'],[32500,'False Bay'],[46200,'Southern coast'],[51900,'Peninsula ridge'],[80400,'Chapman’s Peak'],[92700,'Suikerbossie'],[101000,'Camps Bay'],[105600,'Sea Point'],[108500,'Green Point']];
+let stop=5,cam='road';
+const index=d=>Math.round(d*(points.length-1)/route.length);
+const geo=([y,x])=>[100+(x-18.43)*902,210-(y+34.08)*1080];
+const elev=([,,z],i)=>[i*960/(points.length-1),92-z*.48];
+for(const [id,project] of [['map',geo],['profile',elev]]){
+ const xy=points.map(project),line=xy.filter((_,i)=>i%3===0).map(p=>p.map(a=>a.toFixed(1)).join(',')).join(' ');
+ $(id).innerHTML='<polyline points="'+line+'" stroke="#9fcec1" stroke-width="2.2" fill="none"/>';
+ stops.forEach(([d,label],i)=>{
+ const [x,y]=xy[index(d)],dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r',6);dot.onclick=()=>show(i);$(id).append(dot);
+ });
+}
+stops.forEach(([d,label],i)=>$('stops').add(new Option(label,i)));
+function show(i){
+ stop=(i+stops.length)%stops.length;
+ const [d,label]=stops[stop],[y,x,z]=points[index(d)];
+ $('stops').value=stop;$('scene').src='after/'+d+'-'+cam+'-day.png';$('scene').alt=label+' · '+cam;
+ $('old').src='../summit-review/after/'+d+'-'+cam+'-day.png';
+ $('km').value=(d/1000).toFixed(1)+' KM';$('coords').textContent=(-y).toFixed(3)+'° S · '+x.toFixed(3)+'° E';$('elev').textContent=Math.round(z)+' m elevation';
+ for(const id of ['road','air'])$(id).setAttribute('aria-pressed',id===cam);
+ document.querySelectorAll('circle').forEach((dot,n)=>dot.classList.toggle('active',n%stops.length===stop));
+}
+$('stops').onchange=e=>show(+e.target.value);$('prev').onclick=()=>show(stop-1);$('next').onclick=()=>show(stop+1);
+for(const id of ['road','air'])$(id).onclick=()=>{cam=id;show(stop)};
+$('handle').oninput=e=>{
+ const value=Number(e.target.value);
+ $('compare').style.setProperty('--cut',value+'%');
+ const labels=$('compare').querySelectorAll('b');
+ labels[0].hidden=value<15;labels[1].hidden=value>85;
+};
+show(stop);
+</script></html>
