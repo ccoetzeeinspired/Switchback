@@ -15,6 +15,26 @@ const fs=require('node:fs'),path=require('node:path');
  await p.waitForFunction(()=>pcStatus.textContent.includes('ready to ride'),null,{timeout:15000});
  assert.equal(await p.evaluate(()=>pcVideo.videoWidth),1280);
  console.log(await p.evaluate(()=>[pcStatus.textContent,pcVideo.videoWidth,pcVideo.currentTime]));
+ if(await p.evaluate(()=>!!route.cape)){
+  console.log(await p.evaluate(()=>[route.len,route.coords.length,route.heights.length]));
+  for(const [d,mode] of [[0,'road'],[80000,'air'],[80000,'road'],[82000,'road']]){
+   if(mode==='air')await p.getByText('Explore Chapman’s Peak',{exact:true}).click();
+   else await p.evaluate(([d,mode])=>{scout.pos=d;scout.mode=mode;scoutDraw()},[d,mode]);
+   await p.waitForTimeout(750);
+   assert.ok(await p.evaluate(()=>!pcVideo.hidden&&passReady()));
+   const image=await p.evaluate(()=>{
+    const c=document.createElement('canvas');c.width=960;c.height=540;
+    c.getContext('2d').drawImage(pcVideo,0,0,960,540);return c.toDataURL().split(',')[1];
+   });
+   fs.writeFileSync('out/pass/'+mode+d+'.png',Buffer.from(image,'base64'));
+  }
+ }
+ if(await p.evaluate(()=>!!route.cape)){
+   await p.evaluate(()=>{$('fromHere').click();startRide()});
+   await p.waitForTimeout(850);
+   assert.ok(await p.evaluate(()=>running&&!pcVideo.hidden&&route.len<28000&&route.len>25000));
+   await p.evaluate(()=>{cycleCamera();finish(true);tab(0)});
+ }
  await p.evaluate(()=>quick(100));
  await p.waitForTimeout(1300);
  console.log(await p.evaluate(()=>[running,dist,pcVideo.hidden,pcStatus.textContent,pcVideo.getVideoPlaybackQuality().totalVideoFrames]));

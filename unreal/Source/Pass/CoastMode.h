@@ -14,6 +14,13 @@ public:
 private:
  class UProceduralMeshComponent* Land=nullptr;
  TArray<float> Heights;
+ TArray<FVector2D> Path;
+ TArray<uint16> Grid;
+ int Cols=0, Rows=0, CameraMode=0;
+ float Width=0, Depth=0, Radius=500, Orbit=0;
+ bool Cape=false;
+ FVector2D Center(double D) const;
+ double Ground(FVector2D P,int* Cover=nullptr) const;
  float Length=1;
  int Chunk=-1;
  uint32 Revision=0;

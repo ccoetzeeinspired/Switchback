@@ -1,17 +1,33 @@
 // Executed only in the bundled companion page. Remote peers supply media, never HTML.
 (() => {
  const panel=document.createElement('section');
- panel.innerHTML=`<h2>Unreal · PC link</h2>
+ panel.innerHTML=`<h2>Unreal · Peninsula</h2>
+ <p>Connect on trusted Wi-Fi. Your PC receives the selected route geometry and ride position.</p>
  <div style="display:flex;gap:8px"><input id="pcHost" style="width:55%" placeholder="PC address" aria-label="PC address" inputmode="decimal">
  <input id="pcPin" style="width:42%" placeholder="8-digit code" aria-label="Pairing code" inputmode="numeric" maxlength="8"></div>
  <p id="pcStatus" role="status">Standalone · enter the details on your PC</p>
  <button id="pcConnect" class="cta">Connect to PC</button>`;
- $('start').parentNode.after(panel);
+ $('preview').after(panel);
+ const badge=document.createElement('div');
+ badge.style.cssText='padding:10px 14px;background:#103b35;color:#f3f4eb;font-size:13px;font-weight:700';
+ badge.hidden=true;
+ panel.querySelector('#pcPin').type='password';
+ panel.style.alignSelf='start';
+ const jump=document.createElement('button');
+ jump.textContent="Explore Chapman’s Peak";
+ jump.style.cssText='width:100%;margin-top:10px';
+ jump.hidden=true;
+ jump.onclick=()=>{
+   stopScout();scout.pos=Math.max(0,Math.min(route.len,(80-(route.startKm||0))*1000));
+   scout.mode='air';scout.radius=630;scout.yaw=0;scoutDraw();
+   $('world').scrollIntoView({block:'center',behavior:'smooth'});
+ };
+ $('scout').append(jump);
  const video=document.createElement('video');
  video.autoplay=video.muted=video.playsInline=true;
  video.id='pcVideo';video.hidden=true;
  video.style.cssText='width:100%;aspect-ratio:16/9;object-fit:cover;vertical-align:top';
- $('world').prepend(video);
+ $('world').prepend(video);video.after(badge);
  const warning=document.createElement('div');
  warning.style.cssText='background:#ffd394;color:#103b35;padding:10px;font-weight:700';
  warning.hidden=true;
@@ -23,8 +39,10 @@
  function drop(reason){
    if(!socket)return;
    const s=socket;socket=null;s.close();peer.close();
+   badge.hidden=jump.hidden=true;
    video.srcObject=null;video.hidden=true;frame=ack=0;profile=null;
    $('pcConnect').textContent='Connect to PC';status(reason);
+   if(!inRide&&!view)showScene(route,scout.pos,0);
    if(active&&inRide){
      pauseRide();active=false;showScene(testRoute||route,dist,0);
      warning.textContent='PC link lost · paused. Resume for standalone riding.';
@@ -37,13 +55,31 @@
  window.passScene=(a)=>{
    if(!inRide||running)warning.hidden=true;
    active=!!(socket&&inRide&&!view);
-   video.hidden=!active;
-   if(!active){profile=null;return false;}
+   const preview=socket&&!view&&!inRide&&fresh()&&a===route;
+   video.hidden=!(active||preview);
+   badge.hidden=!preview;
+   if(video.hidden){profile=null;jump.hidden=true;return false;}
    if(profile!==a){
      profile=a;
-     const h=a.heights,n=Math.min(5500,h.length);
-     const z=Array.from({length:n},(_,i)=>+h[Math.round(i*(h.length-1)/(n-1))].toFixed(2));
-     socket.send(JSON.stringify({type:'profile',len:a.len,z}));
+     const h=a.heights,n=Math.min(15000,h.length);
+     const sample=(data,i)=>data[Math.round(i*(data.length-1)/(n-1))];
+     const z=Array.from({length:n},(_,i)=>+sample(h,i).toFixed(2));
+     const mapped=a.coords?.length>1;
+     const region=mapped&&Atlas.regions.find(r=>r.name==='Cape Peninsula'&&a.coords.every(p=>r.contains(p)));
+     let xy;
+     if(mapped){
+       const [lat,lon]=a.coords[0];
+       const scale=111320*Math.cos(lat*Math.PI/180);
+       xy=[];
+       for(let i=0;i<n;i++){
+         const p=sample(a.coords,i);
+         const [x,y]=region?region.project(p):[(p[1]-lon)*scale,(lat-p[0])*111120];
+         xy.push(+x.toFixed(2),+y.toFixed(2));
+       }
+     }
+     jump.hidden=!(a.cape&&!a.reverse&&(a.startKm||0)<=80&&(a.startKm||0)+a.len/1000>80);
+     badge.textContent='UNREAL  /  '+(region?'Cape Peninsula · GPX + terrain':mapped?'GPX · generated landscape':'Generated coast');
+     socket.send(JSON.stringify({type:'profile',len:a.len,z,xy,cape:!!region}));
    }
    $('video').hidden=$('road').hidden=$('gl').hidden=true;
    return true;
@@ -55,7 +91,7 @@
    localStorage.passHost=host;
    if(!window.RTCPeerConnection || !video.requestVideoFrameCallback)return status('Update Android System WebView for PC streaming.');
    const pc=peer=new RTCPeerConnection({iceServers:[]});
-   const s=socket=new WebSocket('ws://'+host+':8899');
+   const s=socket=new WebSocket('ws://'+host+':8999');
    deadline=performance.now()+20000;
    $('pcConnect').textContent='Disconnect';status('Connecting…');
    const send=m=>{if(s.readyState===1)s.send(JSON.stringify(m))};
@@ -94,8 +130,16 @@
  setInterval(()=>{
    if(!socket)return;
    if(!inRide)active=false;
-   if(socket.readyState===1)socket.send(JSON.stringify({type:'motion',seq:++seq,d:active?dist:0,v:active&&running?velocity:0}));
+   if(socket.readyState===1){
+     const preview=!inRide&&!view&&scout.course===route;
+     if(preview&&fresh()&&(video.hidden||profile!==route))window.passScene(route);
+     const cam=preview?(scout.mode==='air'?3:0):active?({eyes:0,chase:1,high:2}[config.camera]??0):0;
+     socket.send(JSON.stringify({type:'motion',seq:++seq,d:active?dist:preview?scout.pos:0,
+       v:active&&running?velocity:preview&&scout.playing?(cam===3?72:Math.min(14,route.len/20)):0,cam,radius:scout.radius,yaw:scout.yaw}));
+   }
    if(fresh()){
+     if(!deadline)return;
+     $('pcPin').value='';
      status('PC connected · '+video.videoWidth+' × '+video.videoHeight+' · ready to ride');
      deadline=0;
    }else if(performance.now()>deadline)drop('Stream timed out');

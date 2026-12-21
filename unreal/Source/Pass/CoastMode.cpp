@@ -20,8 +20,29 @@ double ACoastMode::Height(double D) const {
  int I=FMath::Min(int(K),Heights.Num()-2);
  return FMath::Lerp(double(Heights[I]),double(Heights[I+1]),K-I);
 }
+FVector2D ACoastMode::Center(double D) const {
+ double K=D/Length*(Path.Num()-1);
+ int I=FMath::Clamp(int(K),0,Path.Num()-2);
+ // Cubic interpolation keeps the camera tangent continuous through GPX samples.
+ auto A=Path[FMath::Max(0,I-1)],B=Path[I],C=Path[I+1],E=Path[FMath::Min(Path.Num()-1,I+2)];
+ if(K<0||K>Path.Num()-1)return B+(C-B)*(K-I);
+ return FMath::CubicInterp(B,(C-A)*.5,C,(E-B)*.5,K-I);
+}
+double ACoastMode::Ground(FVector2D P,int* Cover) const {
+ double X=P.X*Cols/Width-.5,Y=P.Y*Rows/Depth-.5;
+ if(X<0||Y<0||X>=Cols-1||Y>=Rows-1){if(Cover)*Cover=4;return -2;}
+ int I=int(Y)*Cols+int(X);
+ if(Cover)*Cover=Grid[I]>>13;
+ auto Z=[&](int J){return (Grid[J]>>13)==4?-2.:double(Grid[J]&8191)-512;};
+ return FMath::Lerp(FMath::Lerp(Z(I),Z(I+1),X-int(X)),FMath::Lerp(Z(I+Cols),Z(I+Cols+1),X-int(X)),Y-int(Y));
+}
 FVector ACoastMode::Point(double D,double Y,double Z) const {
  // Lateral offset normal to the winding centreline. Inputs in metres.
+ if(Path.Num()){
+  FVector2D T=(Center(D+3)-Center(D-3)).GetSafeNormal();
+  auto XY=Center(D)+FVector2D(-T.Y,T.X)*Y;
+  return FVector(XY.X,XY.Y,Height(D)+Z)*100;
+ }
  double Bend=16*sin(D/62)+38*cos(D/137);
  double Slope=16./62*cos(D/62)-38./137*sin(D/137);
  double L=Y/sqrt(1+Slope*Slope);
@@ -29,9 +50,17 @@ FVector ACoastMode::Point(double D,double Y,double Z) const {
 }
 void ACoastMode::BeginPlay(){
  Super::BeginPlay();
- Feed=FUdpSocketBuilder(TEXT("PassFeed")).AsNonBlocking().BoundToEndpoint(FIPv4Endpoint(FIPv4Address(127,0,0,1),8897)).WithReceiveBufferSize(65536);
+ Feed=FUdpSocketBuilder(TEXT("PassFeed")).AsNonBlocking().BoundToEndpoint(FIPv4Endpoint(FIPv4Address(127,0,0,1),8997)).WithReceiveBufferSize(65536);
  if(!Feed){UE_LOG(LogTemp,Error,TEXT("Motion port unavailable"));return;}
  if(FParse::Param(FCommandLine::Get(),TEXT("PassHosted")))LastHost=FPlatformTime::Seconds();
+ TArray<uint8> Map;
+ if(FFileHelper::LoadFileToArray(Map,*(FPaths::ProjectSavedDir()/TEXT("cape.bin")))&&Map.Num()>16){
+  FMemory::Memcpy(&Cols,Map.GetData(),4);FMemory::Memcpy(&Rows,Map.GetData()+4,4);
+  FMemory::Memcpy(&Width,Map.GetData()+8,4);FMemory::Memcpy(&Depth,Map.GetData()+12,4);
+  if(Cols>1&&Rows>1&&Cols<=1600&&Rows<=1600&&Width>0&&Depth>0&&Map.Num()==16+2*Cols*Rows){
+   Grid.SetNum(Cols*Rows);FMemory::Memcpy(Grid.GetData(),Map.GetData()+16,2*Cols*Rows);
+  }
+ }
  View=GetWorld()->SpawnActor<ACameraActor>();
  IConsoleManager::Get().FindConsoleVariable(TEXT("t.MaxFPS"))->Set(60.f,ECVF_SetByCode);
  auto& Post=View->GetCameraComponent()->PostProcessSettings;
@@ -58,7 +87,7 @@ void ACoastMode::EndPlay(const EEndPlayReason::Type Reason){
 void ACoastMode::Tick(float Dt){
  Super::Tick(Dt);
  if(!Feed)return;
- struct FPacket {float D,V;uint32 Rev,Seq;} P;
+ struct FPacket {float D,V;uint32 Rev,Seq,Cam;float Range,Yaw;} P;
  int32 N;
  if(LastHost>0 && FPlatformTime::Seconds()-LastHost>12){
   FPlatformMisc::RequestExit(false);return;
@@ -72,14 +101,24 @@ void ACoastMode::Tick(float Dt){
   if(!(P.D>=0&&P.D<=2000000&&P.V>=0&&P.V<=100))continue;
   if(P.Rev!=Revision){
    TArray<uint8> Data;
-   if(!FFileHelper::LoadFileToArray(Data,*(FPaths::ProjectSavedDir()/TEXT("track.bin")))||Data.Num()<12||Data.Num()>24004||Data.Num()%4)continue;
+   if(!FFileHelper::LoadFileToArray(Data,*(FPaths::ProjectSavedDir()/TEXT("track.bin")))||Data.Num()<36||Data.Num()>192012||Data.Num()%4)continue;
    FMemory::Memcpy(&Length,Data.GetData(),4);
    if(!(Length>=1&&Length<=2000000))continue;
-   Heights.SetNum(Data.Num()/4-1);
-   FMemory::Memcpy(Heights.GetData(),Data.GetData()+4,Data.Num()-4);
+   int Count,Kind;
+   FMemory::Memcpy(&Count,Data.GetData()+4,4);FMemory::Memcpy(&Kind,Data.GetData()+8,4);
+   if(Count<2||Count>16000||Data.Num()!=12+12*Count)continue;
+   Heights.SetNum(Count);Path.Reset();
+   Cape=Kind==2&&Grid.Num()>0;
+   for(int J=0;J<Count;J++){
+    float XYZ[3];FMemory::Memcpy(XYZ,Data.GetData()+12+12*J,12);
+    Heights[J]=XYZ[0];
+    if(Kind)Path.Add(FVector2D(XYZ[1],XYZ[2]));
+   }
+   UE_LOG(LogTemp,Display,TEXT("Route %d stations, geometry %d, terrain %d"),Count,Kind,int(Cape));
    Revision=P.Rev;Chunk=-1;
   }
   Feed->SendTo(reinterpret_cast<uint8*>(&P.Seq),4,N,*Peer);
+  CameraMode=P.Cam;Radius=P.Range;Orbit=P.Yaw;
   Sample=P.D;Speed=P.V;Age=0;
   if(Chunk<0||FMath::Abs(Station-Sample)>5||Speed==0)Station=Sample;
  }
@@ -89,6 +128,15 @@ void ACoastMode::Tick(float Dt){
  if(Zone!=Chunk){Chunk=Zone;Build(Zone*128);}
  FVector Eye=Point(Station,-1.65,1.62);
  FRotator Aim=(Point(Station+9,-1.65,1.33)-Eye).Rotation();
+ if(CameraMode==1||CameraMode==2){
+  double Rise=CameraMode==1?4.:32.;
+  Eye=Point(Station,-1.65,Rise);
+  Aim=(Point(Station+(CameraMode==1?16:54),-1.65,1.6)-Eye).Rotation();
+ }else if(CameraMode==3){
+  FVector Focus=Point(Station,0,0);
+  Eye=Focus+FVector(-cos(Orbit)*.76,-sin(Orbit)*.76,.77)*Radius*100;
+  Aim=(Focus-Eye).Rotation();
+ }
  View->SetActorLocationAndRotation(Eye,Aim);
 }
 
@@ -96,6 +144,7 @@ void ACoastMode::Build(int Start){
  TArray<FVector> V;
  TArray<FColor> C;
  TArray<int32> T;
+ V.Reserve(420000);C.Reserve(420000);T.Reserve(1260000);
  auto Quad=[&](FVector A,FVector B,FVector D,FVector E,uint32 Hex,double Shade=1.,double Top=1.){
   int I=V.Num();
   V.Append({A,B,D,E});
@@ -103,12 +152,18 @@ void ACoastMode::Build(int Start){
    auto Channel=[F](int X){double S=FMath::Clamp(F*X/255.,0.,1.);return uint8(255*S*S*sqrt(S)+.5);};
    return FColor(Channel(Hex>>16),Channel((Hex>>8)&255),Channel(Hex&255));
   };
-    FColor Upper=Hex==0xffedd2 ? FColor(9,86,185) : Tint(Top*Shade);
+  FColor Upper=Hex==0xffedd2 ? FColor(9,86,185) : Tint(Top*Shade);
   C.Append({Tint(Shade),Tint(Shade),Upper,Upper});
   T.Append({I,I+1,I+2,I,I+2,I+3,I+2,I+1,I,I+3,I+2,I});
  };
- const double H=Height(Start);
- auto Sky=[&](double X,double Y,double Z){return FVector(Start+X,Y,H+Z)*100;};
+
+ FVector Origin=Point(Start,0,0);
+ if(Cape){
+  #include "Peninsula.inl"
+  Land->CreateMeshSection(0,V,T,{}, {}, C,{},false);
+  return;
+ }
+ auto Sky=[&](double X,double Y,double Z){return Origin+FVector(X,Y,Z)*100;};
  // Gradient horizon and distant ranges.
  for(int J=0;J<48;J++){
   auto Arc=[&](int K,double Radius,double Z){double A=K*PI/24;return Sky(Radius*cos(A),Radius*sin(A),Z);};

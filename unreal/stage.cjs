@@ -13,7 +13,7 @@ function adapt(file,edits){
  fs.writeFileSync(dir+file,text);
 }
 adapt('assets/index.html',[
- ["connect-src 'none'","connect-src ws://*:8899"],
+ ["connect-src 'none'","connect-src ws://*:8999"],
  ['</html>','<script src="link.js"></script></html>']
 ]);
 adapt('assets/release.css',[
@@ -26,6 +26,10 @@ adapt('assets/app.js',[
  ['function resume() {',`function resume() {
   if (!passReady()) return statusMsg("Wait for PC video.");`]
 ]);
+adapt('assets/expedition.js',[
+ ['Math.max(85, route.len / 115)', '(!$("pcVideo")?.hidden ? 72 : Math.max(85, route.len / 115))'],
+ ['Math.min(48, route.len / 20)', 'Math.min(!$("pcVideo")?.hidden ? 14 : 48, route.len / 20)']
+]);
 adapt('assets/studio.js',[
  ['function showScene(a, d, grade) {','function showScene(a, d, grade) { if(window.passScene?.(a))return;']
 ]);
@@ -34,5 +38,6 @@ adapt('AndroidManifest.xml',[
  ['android:name=".Ride"','android:name="local.switchback.ride.Ride"'],
  ['android:label="Switchback"','android:usesCleartextTraffic="true" android:label="Switchback Pass"'],
  ['<uses-sdk','<uses-permission android:name="android.permission.INTERNET"/><uses-sdk'],
- ['versionName="2.0.1"','versionName="3.0.0-alpha1"']
+ ['versionCode="21"','versionCode="22"'],
+ ['versionName="2.0.1"','versionName="3.0.0-alpha2"']
 ]);
