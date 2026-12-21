@@ -11,6 +11,7 @@ const defaults = {
   cap: 200,
   position: "Hoods",
   graphics: "auto",
+  kit: "orange",
 };
 let rider = { ...defaults, ...JSON.parse(localStorage.getItem("profile") || "{}") },
   terrain = false,
@@ -63,6 +64,7 @@ function setupProfile() {
     input.value = rider[key];
   }
   $("graphics").value = rider.graphics;
+  $("fieldkit").value = rider.kit;
   drawZones();
 }
 function drawZones() {
@@ -276,7 +278,7 @@ function cut() {
     leg: null,
     coords: a.coords?.slice(i, j + 1),
     times: a.times?.slice(i, j + 1),
-    startKm: (a.startKm || 0) + (a.len * i) / n / 1000,
+    startKm: (a.startKm || 0) + (a.len * (a.reverse ? n - j : i)) / n / 1000,
   };
   preview();
 }
@@ -300,6 +302,16 @@ function drawMap(a) {
   });
   let s = Math.min(740 / (right - left || 0.000001), 320 / (bottom - top || 0.000001));
   const xy = ([x, y]) => [400 + (x - (left + right) / 2) * s, 190 + (y - (top + bottom) / 2) * s];
+  const region = Atlas.regionFor(a);
+  if (region) {
+    const [x, y] = xy([region.w * Math.cos((a.coords[0][0] * Math.PI) / 180), -region.n]);
+    const [u, v] = xy([region.e * Math.cos((a.coords[0][0] * Math.PI) / 180), -region.s]);
+    c.fillStyle = "#397e91";
+    c.fillRect(0, 0, 800, 380);
+    c.drawImage(region.relief(), x, y, u - x, v - y);
+    c.fillStyle = "#fff7";
+    c.fillRect(0, 0, 800, 380);
+  }
   c.lineCap = "round";
   c.lineJoin = "round";
   for (let j = 0; j < 2; j++) {
@@ -469,7 +481,9 @@ function showScene(a, d, grade) {
   } else if (gl) {
     try {
       engine ??= new SwitchWorld($("gl"));
+      if (inRide && running && performance.now() - lastFrame < 29 && engine.a === a) return;
       engine.draw(a, d, window.sceneState?.());
+      if (inRide) lastFrame = performance.now();
     } catch (e) {
       rendererError = true;
       console.warn(e);
@@ -494,12 +508,16 @@ function animate(now) {
 window.addEventListener("load", () => {
   requestAnimationFrame(animate);
   window.addEventListener("resize", () => {
-    if (!inRide && view < 2) showScene(view ? plan : route, 0, 0);
+    if (inRide && !running) render(0);
+    else if (!inRide && view === 0 && typeof scout !== "undefined" && scout.course === route)
+      scoutDraw();
+    else if (!inRide && view < 2) showScene(view ? plan : route, 0, 0);
   });
 });
 function recordStart() {
   records = [];
   started = Date.now();
+  replayStored = false;
   startGhost();
   peak = ascent = 0;
   zoneTimes = zoneLimits.map(() => 0);
@@ -540,6 +558,7 @@ function record(dt, grade) {
 function snapshot() {
   let a = testRoute || (view ? plan : route);
   return {
+    courseReplay: !view && !testRoute,
     routeId: routeId(a),
     complete: view ? elapsed >= a.len : dist >= a.len - 0.5,
     name: a.name,
@@ -572,12 +591,27 @@ async function samples(action, key, value) {
   return new Promise((resolve, reject) => {
     let tx = db.transaction("samples", action === "get" ? "readonly" : "readwrite"),
       s = tx.objectStore("samples");
-    let q = action === "put" ? s.put(value, key) : s[action](key);
+    let q = action === "put" || action === "add" ? s[action](value, key) : s[action](key);
     tx.oncomplete = () => resolve(q.result);
     tx.onabort = () => reject(tx.error);
   });
 }
+let replayStored = false;
+function storeCourse() {
+  if (replayStored || testRoute || view) return;
+  const course = courseSnapshot(),
+    id = started;
+  if (!course) return;
+  replayStored = true;
+  samples("put", "course-" + id, course).catch(() => {
+    if (started === id) {
+      replayStored = false;
+      statusMsg("Course replay unavailable.");
+    }
+  });
+}
 function checkpoint() {
+  storeCourse();
   let r = enrich(snapshot());
   samples("put", "draft", { r, rows: records.slice() }).catch(() => {});
 }
@@ -593,6 +627,7 @@ async function recover() {
   if (draft) await samples("delete", "draft");
 }
 function saveSummary() {
+  storeCourse();
   const s = enrich(snapshot());
   historyList.unshift(s);
   try {
@@ -660,6 +695,7 @@ function historyView() {
   const el = $("history");
   el.replaceChildren();
   add("h1", el, "Ride log");
+  importPanel(el);
   const rides = historyList.filter((r) => r.mode === "KICKR");
   const sum = (k) => rides.reduce((x, r) => x + (+r[k] || 0), 0);
   let banner = add("section", el, null, "summary");
@@ -714,6 +750,8 @@ function historyView() {
         );
       }
     };
+    replayButton(card, r);
+    add("button", card, "Ride file").onclick = () => exportBundle(r);
     add("button", card, "Export TCX").onclick = () => exportRide(r);
     add("button", card, "Remove").onclick = (e) => {
       const b = e.currentTarget;
@@ -723,6 +761,7 @@ function historyView() {
       }
       historyList = historyList.filter((x) => x !== r);
       localStorage.setItem("rides", JSON.stringify(historyList));
+      samples("delete", "course-" + r.started).catch(() => {});
       samples("delete", r.started).catch(() => {});
       historyView();
     };

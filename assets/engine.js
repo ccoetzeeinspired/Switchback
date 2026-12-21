@@ -37,11 +37,14 @@ const Engine = (() => {
     const steps = Math.max(1, Math.ceil(dt / 0.05));
     for (let i = 0; i < steps; i++) {
       let air = v + wind;
-      let force =
-        (0.965 * Math.max(0, p)) / Math.max(v, 1.65) -
-        resistance -
-        0.6125 * area * air * Math.abs(air) * (1 - limit(drafting, 0, 0.35));
-      v = limit(v + (limit(force / (m + 1.25), -4, 2) * dt) / steps, 0, 32);
+      // Implicit power integration avoids a stall at low speed on steep roads.
+      // Solve vNext = coast + power * dt / (mass * vNext) for the positive root.
+      const h = dt / steps,
+        drag = 0.6125 * area * air * Math.abs(air) * (1 - limit(drafting, 0, 0.35));
+      const coast = v - ((resistance + drag) * h) / (m + 1.25);
+      const drive = (0.965 * Math.max(0, p) * h) / (m + 1.25);
+      const next = (coast + Math.sqrt(coast * coast + 4 * drive)) / 2;
+      v = limit(v + limit(next - v, -4 * h, 2 * h), 0, 32);
     }
     return v;
   }

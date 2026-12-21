@@ -428,3 +428,386 @@ nav button[data-page="4"] {
   background: #fafbf5;
   color: #113e39;
 }
+#scout {
+  background: #103b35;
+  color: #fcf6dc;
+  margin: 8px 0;
+  padding: 14px;
+}
+#scout button {
+  color: #123d37;
+  padding: 9px 11px;
+  font-size: 13px;
+}
+#scout #tour,
+#scout #overlook {
+  background: #ff894d;
+}
+#scout #region {
+  color: #ffdeae;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#scout input {
+  width: 100%;
+  padding: 0;
+  accent-color: #ff8b54;
+  margin: 12px 0 6px;
+}
+#survey {
+  font-size: 16px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 12px;
+}
+#scout #viewTools {
+  margin-top: 9px;
+}
+#maps .credit {
+  font-size: 12px;
+}
+#plan #preview {
+  min-width: 0;
+}
+#raceSetup {
+  padding-bottom: 10px;
+}
+#raceSetup label {
+  font-size: 13px;
+  font-weight: bold;
+}
+#raceSetup select {
+  width: 100%;
+  margin-top: 6px;
+  background: #164943;
+  color: #fff;
+  padding: 12px;
+  border-radius: 12px;
+}
+#board {
+  background: #103b35;
+  color: #f3f3df;
+  border-radius: 17px;
+  margin-top: 12px;
+  padding: 14px;
+}
+#boardTitle {
+  color: #ffce98;
+  display: block;
+  letter-spacing: 1.2px;
+  margin: 6px;
+}
+#boardRows > div {
+  display: grid;
+  grid-template-columns: 1.1em 0.65em 1fr 1.45fr 1fr 1fr;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 2.1;
+  padding: 0 5px;
+  font-variant-numeric: tabular-nums;
+}
+#boardRows i {
+  width: 8px;
+  height: 12px;
+  border-radius: 3px;
+}
+#boardRows b {
+  text-align: right;
+  white-space: nowrap;
+}
+#boardRows span + span {
+  font-size: 10px;
+  opacity: 0.83;
+}
+#boardRows .self {
+  color: #153b34;
+  background: #ffcd93;
+  border-radius: 7px;
+}
+body.riding {
+  padding-bottom: 0;
+}
+@media (orientation: landscape) and (min-width: 560px) {
+  #live:not([hidden]) {
+    grid-template-rows: 24px auto;
+  }
+  #live #gl,
+  #live #road,
+  #live #video {
+    height: calc(100dvh - 145px);
+  }
+  #live #console {
+    max-height: calc(100dvh - 8px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  #live #console #board {
+    padding: 9px;
+    margin-top: 10px;
+  }
+  #live #profile {
+    margin-top: 3px;
+  }
+}
+@media (orientation: landscape) and (min-width: 1000px) {
+  body {
+    max-width: 1160px;
+  }
+  body.riding {
+    max-width: 1920px;
+  }
+  #live:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) clamp(315px, 28vw, 420px);
+    column-gap: 16px;
+  }
+  #live #gl,
+  #live #road,
+  #live #video {
+    height: calc(100dvh - 164px);
+  }
+  #live .panel {
+    padding: 10px 16px;
+  }
+  #live #profile {
+    height: 48px;
+  }
+  #live .big {
+    font-size: clamp(36px, 3.3vw, 58px);
+  }
+  #live #rideStrip {
+    margin: 10px 0;
+  }
+  #live #rideStrip span,
+  #live #rideInsight,
+  #live #details {
+    font-size: 14px;
+  }
+  #live #details {
+    font-weight: bold;
+  }
+  #live section {
+    padding: 16px 10px;
+  }
+  #live #fitness {
+    padding: 15px 8px;
+    margin: 9px 0;
+  }
+  #live #pause {
+    font-size: 19px;
+  }
+  #live button {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  #live #mini {
+    width: 120px;
+    height: 100px;
+  }
+  #live #boardRows > div {
+    font-size: 13px;
+  }
+  #live #boardRows span + span {
+    font-size: 11px;
+  }
+  #live #console #board {
+    padding: 13px;
+    margin-top: 17px;
+  }
+  #live #mode,
+  #live #timer {
+    font-size: 16px;
+  }
+  #live #world #title {
+    font-size: 15px;
+  }
+  #live #gradient {
+    font-size: 27px;
+  }
+  #live > #place {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 375px) {
+  #boardRows > div {
+    font-size: 11px;
+    gap: 3px;
+  }
+}
+#strategy input[type="number"] {
+  max-width: 100%;
+  width: 100%;
+}
+#pinPace input {
+  width: auto;
+}
+.paceTable {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  font-size: 14px;
+  background: #edf1e8;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#gapClock {
+  margin: 3px 0;
+  padding: 7px 4px;
+  font-size: 13px;
+  text-align: center;
+  font-weight: bold;
+  background: #ffddac;
+  color: #123c36;
+  border-radius: 10px;
+}
+#cinema {
+  color: #f1f4e8;
+  background: #0d3936;
+  border: 0;
+  border-radius: 20px;
+  padding: 16px;
+  width: min(940px, 96vw);
+  max-width: 96vw;
+}
+#cinema::backdrop {
+  background: #021c1ac9;
+}
+#cinema h2 {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#cinema #gl {
+  display: block;
+  width: 100%;
+  height: min(50dvh, 52vw);
+  border-radius: 12px;
+}
+#cinema select {
+  width: 74px;
+}
+#cinema #seekFilm {
+  accent-color: #ff894d;
+  width: 100%;
+  padding: 0;
+}
+#cinema #filmStats {
+  font-weight: bold;
+  margin: 10px 0;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#cinema #rollFilm {
+  background: #ff894d;
+}
+#cinema p {
+  color: #c9dfd5;
+  font-size: 12px;
+}
+#history button {
+  margin: 3px;
+}
+#designer {
+  color: #103b35;
+  background: #f4f5ec;
+  border: none;
+  border-radius: 18px;
+  padding: 16px;
+  width: min(570px, 96vw);
+  max-width: 96vw;
+}
+#designer::backdrop {
+  background: #072623bb;
+}
+#designer p {
+  font-size: 13px;
+  margin: 8px 0;
+}
+#designer #mapAlias {
+  width: 100%;
+  margin-bottom: 5px;
+}
+#surveyMap {
+  display: block;
+  width: min(100%, 50vh);
+  margin: 10px auto;
+  touch-action: none;
+  border-radius: 14px;
+  cursor: crosshair;
+}
+.mapLink {
+  background: transparent;
+  color: #126555;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px 0;
+}
+#today #explore {
+  position: relative;
+  overflow: hidden;
+  background: #ffdfb6;
+  color: #123d35;
+  isolation: isolate;
+}
+#explore:after {
+  position: absolute;
+  right: -50px;
+  bottom: -70px;
+  content: "";
+  height: 290px;
+  width: 240px;
+  transform: rotate(34deg);
+  border-radius: 45% 65% 27% 55%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse 50% 68% at 65% 50%,
+    transparent 0 8px,
+    #b2512457 8.5px 9.4px,
+    transparent 10px 12px
+  );
+}
+#explore h2 {
+  margin: 4px 0;
+  letter-spacing: -0.7px;
+}
+#explore p {
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+#explore .row {
+  justify-content: start;
+}
+#explore #travelGo {
+  background: #123d35;
+  color: white;
+}
+#explore #travelMore {
+  background: #fff5de;
+}
+#explore .mapLink {
+  padding-bottom: 0;
+  color: #164b40;
+}
+#explore small {
+  margin: 0;
+  color: #80512c;
+}
+#today #hero #demoField {
+  position: absolute;
+  bottom: 16px;
+  right: 14px;
+  background: #fff4d9;
+  color: #163d39;
+  padding: 11px 12px;
+}
+@media (max-width: 365px) {
+  #today #hero button {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  #today #hero #demoField {
+    padding: 10px 8px;
+    right: 9px;
+  }
+}

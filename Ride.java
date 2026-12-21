@@ -290,8 +290,9 @@ public class Ride extends Activity {
 
   @JavascriptInterface
   public void saveActivity(String xml) {
+    boolean bundle = xml.startsWith("{\"format\":\"switchback-ride-2\",");
     boolean csv = xml.startsWith("seconds,distance_m,power_w,");
-    if (xml.length() > 20000000 || !(csv || xml.startsWith("<?xml"))) {
+    if (xml.length() > 20000000 || !(bundle || csv || xml.startsWith("<?xml"))) {
       h.post(() -> msg("Activity export unavailable."));
       return;
     }
@@ -303,7 +304,7 @@ public class Ride extends Activity {
           .setType("application/octet-stream")
           .putExtra(
             Intent.EXTRA_TITLE,
-            "Switchback-" + System.currentTimeMillis() + (csv ? ".csv" : ".tcx")
+            "Switchback-" + System.currentTimeMillis() + (bundle ? ".ride.json" : csv ? ".csv" : ".tcx")
           ),
         7
       );

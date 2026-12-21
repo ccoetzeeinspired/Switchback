@@ -1,8 +1,40 @@
-# Switchback 1.0.1
+# Switchback 2.0
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-![Saltwater loop in chase view with the pace partner](docs/chase.png)
+![Club race on the Cape Peninsula](docs/race.png)
+
+## Explore version 2.0
+
+**Today → Try race demo** launches a 1.8 km simulated race. This shortcut is hidden while a trainer is paired. For a regular session choose a course under **Ride**, select a ride format and check Terrain or ERG before starting.
+
+- **Ride format** offers Free ride plus Social, Club, Challenge and Elite fields. Eight simulated riders have individual mass, power, tactics and energy for surges. The field scales to your FTP. Riders still on course are ranked by distance when you finish. Drafting affects virtual speed only.
+- **Today → Field trips** previews three fictional roads on measured Cape Peninsula terrain. Use **Next** to cycle through them. Move the slider to inspect a point, switch between road and aerial views, rotate or zoom, and use **Tour** to travel automatically. **Start here** trims the route without starting the trainer. Use **Choose a section → Reset** to restore the full course.
+- **Draw your own course** lets you pan, zoom and place points. Preview and save the course under Ride. These paths can cross cliffs, buildings or water. Their elevation is smoothed and constrained to ±10%. Use them indoors only.
+- **Finish time calculator** estimates solo progress from your profile and steady watts, or solves for a target time. It excludes stops and drafting. Enable the time gap for an on-screen comparison. The result never sets power on your trainer. The virtual speed model allows low-speed restarts on steep roads.
+- **Climb splits and ghosts** compare completed climbs and your previous best complete trainer ride on the same course. A translucent cyclist shows that ride's recorded position when nearby. Choose a jersey and frame colour in Rider.
+- **Log → Replay** plays back your recorded rider on courses saved with 2.0. Change camera, scrub or play at 1× to 64×. Other racers and local video are omitted. Quick checks and timed workouts have no 3D replay.
+- **Log → Ride file** exports a private `.ride.json`. Copy it to another device, then use **Log → Transfer a ride between devices**. Metrics are recalculated from samples. Trainer rides count towards totals. Location and sensor data can be included. Settings, race order, laps, plans and video stay on the original device. Only import files you trust.
+
+![Cape Peninsula terrain preview](docs/terrain.png)
+
+## Terrain and attribution
+
+The Cape pack is a 756 × 1,325 grid at approximately 47 m spacing. The aerial view uses a coarser mesh and a shaded land-cover texture. GPX elevations set gradients, GPS bearings guide turns and the geographic model provides the distant backdrop. Local cuttings, towns, trees and barriers are illustrative. Uncovered routes use generated scenery. Allow for inaccuracies at steep slopes and shoreline edges. Never use these maps for outdoor navigation.
+
+- [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- [WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221) · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Classes were consolidated, resampled and recoloured for the map and renderer.
+
+### Create an additional region
+
+The optional PC utility was tested with Python 3.12, NumPy and Rasterio. It downloads whole public Copernicus and WorldCover tiles, potentially hundreds of megabytes. Requests expose regional tile identifiers. GPX points and files stay local. The app uses no network for maps.
+
+```powershell
+python -m pip install numpy rasterio
+python src/atlas.py --gpx "ride.gpx" --name "My region" --output out/world.json
+```
+
+Open **Ride → Offline terrain packs → Import region** and choose the JSON. One extra region is remembered alongside the built-in pack. All GPX points must fit in one region. The compiler accepts tracks with padded bounds below two degrees per axis within ±80° latitude. Missing source tiles can prevent compilation. Import the GPX separately. To regenerate the default map run `python src/atlas.py --output assets/cape.js` without a GPX.
 
 ## Seeing the gradient
 
@@ -12,7 +44,7 @@ Choose **Ride → Summit sampler · 400 m → Terrain → Start demo** with the 
 | --- | --- |
 | ![Standing on the pedals](docs/climb.png) | ![Descending in a tuck](docs/descent.png) |
 
-## What's in 1.0
+## Training and riding
 
 - **Today** shows the previous seven days, a weekly goal, milestones and a suggested session. Complete a spotlight course in stages of up to about 15 km. Only finished trainer stages advance that progress.
 - **Train** includes nine FTP-based routines, a custom editor, ZWO import, a self-paced assessment and a capped ramp. Choose an eight-week plan for endurance, climbing or speed with two to five sessions per week. Suggestions use local rules and recent load. These are estimates. Assessments never update your FTP automatically.
@@ -84,7 +116,7 @@ The public checkout includes no personal GPX, ride recordings, credentials, sign
 - assets/app.js handles route parsing, ride control and the simulation loop. assets/studio.js covers profile, physics, media and recording.
 - src/world.js builds the 3D road with Three.js. assets/road.js provides a 2D fallback. The Three.js licence is in assets/three-LICENSE.txt.
 - assets/engine.js provides deterministic ride and training calculations. assets/release.js connects the home dashboard, trainer data, training library and analytics. src/cyclist.js animates riders.
-- Node unit tests cover physics, long simulations, metrics, plans and workout parsing. Six Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
+- Node unit tests cover physics, racing, pacing, long simulations, metrics, plans and workout parsing. Seven Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
 
 ### Hardware verification still needed
 

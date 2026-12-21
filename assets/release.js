@@ -60,7 +60,15 @@ $("clickPanel").insertAdjacentHTML(
 <div class=row><button onclick="sensorToggle(0)">Heart rate</button><button onclick="sensorToggle(1)">Cadence</button><button onclick="sensorToggle(2)">Power</button></div>
 <p id=sensor0></p><p id=sensor1></p><p id=sensor2></p><p>Tap a connected sensor type again to disconnect.</p></details>`,
 );
+$("styleCard").insertAdjacentHTML(
+  "afterbegin",
+  `<div id="raceSetup">
+<label>Ride format<select id="opposition"><option value="off">Free ride</option><option value="social">Social race · easy field</option><option value="club">Club race · steady field</option><option value="race">Challenge · strong field</option><option value="elite">Elite · very strong field</option></select></label>
+<p id="raceHint" hidden>Eight simulated rivals scaled to your FTP. Attacks, drafting and a finishing sprint replace the pace partner. Resistance follows the mode below.</p></div>`,
+);
+let raceState = null;
 const config = {
+  opposition: "off",
   light: "gold",
   weather: "clear",
   camera: "chase",
@@ -132,6 +140,7 @@ function changeGoal() {
   today();
 }
 function hardware() {
+  if ($("demoField")) $("demoField").hidden = connected;
   const states = [
     connected ? "KICKR connected" : "Demo available",
     native?.controllers ? clickOnline.filter(Boolean).length + " of 2 Clicks" : "",
@@ -470,6 +479,7 @@ function chime() {
   osc.stop(t + 0.32);
 }
 function startExtras() {
+  raceState = !view && !testRoute ? Race.start(route, rider, config.opposition) : null;
   lapList = [];
   lapTime = lapMeters = lapJoules = 0;
   lastSegment = -1;
@@ -546,12 +556,24 @@ function cycleCamera() {
   if (inRide && !running) render(0);
 }
 function partner() {
-  return config.pacer && !view && !testRoute && !movieURL && rider.graphics !== "lite" && !rendererError;
+  return (
+    !(inRide && raceState) &&
+    config.pacer &&
+    !view &&
+    !testRoute &&
+    !movieURL &&
+    rider.graphics !== "lite" &&
+    !rendererError
+  );
 }
 function sceneState() {
+  const ghost = inRide && ghostRows?.[Math.floor(elapsed)];
   return {
     ...config,
     live: inRide,
+    kit: rider.kit,
+    ghost: ghost && { d: ghost[1], rpm: ghost[3], v: ghost[4] },
+    peers: inRide ? Race.visible(raceState, dist) : [],
     partner: inRide && partner(),
     gap: odometer - dist,
     rpm: inRide ? rpmNow() : 0,
@@ -561,7 +583,8 @@ function sceneState() {
   };
 }
 function motion(dt, grade) {
-  if (partner()) {
+  if (raceState) drafting = Race.step(raceState, dt, dist);
+  else if (partner()) {
     let g = Engine.grade(route, Math.min(route.len, odometer));
     paceSpeed = Engine.speed(paceSpeed, config.paceW, g, dt, {
       ...rider,
@@ -575,6 +598,7 @@ function motion(dt, grade) {
   velocity = Engine.speed(velocity, power, grade, dt, rider, drafting);
 }
 function liveExtras() {
+  window.updateBoard?.();
   $("pulse").textContent = "♥ " + (heart() || "–");
   $("ratio").textContent = num(power / rider.weight, 2) + " W/kg";
   let text = "";
@@ -584,6 +608,22 @@ function liveExtras() {
       drafting > 0
         ? "Draft · " + Math.round(drafting * 100) + "% less air drag"
         : "Partner " + Math.abs(gap) + " m " + (gap < 0 ? "behind" : "ahead");
+  }
+  if (raceState) {
+    Race.split(raceState, dist);
+    const place = Race.rank(raceState, dist);
+    const next = raceState.field.filter((b) => b.d > dist).sort((a, b) => a.d - b.d)[0];
+    const event = raceState.field.find((b) => !b.finish && b.action === "Attack");
+    text =
+      "P" +
+      place +
+      " / 9 · " +
+      (event
+        ? event.name + " attacks"
+        : next
+          ? next.name + " +" + Math.round(next.d - dist) + " m"
+          : "Leading");
+    if (drafting > 0.01) text += " · Draft " + Math.round(drafting * 100) + "%";
   }
   if (view && plan.ends) {
     let k = plan.ends.findIndex((t) => t > elapsed);
@@ -624,6 +664,8 @@ function enrich(s) {
     ...s,
     analysis,
     laps,
+    ...directorResult(),
+    race: Race.results(raceState, dist),
     ftpEstimate: result,
     scheduled: view ? plan.scheduled : null,
     leg: !view && !testRoute ? route.leg : null,
@@ -632,6 +674,38 @@ function enrich(s) {
 function statsHistory(el, card, r) {
   const a = r.analysis;
   if (!a) return;
+  showSectors(card, r);
+  if (r.race) {
+    const info = add("details", card);
+    const result = r.race;
+    add(
+      "summary",
+      info,
+      (result.done ? "Finish" : "Stopped") + " · P" + result.place + " of 9 · " + result.level,
+    );
+    add("p", info, "Sheltered for " + fmt(result.draftTime) + " · simulated field");
+    let idx = 1;
+    for (const b of result.standings) {
+      if (idx === result.place) add("b", info, idx++ + " · You · " + fmt(r.sec));
+      add(
+        "p",
+        info,
+        idx++ +
+          " · " +
+          b.name +
+          " · " +
+          b.role +
+          " · " +
+          (b.finish ? fmt(b.finish) : b.m + " m") +
+          " · " +
+          b.avg +
+          " W",
+      );
+    }
+    if (result.place === 9) add("b", info, "9 · You · " + fmt(r.sec));
+    for (const split of result.splits)
+      add("small", info, split.m + " m · " + fmt(split.time) + " · P" + split.place + "  ");
+  }
   let line = [];
   if (a.np !== null && a.intensity != null)
     line.push(a.np + " W normalised", a.intensity.toFixed(2) + " IF", Math.round(a.load) + " load");
@@ -683,6 +757,11 @@ function totals(el) {
     b.style.width = Math.max(45, (100 * w) / Math.max(1, ...Object.values(report.best))) + "%";
   }
 }
+function raceHintUpdate() {
+  $("raceHint").hidden = config.opposition === "off";
+  $("pacer").disabled = $("paceW").disabled = !$("raceHint").hidden;
+}
+raceHintUpdate();
 for (let k of Object.keys(config)) {
   const field = $(k);
   if (!field) continue;
@@ -691,6 +770,7 @@ for (let k of Object.keys(config)) {
   field.onchange = () => {
     config[k] = k === "paceW" ? clamp(Math.round(+field.value || 130), 40, 500) : field[prop];
     field[prop] = config[k];
+    raceHintUpdate();
     localStorage.setItem("sceneConfig", JSON.stringify(config));
     preview();
   };

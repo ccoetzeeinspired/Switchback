@@ -148,3 +148,8 @@ test("Invalid descriptions do not produce partial workouts", () => {
   ])
     assert.throws(() => E.describe(s, 200));
 });
+test("A low-powered rider can restart on a steep pitch without rolling backwards", () => {
+  assert(roll(0, 122, 10, 30) > 1.2);
+  assert(roll(0, 50, 18, 30) > 0.25);
+  assert.equal(roll(1, 0, 12, 5), 0);
+});

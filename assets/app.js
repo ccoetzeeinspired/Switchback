@@ -84,6 +84,8 @@ function reading(w, r, hz) {
     $("pair").textContent = "● " + power + " W · " + (cad < 0 ? "–" : cad) + " rpm";
 }
 function buttons() {
+  document.body.classList.toggle("riding", inRide);
+  if (!native?.riding) document.querySelector("header").hidden = inRide;
   $("testMode").textContent = connected
     ? "KICKR connected · Uses real ERG resistance."
     : "Demo only · Pair your KICKR for resistance.";
@@ -318,11 +320,13 @@ function stats(...pairs) {
     .join("");
 }
 function preview() {
-  $("preview").append($("world"));
+  $("preview").prepend($("world"));
   let a = view ? plan : route;
   $("title").textContent = a.name;
   showScene(a, 0, 0);
   graph(a.heights, 0);
+  window.setupScout?.();
+  if (!view) window.paceReset?.();
   $("baseLabel").textContent = view ? "Reference power · W" : "Flat road target · W";
   $("baseRow").hidden = free() || !!(view && plan.custom);
   $("explain").textContent = free()
@@ -376,6 +380,7 @@ function startRide() {
   $("title").textContent = (testRoute || (view ? plan : route)).name;
   $("feedback").hidden = !real;
   $("ack").textContent = "Requesting control…";
+  window.stopScout?.();
   inRide = true;
   elapsed = dist = energy = offset = velocity = 0;
   $("home").hidden = true;
@@ -386,6 +391,7 @@ function startRide() {
   toolbar();
   recordStart();
   startExtras();
+  setupDirector();
   window.scrollTo(0, 0);
   resume();
 }
@@ -414,6 +420,8 @@ function pauseRide() {
   if (real) native.resetTrainer();
 }
 function back() {
+  if (document.getElementById("designer")?.open) return designer.close();
+  if (document.getElementById("cinema")?.open) return closeReplay();
   if (inRide) pauseRide();
   else native?.minimize();
 }
@@ -461,8 +469,10 @@ function render(dt) {
   if (dt) {
     updateGhost();
     motion(dt, grade);
+    const before = dist;
     dist += velocity * dt;
     if (!view) dist = Math.min(dist, a.len);
+    guideStep(before, dt);
     energy += power * dt;
     record(dt, grade);
   }
@@ -499,6 +509,7 @@ function render(dt) {
   graph(a.heights, progress);
   clickOverlay();
   liveExtras();
+  gapClock();
 }
 function tick() {
   if (!running) return;
@@ -516,7 +527,10 @@ function tick() {
 function finish(discard) {
   pauseRide();
   if (!discard) saveSummary();
-  else samples("delete", "draft").catch(() => {});
+  else {
+    samples("delete", "course-" + started).catch(() => {});
+    samples("delete", "draft").catch(() => {});
+  }
   testRoute = null;
   $("gradient").hidden = true;
   inRide = false;
@@ -525,6 +539,7 @@ function finish(discard) {
   $("live").hidden = true;
   buttons();
   tab(discard ? view : 2);
+  restoreDemo();
   window.scrollTo(0, 0);
 }
 document.addEventListener("visibilitychange", () => {

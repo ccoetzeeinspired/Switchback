@@ -25,7 +25,7 @@ const { chromium } = require("playwright-core"),
     await p.click("#pause");
     assert(await run("!running&&dist>0"));
     await p.click("#pause");
-    await p.click("#live .row:last-child .wide");
+    await p.getByRole("button", { name: "Save & end" }).click();
     assert.equal(await run("historyList.length"), 1);
     await run("tab(1);startRide();elapsed=301;tick()");
     assert.equal(await run('$("target").textContent'), "108");
