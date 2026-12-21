@@ -1,0 +1,13 @@
+#plan #sbTour{grid-column:1/-1;background:white;padding:16px 20px;border-radius:18px;margin:0;color:#103b35}
+#sbTour summary{font-weight:750;cursor:pointer}
+#sbTotal{font-size:14px}
+#sbTour .sbFlex{display:flex;gap:12px;margin:12px 0;justify-content:space-between}
+#sbTour label{flex:1;min-width:0;margin:0}
+#sbTour select{width:100%;min-height:44px;margin-top:4px}
+#sbTrace{width:100%;display:block}
+#sbTour span:first-child:not(#sbTotal){color:#117667}
+#sbTour .sbFlex span:last-child{color:#af4407}
+#sbTour p,#sbTour .sbFlex span{font-size:14px;line-height:1.45}
+#sbContinue{width:100%;color:white;background:#103b35}
+#sbTour p:last-child{color:#49635f;margin-bottom:0}
+@media(min-width:820px){#sbTour .sbTourBody{max-width:800px;margin:auto}}
