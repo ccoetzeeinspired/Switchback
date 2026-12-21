@@ -9,10 +9,10 @@ const base=has('base'), video=has('video'), quick=has('quick');
 const start=Number(args.find(s=>s.startsWith('--start='))?.slice(8)??80300);
 assert.ok(start>=80000&&start<=81000,'Start must be between km 80 and 81, in metres');
 const root=path.resolve(__dirname,'../../out');
-const input=path.join(root,base?'pass':'horizon-client','assets','index.html');
+const input=path.join(root,base?'pass':'h44-client','assets','index.html');
 const logPath=path.join(__dirname,base?'../host.log':'host.log');
 const run=base?'before':'after';
-const dir=path.join(root,'horizon-review',run);
+const dir=path.join(root,'h44-review',run);
 const report={run,date:new Date().toISOString(),frames:[],stills:[],samples:[],errors:[],passed:false};
 
 function address(){
@@ -89,10 +89,10 @@ async function capture(page){
    report.stills.push({tag,metres:d,mode,sun,weather:0,radius:630,yaw:0,...metadata});
    console.log('Captured',tag);
  };
- for(const d of [80000,80300,80750]){
+ if(!has('endurance'))for(const d of [80000,80300,80750]){
    for(const mode of ['air','road'])for(const sun of [0,1])await frame(d,mode,sun);
  }
- await endSample('still sequence including PNG encoding');
+ if(!has('endurance'))await endSample('still sequence including PNG encoding');
 
  if(has('tour')){
    await page.evaluate(()=>{
@@ -110,6 +110,20 @@ async function capture(page){
    await endSample('one kilometre aerial tour');
  }
  if(quick&&!video)return;
+ if(has('endurance'))await page.evaluate(()=>{
+   $('hDay').value='3';$('hSky').value='2';config.sound=true;
+ });
+ if(video)await page.evaluate(()=>{
+   config.sound=true;
+   const connect=AudioNode.prototype.connect;
+   AudioNode.prototype.connect=function(dest,...args){
+     if(dest===this.context.destination){
+       window.rideMix??=this.context.createMediaStreamDestination();
+       connect.call(this,window.rideMix);
+     }
+     return connect.call(this,dest,...args);
+   };
+ });
  await page.evaluate(d=>{
    stopScout();Object.assign(scout,{pos:d,mode:'road',yaw:0});scoutDraw();
    $('fromHere').click();
@@ -127,32 +141,40 @@ async function capture(page){
  await page.evaluate(record=>{
    if(record){
      window.fragments=[];
-     const rec=window.raceRecorder=new MediaRecorder($('pcVideo').srcObject,{
-       mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:16000000});
+     const rec=window.raceRecorder=new MediaRecorder(new MediaStream([
+       ...$('pcVideo').srcObject.getVideoTracks(),...window.rideMix.stream.getAudioTracks()]),{
+       mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:16000000});
      rec.ondataavailable=e=>{if(e.data.size)window.fragments.push(e.data)};
      rec.start(1000);
    }
    window.beginSample();
  },video);
- const duration=video?22:9;
+ const duration=video?30:has('endurance')?95:9;
  for(let i=0;i<duration;i++){
    await page.waitForTimeout(1000);
    const state=await page.evaluate(({i,duration})=>{
      if(!running||real||!passReady()||$('pcVideo').hidden)throw Error('Ride stopped or disconnected');
      const v=$('pcVideo');
      const result={second:i+1,distance:dist,camera:config.camera,peers:sceneState().peers.length,
-       width:v.videoWidth,height:v.videoHeight,mediaTime:v.currentTime};
+       width:v.videoWidth,height:v.videoHeight,mediaTime:v.currentTime,...window.horizonClock()};
+     if(duration===30&&i===11)$('pcWeather').value='2';
+     if(duration===30&&i===19)$('pcWeather').value='0';
      if(i+1===Math.round(duration*.30))config.camera='eyes';
      if(i+1===Math.round(duration*.55))config.camera='high';
      if(i+1===Math.round(duration*.77))config.camera='chase';
      return result;
    },{i,duration});
    report.samples.push(state);
+   if(duration>60&&(i+1)%15===0)console.log(i+1,'seconds',Math.round(state.distance),'m',state.camera,state.sun.toFixed(2),state.weather.toFixed(2));
    assert.deepEqual([state.width,state.height],report.size);
  }
  await endSample(video?'club ride with VP8 recording':'club ride');
  assert.ok(report.samples.at(-1).distance>report.samples[0].distance+5,'No forward motion');
  assert.ok(report.samples.some(s=>s.peers>0),'No rivals in view');
+ if(has('endurance')){
+   assert.ok(report.samples.some(x=>x.weather>1.9&&x.sun>1.6));
+   assert.ok(report.samples.at(-1).weather<1);
+ }
  if(video){
    const bytes=await page.evaluate(async()=>{
      const rec=window.raceRecorder;
@@ -184,7 +206,7 @@ async function capture(page){
  fs.mkdirSync(dir,{recursive:true});
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1920,height:1080}});
- const watchdog=setTimeout(()=>browser.close().catch(()=>{}),has('tour')?195000:105000);
+ const watchdog=setTimeout(()=>browser.close().catch(()=>{}),has('tour')||has('sweep')||has('endurance')?195000:105000);
  page.on('pageerror',e=>report.errors.push(e.message));
  try{
    await page.goto(address(),{timeout:20000});
@@ -201,7 +223,17 @@ async function capture(page){
        if(baseline.passed)assert.deepEqual(report.size,baseline.size,'Match the baseline host resolution');
      }
    }
-   if(has('button')&&!base){
+   if(has('sweep')){
+     const file=path.join(root,'Horizon44/Saved/StagedBuilds/Windows/Pass/Saved/Logs/Pass.log');
+     for(let sec=0;sec<160;sec++){
+       await page.waitForTimeout(1000);
+       const done=fs.readFileSync(file,'utf8').match(/Horizon traversal complete: (\d+) sections/);
+       if(done){report.sections=Number(done[1]);break}
+       assert.ok(await page.evaluate(()=>passReady()&&!$('pcVideo').hidden),'Stream lost during traversal');
+     }
+     console.log('Sections',report.sections);
+     assert.equal(report.sections,await page.evaluate(()=>Math.ceil(route.len/128)));
+   }else if(has('button')&&!base){
      await page.locator('#hSelect').click({timeout:5000});
      await page.evaluate(()=>{config.sound=true});
      await page.locator('#start').click({timeout:5000});
@@ -217,6 +249,17 @@ async function capture(page){
      console.log('Showcase after pause',state);
      assert.ok(Math.abs(state[0]-80)<.02&&Math.abs(state[1]-1000)<20);
      assert.deepEqual(state.slice(2),['running',false,false]);
+     await page.evaluate(()=>{resume()});
+     await page.waitForFunction(()=>running,null,{timeout:6000});
+     const lost=await page.evaluate(()=>{
+       window.passLost();return [running,$('pcVideo').hidden];
+     });
+     assert.deepEqual(lost,[false,true]);
+     await page.waitForTimeout(800);
+     await page.goto('about:blank');
+     await page.goto(address());
+     await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:20000});
+     console.log('Simulated loss paused the demo and a fresh viewer reconnected.');
    }else await capture(page);
    assert.deepEqual(report.errors,[]);
    report.passed=true;
@@ -225,7 +268,7 @@ async function capture(page){
    throw Error(report.failure);
  }finally{
    clearTimeout(watchdog);
-   fs.writeFileSync(path.join(dir,has('button')?'button.json':video?'video.json':'metrics.json'),JSON.stringify(report,null,2));
+   fs.writeFileSync(path.join(dir,has('endurance')?'endurance.json':has('sweep')?'sweep.json':has('button')?'button.json':video?'video.json':'metrics.json'),JSON.stringify(report,null,2));
    await browser.close();
  }
  console.log('Saved',dir);

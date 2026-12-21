@@ -1,0 +1,44 @@
+SWITCHBACK    /    HORIZON 4.4 RC1
+Chapman's Peak   ·   Cape Town Cycle Tour   ·   km 80–81
+
+Explore
+  Watch the ride.mp4 includes the new stereo ride sounds.
+  Compare with Horizon 4.0 opens a before-and-after slider.
+  Select Peloton for the riders, or a kilometre marker for scenery.
+
+PC demo
+  1. Open Host. Keep the window open until you finish.
+  2. When Unreal connects, type D in that window and press Enter.
+  3. Open Ride, select Load showcase, then Start demo.
+  4. End the ride, then type Q and press Enter in the host window.
+
+If the browser doesn't open, use PC Demo and enter the address
+and pairing code from Host. Only one screen can pair at a time.
+
+Android
+  Install Switchback-Horizon44.apk alongside the older app.
+  Use a trusted home network shared with your PC.
+  Open Host and wait for Unreal. Leave the PC demo closed.
+  Open Ride in Switchback Horizon 4.4, enter the address and
+  code, then connect. Select Load showcase.
+  Your profile, settings and paired devices are separate in this app.
+  Confirm your rider settings and trainer limits before pairing.
+  Try a short easy ride first. Physical hardware testing is pending.
+
+Graphics
+  Host uses adaptive 1080p. For a slower PC, use Eco.
+  Ultra keeps render resolution fixed at 1080p.
+  Run one host at a time. Keep the Switchback project folder in place.
+
+Weather and light
+  Choose a starting condition and then a period for each cycle.
+  Fixed holds the selected setting. Ride time drives the clock.
+  Pausing freezes the clock. Ride sounds use the viewer's speakers.
+
+Release notes
+  This is a release candidate. The close-up rider and bicycle meshes
+  are procedural. Thin spokes and jersey edges can shimmer in motion.
+  The terrain uses route and elevation data with approximate scenery.
+  The automated route check loads each 128 m section in sequence.
+  It cannot establish long-ride stability, road accuracy at every turn,
+  or how your phone, trainer and Click controllers behave together.

@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
-  await page.goto(require('node:url').pathToFileURL(path.resolve(__dirname,'../../out/horizon-client/assets/index.html')).href);
+  await page.goto(require('node:url').pathToFileURL(path.resolve(__dirname,'../../out/h44-client/assets/index.html')).href);
   if(!await page.locator('#hSelect').isVisible())await page.getByRole('button',{name:'Ride',exact:true}).click({timeout:2500});
   for(const [width,height] of [[1366,768],[390,844],[844,390]]){
    await page.setViewportSize({width,height});

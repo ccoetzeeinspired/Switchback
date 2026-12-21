@@ -1,7 +1,7 @@
 param([switch]$Warm)
 $ErrorActionPreference='Stop'
 $engine=if($env:SWITCHBACK_ENGINE){$env:SWITCHBACK_ENGINE}else{'C:\Program Files\Epic Games\UE_5.9\Engine'}
-$target=[IO.Path]::GetFullPath("$PSScriptRoot\..\..\out\Horizon")
+$target=[IO.Path]::GetFullPath("$PSScriptRoot\..\..\out\Horizon44")
 if($Warm){node "$PSScriptRoot\prepare.cjs" --warm}else{node "$PSScriptRoot\prepare.cjs"}
 if($LASTEXITCODE){throw 'Stage failed'}
 $project="$target\Pass.uproject"

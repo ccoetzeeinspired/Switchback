@@ -3,7 +3,7 @@ module.exports=({dest,read,save,overlay})=>{
  const prefix='Source/Pass/';
  const edit=(name,before,after)=>overlay(prefix+name,before,after);
  const extend=(name,f)=>save(dest+prefix+name,f(read(dest+prefix+name)));
- for(const part of ['Granite.inl','Coast.inl','Sun.inl'])
+ for(const part of ['Granite.inl','Coast.inl','Sun.inl','Riders.inl','View.inl'])
    save(dest+prefix+part,read('unreal/horizon/'+part));
  edit('Road.h','TArray<FColor> C;', 'TArray<FColor> C;\n TArray<FVector2D> UV;');
  extend('Road.cpp',s=>s.replace(/ const bool Golden=[^]*? auto Quad=/,` int SurfaceType=0;
@@ -38,6 +38,11 @@ module.exports=({dest,read,save,overlay})=>{
  class UDirectionalLightComponent* KeyLight=nullptr;
  class UMaterialInstanceDynamic* GroundPaint=nullptr;
  UMaterialInstanceDynamic* SkyPaint=nullptr;
+ int Sweep=-1;
+ double HeadPhase=0,Lean=0,Lens=79,DisplaySpeed=0,FrameTime=0;
+ int FrameCount=0,RenderScale=100;
+ bool Adaptive=false;
+ float Daylight=0,Clouds=0;
  void Illuminate();`);
  extend('CoastMode.cpp',s=>s.replace('#include "CoastMode.h"',`#include "CoastMode.h"
 #include "Components/DirectionalLightComponent.h"
@@ -55,6 +60,34 @@ module.exports=({dest,read,save,overlay})=>{
  MakeSky();Illuminate();`)
   .replace('Chunk=-1;MakeSky();','Chunk=-1;Illuminate();')
   .replace('Pending->T,{}, {},Pending->C','Pending->T,{}, Pending->UV,Pending->C')
+  .replace('uint32 Light,Climate,Count;', 'float Light,Climate;uint32 Count;')
+  .replace(/  if\(int\(P.Light\)[^]*?  CameraMode=P.Cam;/,`  if(P.Light>=0 && P.Light<=2 && P.Climate>=0 && P.Climate<=2 &&
+     (Daylight!=P.Light || Clouds!=P.Climate)){
+   Daylight=P.Light;Clouds=P.Climate;
+   WeatherMode=Clouds>1.45f?2:0;
+   Illuminate();
+  }
+  CameraMode=P.Cam;`)
+  .replace('Pending->SunMode==SunMode&&Pending->WeatherMode==WeatherMode&&','')
+  .replace(' MakeSky();Illuminate();',` MakeSky();Illuminate();
+ Adaptive=FParse::Param(FCommandLine::Get(),TEXT("Adaptive"));
+ if(FParse::Param(FCommandLine::Get(),TEXT("Eco"))){
+  KeyLight->SetDynamicShadowCascades(1);
+  KeyLight->SetDynamicShadowDistanceMovableLight(5600.f);
+  IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))->Set(85.f,ECVF_SetByCode);
+ }`)
+  .replace(' Clock+=Dt;',` Clock+=Dt;
+ if(Course.Cape && Course.Length>108000 && FParse::Param(FCommandLine::Get(),TEXT("PassSweep"))){
+  if(Sweep<0)Sweep=0;
+  if(Chunk==Sweep && Sweep*128<Course.Length){
+   if(Sweep%100==0)UE_LOG(LogTemp,Display,TEXT("Checked section %d"),Sweep);
+   Sweep++;
+   if(Sweep*128>=Course.Length)UE_LOG(LogTemp,Display,TEXT("Horizon traversal complete: %d sections"),Sweep);
+  }
+  Station=FMath::Min(double(Sweep)*128.+1.,double(Course.Length));
+  CameraMode=0;
+ }`)
+  .replace(' View->SetActorLocationAndRotation(Eye,Aim);','#include "View.inl"')
   .replace('83.f','79.f')+'\n#include "Sun.inl"\n');
  overlay('Config/DefaultEngine.ini','r.AntiAliasingMethod=1','r.AntiAliasingMethod=2');
  overlay('Config/DefaultEngine.ini','r.ScreenPercentage=100','r.ScreenPercentage=100\nr.Shadow.MaxResolution=2048\nr.Tonemapper.Sharpen=0.62\nr.TemporalAACurrentFrameWeight=0.18');

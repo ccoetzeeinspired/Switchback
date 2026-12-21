@@ -18,18 +18,22 @@ i:after{content:"↔";background:white;color:#143530;display:grid;place-items:ce
 span{position:absolute;left:14px;top:14px;background:#082723df;border-radius:18px;padding:6px 14px;font-weight:700;font-size:14px}
 span+span{left:auto;right:14px;color:#ffab74}footer{margin-top:15px;color:#c5d9cf;font-size:14px}
 </style>
-<header><div><b>▲▲ &nbsp; Switchback &nbsp; / &nbsp; Project Horizon</b><h1>Chapman’s Peak</h1></div><a href="Horizon.mp4">▶ &nbsp; Watch the ride</a></header>
-<nav><div class="row"><select aria-label="Distance" id="km"><option value="80000">80.00 km</option><option selected value="80300">80.30 km</option><option value="80750">80.75 km</option></select>
+<header><div><b>▲▲ &nbsp; Switchback &nbsp; / &nbsp; Project Horizon</b><h1>Chapman’s Peak</h1></div><a href="Horizon44.mp4">▶ &nbsp; Watch the ride</a></header>
+<nav><div class="row"><select aria-label="Distance" id="km"><option selected value="group">Peloton</option><option value="80000">80.00 km</option><option value="80300">80.30 km</option><option value="80750">80.75 km</option></select>
 <select aria-label="Camera" id="cam"><option value="road">Road</option><option value="air">Aerial</option></select>
 <select aria-label="Light" id="sun"><option value="golden">Golden hour</option><option value="day">Daylight</option></select></div>
 <small>Cape Town Cycle Tour &nbsp; / &nbsp; 2025</small></nav>
-<figure><img id="fresh" alt="Horizon preview"><img id="old" alt="Pass RC1"><span>Pass RC1</span><span>Horizon</span>
-<input type="range" aria-label="Reveal Pass RC1" value="45"><i></i></figure>
+<figure><img id="fresh" alt="Horizon 4.4"><img id="old" alt="Horizon 4.0"><span>Horizon 4.0</span><span>Horizon 4.4</span>
+<input type="range" aria-label="Reveal Horizon 4.0" value="45"><i></i></figure>
 <footer>Drag across the road or use the arrow keys to compare.<div>1920 × 1080 &nbsp; · &nbsp; WebRTC captures</div></footer>
 <script>
 const el=id=>document.getElementById(id);
 function frame(){
- const file=[el('km').value,el('cam').value,el('sun').value].join('-')+'.png';
+ const group=el('km').value==='group';
+ el('sun').hidden=group;
+ el('cam').options[0].text=group?'Chase':'Road';
+ el('cam').options[1].text=group?'High chase':'Aerial';
+ const file=group?'group-'+el('cam').value+'.png':[el('km').value,el('cam').value,el('sun').value].join('-')+'.png';
  el('fresh').src='after/'+file;el('old').src='before/'+file;
 }
 document.querySelectorAll('select').forEach(x=>x.onchange=frame);

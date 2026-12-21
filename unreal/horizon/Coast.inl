@@ -155,5 +155,56 @@
   }
   StoneLeft-=12;
  }
+ // Both the yachts and gulls occupy fixed sea cells so their world positions
+ // agree even when the moving road section gets replaced by the next mesh.
+ SetSurface(0);
+ const int BayX=FMath::FloorToInt(Base.X/420.),BayY=FMath::FloorToInt(Base.Y/420.);
+ for(int J=BayY-4;J<=BayY+4;J++)for(int I=BayX-4;I<=BayX+4;I++){
+  FRandomStream Fleet(Salt(I,J)^31281);
+  if(Fleet.FRand()>.41f)continue;
+  const FVector2D Mooring((I+.15+Fleet.FRand()*.7)*420.,(J+.15+Fleet.FRand()*.7)*420.);
+  if(Ground(Mooring)>-.8||Ground(Mooring+FVector2D(26,0))>0||
+     Ground(Mooring-FVector2D(26,0))>0||Ground(Mooring+FVector2D(0,26))>0||
+     Ground(Mooring-FVector2D(0,26))>0)continue;
+  const double Heel=Fleet.FRandRange(-.6f,.6f);
+  const FVector2D Bow(cos(Heel),sin(Heel)),Port(-Bow.Y,Bow.X);
+  auto Rig=[&](double X,double Y,double Z){return Position(Mooring+Bow*X+Port*(Y+.12*Z),Tide+Z);};
+  const uint32 Livery=Fleet.FRand()<.48f?0xb63f23:0x244969;
+  for(int H:{-1,1}){
+   Quad(Rig(-5,1.45*H,-.42),Rig(5.6,0,-.42),Rig(6.3,0,1.4),Rig(-5.5,1.7*H,1.15),Livery);
+   Quad(Rig(-5.5,1.7*H,1.15),Rig(6.3,0,1.4),Rig(6.3,0,1.72),Rig(-5.5,1.7*H,1.46),0xfef8e7);
+  }
+  Quad(Rig(-5.5,-1.7,1.46),Rig(6.3,0,1.72),Rig(-5.5,1.7,1.46),Rig(-5.5,1.7,1.46),0x967153);
+  Quad(Rig(-4.9,1.2,2.3),Rig(0,0,2.3),Rig(0,0,16.7),Rig(-.45,.06,16.5),0xf9f7e8);
+  Quad(Rig(.45,0,2),Rig(5.8,0,1.9),Rig(.42,0,14.2),Rig(.42,0,14.2),0xdde6eb);
+  Quad(Rig(-4.9,1.2,2.3),Rig(0,0,2.3),Rig(0,0,1.8),Rig(-4.9,1.2,1.8),Livery);
+ }
+ SetSurface(8);
+ for(int J=GY-5;J<=GY+5;J++)for(int I=GX-5;I<=GX+5;I++){
+  FRandomStream Flock(Salt(I,J)^68911);
+  if(Flock.FRand()>.14f)continue;
+  const FVector2D Roost((I+.5)*72.,(J+.5)*72.);
+  if(Ground(Roost)>.1)continue;
+  const double Alt=Flock.FRandRange(32.f,124.f);
+  const int Count=Flock.RandRange(2,5);
+  for(int G=0;G<Count;G++){
+   const FVector2D Nest=Roost+FVector2D(G*4.,Flock.FRandRange(-6.f,6.f));
+   const double Z0=Alt+Flock.FRandRange(-3.f,3.f),Angle=Flock.FRandRange(-.46f,.46f);
+   const FVector2D Flight(cos(Angle),sin(Angle)),AcrossWing(-Flight.Y,Flight.X);
+   auto Gull=[&](double X,double Y,double Z){return Position(Nest+Flight*X+AcrossWing*Y,Z0+Z);};
+   Quad(Gull(-.41,0,0),Gull(.25,0,-.071),Gull(.36,0,.014),Gull(.13,0,.096),0xf7f8f1);
+   Quad(Gull(-.37,-.12,0),Gull(.32,0,0),Gull(-.37,.12,0),Gull(-.37,.12,0),0xe8e9ea);
+   for(int H:{-1,1}){
+    auto Feather=[&](FVector A,FVector B,FVector D,FVector E,double RootM,double TipM,uint32 Shade){
+     Quad(A,B,D,E,Shade);
+     const int Last=UV.Num()-4;
+     UV[Last].Y=UV[Last+1].Y=RootM*H;
+     UV[Last+2].Y=UV[Last+3].Y=TipM*H;
+    };
+    Feather(Gull(-.19,0,0),Gull(.15,0,0),Gull(.21,H*.43,.14),Gull(-.04,H*.43,.14),0,.43,0xdce1e9);
+    Feather(Gull(-.04,H*.43,.14),Gull(.21,H*.43,.14),Gull(-.19,H*.94,-.018),Gull(-.19,H*.94,-.018),.43,.94,0x303b44);
+   }
+  }
+ }
  SetSurface(0);
 }

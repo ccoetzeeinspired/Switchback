@@ -1,0 +1,342 @@
+// Included in ACoastMode::Tick. One dynamic, collision-free mesh for the bunch.
+// Reuse the index buffer when only pose, colour or rider identity changes.
+if(Riders){
+ if(GroundPaint&&Riders->GetMaterial(0)!=GroundPaint)Riders->SetMaterial(0,GroundPaint);
+ struct FBunchMesh {
+  TArray<FVector> Vert;
+  TArray<FColor> Color;
+  TArray<int32> Faces;
+  FVector Base, Fwd, Right, Up;
+  bool Close=false,Reindex=true;
+  uint32 JerseyIndex=0;
+  double Standing=0,Tuck=0,Pedalling=0;
+  void Add(FVector Local,uint32 RGB,double Light){
+   Vert.Add(Base+Fwd*Local.X+Right*Local.Y+Up*Local.Z);
+   auto Channel=[&Light](uint32 Byte){
+    double K=FMath::Min(1.,(Byte&255)*Light/255.);
+    return uint8(255*K*K+.5);
+   };
+   Light=.75+.25*Light;
+   Color.Add(FColor(Channel(RGB>>16),Channel(RGB>>8),Channel(RGB)));
+  }
+  void Join(int A,int B,int N){
+   if(!Reindex)return;
+   for(int I=0;I<N;I++){
+    int J=(I+1)%N;
+    Faces.Append({A+I,A+J,B+I,A+J,B+J,B+I,B+I,A+J,A+I,B+I,B+J,A+J});
+   }
+  }
+  double Shade(FVector Normal)const{
+   return .82+.26*Normal.Z-.16*Normal.Y-.09*Normal.X;
+  }
+  // Two axial rings with tapered radii, in bicycle coordinates (metres).
+  void Rod(FVector A,FVector B,double R,double S,uint32 RGB){
+   const FVector W=(B-A).GetSafeNormal();
+   FVector U=FVector::CrossProduct(W,FMath::Abs(W.Y)<.94?FVector::RightVector:FVector::UpVector).GetSafeNormal();
+   FVector V=FVector::CrossProduct(W,U);
+   int N=Close?(R>.03?8:5):4;
+   int K=Vert.Num();
+   for(int End=0;End<2;End++)for(int J=0;J<N;J++){
+    double Angle=2.*PI*J/N;
+    FVector Norm=U*cos(Angle)+V*sin(Angle);
+    Add((End?B:A)+Norm*(End?S:R),RGB,Shade(Norm));
+   }
+   Join(K,K+N,N);
+  }
+  void Oval(FVector P,FVector Size,uint32 RGB,double Pitch=0){
+   int N=Close?10:5,M=Close?6:3;
+   double C=cos(Pitch),S=sin(Pitch);
+   for(int I=0;I<=M;I++){
+    double Phi=PI*(double(I)/M-.5);
+    int K=Vert.Num();
+    for(int J=0;J<N;J++){
+     double Angle=2.*PI*J/N;
+     FVector Norm(cos(Phi)*cos(Angle),cos(Phi)*sin(Angle),sin(Phi));
+     FVector Q=Size*Norm;
+     Add(P+FVector(C*Q.X-S*Q.Z,Q.Y,S*Q.X+C*Q.Z),RGB,Shade(Norm));
+    }
+    if(I)Join(K-N,K,N);
+   }
+  }
+  // Dished rim, tyre and tan sidewalls. Thin spokes are ribbons in the
+  // wheel plane, staggered at the flanges to read from a trailing camera.
+  void Wheel(FVector Hub,double Roll){
+   const int N=Close?32:14;
+   int First=Vert.Num();
+   auto Band=[&](double Radius,double Lateral,uint32 Tone){
+    const int K=Vert.Num();
+    for(int J=0;J<N;J++){
+     double Angle=2.*PI*J/N;
+     Add(Hub+FVector(Radius*cos(Angle),Lateral,Radius*sin(Angle)),Tone,1.);
+    }
+    if(K!=First)Join(K-N,K,N);
+   };
+   Band(.272,-.004,0x384050);
+   Band(.305,-.014,0x182331);
+   if(Close){
+    Band(.313,-.015,0x735746);
+    Band(.325,-.014,0xbf9364);
+   }
+   Band(.338,-.007,0x242428);
+   Band(.338,.007,0x242428);
+   if(Close){
+    Band(.325,.014,0xbf9364);
+    Band(.313,.015,0x735746);
+   }
+   Band(.305,.014,0x182331);
+   Band(.272,.004,0x384050);
+   Join(Vert.Num()-N,First,N);
+   if(Close){
+    Rod(Hub-FVector(0,.059,0),Hub+FVector(0,.059,0),.018,.018,0x313b43);
+    for(int J=0;J<18;J++){
+     double Angle=2.*PI*J/18-Roll;
+     const FVector Rim=Hub+FVector(.274*cos(Angle),0,.274*sin(Angle));
+     const FVector Flange=Hub+FVector(.016*cos(Angle+.85),J%2?.031:-.031,.016*sin(Angle+.85));
+     const FVector Width(-.00145*sin(Angle),.0006,.00145*cos(Angle));
+     const int K=Vert.Num();
+     Add(Flange-Width,0x687078,1.);Add(Flange+Width,0x687078,1.);
+     Add(Rim-Width,0x646771,1.);Add(Rim+Width,0x646771,1.);
+     if(Reindex)Faces.Append({K,K+1,K+2,K+1,K+3,K+2,K+2,K+1,K,K+2,K+3,K+1});
+    }
+    // Brake rotor beside the hub.
+    Oval(Hub-FVector(0,.035,0),FVector(.076,.002,.076),0x788087);
+    Oval(Hub-FVector(0,.035,0),FVector(.058,.004,.058),0x303947);
+   }
+  }
+  void Draw(int Slot,double Phase,double Roll){
+   using V3=FVector;
+   const uint32 Kits[]={0xff642a,0xfac846,0xe03e7f,0x26c9be,0x9854dd,0x84cf42,0x4087fb,0xfe905a,0xf9ead4,0x66e5b9,0xafd1f8};
+   const uint32 Personal[]={0xff642a,0x009bdf,0x94da30,0xb13392,0xffdd04,0xf7f7ef};
+   const uint32 SkinTones[]={0xce8658,0x995437,0xf1b28a,0xb06c49};
+   const uint32 Skin=SkinTones[Slot%4], Jersey=Slot?Kits[Slot]:Personal[JerseyIndex], Bib=0x222943, White=0xfff6df;
+   const uint32 Paint=Jersey, Carbon=0x1b2233;
+   const V3 Back(-.48,0,.34),Front(.55,0,.34),Crank(-.055,0,.282);
+   const V3 Seat(-.208,0,.954),Top(-.17,0,.743),Stem(.40,0,.812);
+   Wheel(Back,Roll);Wheel(Front,Roll);
+   for(double Side:{-1.,1.}){
+    V3 RearAxle=Back+V3(0,.063*Side,0),ForkTip=Front+V3(0,.052*Side,0);
+    Rod(RearAxle,Top+V3(-.001,.017*Side,0),.009,.012,Paint);
+    Rod(RearAxle,Crank+V3(0,.035*Side,0),.011,.016,Carbon);
+    Rod(Stem+V3(0,.021*Side,0),ForkTip,.018,.010,Paint);
+   }
+   Rod(Crank,Stem,.032,.024,Paint);Rod(Crank,Top,.026,.024,Paint);
+   Rod(Top,Seat,.017,.013,Carbon);Rod(Top,Stem,.018,.022,Paint);
+   Rod(Stem,Stem+V3(.014,0,-.10),.027,.028,Paint);
+   Rod(Stem,V3(.55,0,.859),.02,.015,Carbon);
+   Rod(V3(.55,-.206,.859),V3(.55,.206,.859),.014,.014,Carbon);
+   Oval(Seat,V3(.13,.078,.028),Carbon);
+   if(Close){
+    Rod(V3(-.064,0,.431),V3(-.09,0,.60),.034,.033,White);
+    Rod(V3(-.09,0,.60),V3(-.092,0,.63),.033,.021,Jersey);
+    Oval(V3(-.055,.058,.282),V3(.094,.007,.094),0x535b65);
+    for(double Sign:{-1.,1.})
+     Rod(Back+V3(0,.058,Sign*.032),Crank+V3(0,.058,Sign*.09),.004,.004,0x9da8b1);
+    Oval(V3(-.221,0,.868),V3(.012,.024,.017),0xff3222);
+    Rod(Back+V3(0,.026,0),Back+V3(0,.06,0),.055,.027,0x879099);
+    const V3 Jockey=Back+V3(.034,.059,-.089);
+    Rod(Back+V3(0,.065,0),Jockey,.016,.012,Carbon);
+    Rod(Jockey,Crank+V3(0,.058,-.09),.004,.004,0xbdbfbb);
+    Rod(Crank+V3(0,-.05,0),Crank+V3(0,.05,0),.029,.029,Carbon);
+   }
+   // Pedalling style is blended over time. The hip moves forward as the
+   // rider rises, leaving enough reach through the bottom of the stroke.
+   const double Sway=(.011+.046*Standing)*sin(Phase)*Pedalling;
+   const double Bob=(.005+.018*Standing)*cos(2*Phase)*Pedalling;
+   const V3 Pelvis(-.191+.128*Standing,Sway,1.023+.072*Standing+Bob);
+   const double Pitch=.61-.33*Tuck-.20*Standing;
+   const V3 Along(cos(Pitch),0,sin(Pitch)),Across(0,1,0),Dorsal(-sin(Pitch),0,cos(Pitch));
+   auto Spine=[&](double Axial,double Lateral,double Depth){
+    return Pelvis+Along*Axial+Across*(Lateral-3.15*Sway*Axial)+Dorsal*Depth;
+   };
+   const V3 Shoulder=Spine(.513,0,.003);
+   // Fitted cross sections avoid sphere intersections at the waist,
+   // preserve the shoulder blades and wrap the rear pockets around the ribs.
+   const int Latitudes=Close?14:8;
+   const int StartTorso=Vert.Num();
+   auto Ring=[&](double Axial,double Breadth,double Depth,double Rise,uint32 Tint){
+    int K=Vert.Num();
+    for(int J=0;J<Latitudes;J++){
+     const double A=2.*PI*J/Latitudes;
+     const V3 Normal=Dorsal*cos(A)+Across*sin(A);
+     Add(Spine(Axial,Breadth*sin(A),Rise+Depth*cos(A)),Tint,Shade(Normal));
+    }
+    if(K!=StartTorso)Join(K-Latitudes,K,Latitudes);
+   };
+   Ring(-.104,.004,.004,0,Bib);
+   Ring(-.075,.115,.088,.007,Bib);
+   Ring(-.014,.155,.124,.012,Bib);
+   Ring(.077,.152,.127,.017,Bib);
+   Ring(.132,.143,.120,.019,Bib);
+   Ring(.135,.144,.122,.019,Jersey);
+   Ring(.225,.141,.118,.027,Jersey);
+   Ring(.358,.165,.129,.025,Jersey);
+   Ring(.415,.179,.128,.022,Jersey);
+   Ring(.488,.19,.115,.004,Jersey);
+   Ring(.545,.175,.086,0,Jersey);
+   Ring(.58,.102,.062,0,Jersey);
+   Ring(.595,.008,.008,0,Bib);
+   if(Close){
+    for(int Pouch=-1;Pouch<=1;Pouch++){
+     const double Yp=Pouch*.079,Inset=FMath::Abs(Pouch)*.024;
+     Oval(Spine(.212,Yp,.142-Inset),V3(.078,.043,.016),Jersey,Pitch);
+     Rod(Spine(.267,Yp-.033,.155-Inset),Spine(.267,Yp+.033,.155-Inset),.004,.004,White);
+    }
+    // A white mountain crest and two shoulder seams.
+    for(double Side:{-1.,1.}){
+     Rod(Spine(.469,0,.134),Spine(.389,.064*Side,.142),.012,.011,White);
+     Rod(Spine(.387,.023*Side,.155),Spine(.365,.042*Side,.15),.008,.007,White);
+     Rod(Spine(.497,.095*Side,.105),Spine(.468,.155*Side,.08),.007,.005,White);
+    }
+   }
+   const V3 Head=Shoulder+V3(.135-.018*Standing,0,.154-.03*Tuck);
+   Rod(Shoulder,Head,.074,.060,Skin);
+   Oval(Head,V3(.099,.083,.121),Skin,-.22);
+   const uint32 Lid=Slot%3==1?Jersey:Slot%3==2?Carbon:White;
+   Oval(Head+V3(-.018,0,.060),V3(.146,.108,.089),Lid,-.16);
+   if(Close){
+    Oval(Head+V3(-.078,0,.008),V3(.032,.074,.058),0x472f24);
+    Oval(Head+V3(.079,0,.007),V3(.043,.095,.034),0x1a495f);
+    Oval(Head+V3(.111,0,.015),V3(.014,.072,.021),0x57becb);
+    for(int J=-2;J<=2;J++){
+     const double Stripe=FMath::Abs(J);
+     Oval(Head+V3(-.065,J*.032,.14-.009*Stripe*Stripe),V3(.085-.01*Stripe,.009,.013),Carbon,-.49);
+     Oval(Head+V3(-.141+.009*Stripe*Stripe,J*.032,.081),V3(.034,.008,.011),Carbon,-.92);
+    }
+   }
+   for(double Sign:{-1.,1.}){
+    const V3 Hood(.558,Sign*.204,.874),Hook(.605,Sign*.206,.791);
+    const V3 Hand=Hood+(Hook-Hood)*Tuck;
+    const V3 Arm=Shoulder+V3(0,Sign*.16,0);
+    const V3 Span=Hand-Arm;
+    const double Flex=sqrt(FMath::Max(0.,.3*.3-.25*Span.SizeSquared()));
+    const V3 Elbow=(Arm+Hand)*.5+V3(Span.Z,.13*Sign,-Span.X).GetSafeNormal()*Flex;
+    const V3 Cuff=Arm+(Elbow-Arm)*.64;
+    Oval(Arm,V3(.087,.076,.087),Jersey);
+    Rod(Arm,Cuff,.076,.055,Jersey);
+    Rod(Cuff,Cuff+(Elbow-Arm)*.075,.056,.054,White);
+    Rod(Cuff+(Elbow-Arm)*.075,Elbow,.054,.039,Skin);
+    Oval(Elbow,V3(.041,.042,.042),Skin);
+    const V3 Muscle=Elbow+(Hand-Elbow)*.26;
+    Rod(Elbow,Muscle,.040,.046,Skin);
+    Rod(Muscle,Hand,.046,.026,Skin);
+    Oval(Hand,V3(.055,.038,.039),Carbon);
+    if(Close){
+     Rod(Hood,Hook,.019,.016,Carbon);
+     Rod(Hook,V3(.502,Sign*.206,.736),.016,.014,Carbon);
+     Rod(Hood,V3(.626,Sign*.206,.808),.011,.006,0x485459);
+     Oval(Head+V3(0,.081*Sign,-.009),V3(.019,.012,.032),Skin);
+     Rod(Head+V3(-.046,.091*Sign,.052),Head+V3(.037,.068*Sign,-.083),.006,.006,Carbon);
+     Rod(Head+V3(.045,.089*Sign,.041),Head+V3(.037,.068*Sign,-.083),.005,.005,Carbon);
+    }
+    // Opposed crank pins. Solve both leg links in the sagittal plane.
+    const V3 Pedal=Crank+V3(Sign*.17*cos(Phase),Sign*.109,-Sign*.17*sin(Phase));
+    const double Toe=-.14-.11*Sign*cos(Phase)-Standing*.28;
+    const V3 SoleDir(cos(Toe),0,sin(Toe)),SoleUp(-sin(Toe),0,cos(Toe));
+    const V3 Ankle=Pedal-SoleDir*.087+SoleUp*.078;
+    const V3 Hip=Pelvis+V3(0,Sign*.087,0);
+    const V3 Reach=Ankle-Hip;
+    const double Lift=sqrt(FMath::Max(0.,.446*.446-.25*Reach.SizeSquared()));
+    const V3 Knee=(Hip+Ankle)*.5+V3(-Reach.Z,0,Reach.X).GetSafeNormal()*Lift;
+    const V3 QuadMid=Hip+(Knee-Hip)*.31,Hem=Hip+(Knee-Hip)*.625;
+    const V3 Calf=Knee+(Ankle-Knee)*.35,Sock=Ankle+(Knee-Ankle)*.42;
+    const V3 Pin=Crank+V3(0,.079*Sign,0);
+    Rod(Pin,Pedal-V3(0,.03*Sign,0),.016,.011,Carbon);
+    Rod(Pedal-V3(0,.034*Sign,0),Pedal+V3(0,.034*Sign,0),.012,.011,0x414650);
+    Oval(Hip,V3(.099,.083,.1),Bib);
+    Rod(Hip,QuadMid,.082,.089,Bib);
+    Rod(QuadMid,Hem,.089,.071,Bib);
+    const V3 Trim=Hem+(Knee-Hip)*.054;
+    Rod(Hem,Trim,.071,.069,Jersey);
+    Rod(Trim,Knee,.069,.05,Skin);
+    Oval(Knee,V3(.055,.052,.055),Skin);
+    Rod(Knee,Calf,.049,.056,Skin);
+    Rod(Calf,Sock,.056,.043,Skin);
+    const V3 Band=Sock+(Ankle-Sock)*.14;
+    Rod(Sock,Band,.044,.041,Jersey);
+    Rod(Band,Ankle,.041,.029,White);
+    const V3 Sole=Pedal-SoleDir*.026+SoleUp*.013;
+    Oval(Sole+SoleUp*.03,V3(.131,.048,.038),White,Toe);
+    if(Close){
+     Oval(Sole,V3(.136,.048,.012),Carbon,Toe);
+     Oval(Ankle-SoleDir*.018-SoleUp*.013,V3(.058,.042,.046),White,Toe);
+     Oval(Ankle-SoleDir*.069-SoleUp*.02,V3(.015,.032,.022),Carbon,Toe);
+    }
+   }
+  }
+ };
+ const int Slots=1+FMath::Min(Field.Num(),10);
+ if(RiderRevision!=Revision){
+  RiderRevision=Revision;
+  CrankPhases.Reset();RiderTracks.Reset();
+ }
+ const int Previous=CrankPhases.Num();
+ CrankPhases.SetNum(Slots);RiderTracks.SetNum(Slots*3);
+ FBunchMesh Mesh;
+ Mesh.JerseyIndex=Kit;
+
+ int Layout=1;
+ TArray<int,TInlineAllocator<11>> Visible;
+ for(int Id=0;Id<Slots;Id++){
+  // Smooth gaps in the player frame so a 10 Hz packet never snaps a wheel backwards.
+  FVector Desired=Id?Field[Id-1]:FVector(Sample,-1.65,RiderRPM);
+  const bool Hidden=Id&&Desired.X>=2000000.;
+  Desired.X-=Sample;
+  FVector& Stage=RiderTracks[3*Id];
+  FVector& State=RiderTracks[3*Id+1];
+  if(Id>=Previous)CrankPhases[Id]=Id*2.4;
+  FVector& Blend=RiderTracks[3*Id+2];
+  if(Id>=Previous||FMath::Abs(State.X-Desired.X)>8.){
+   Stage=State=Desired;
+   Blend=FVector::ZeroVector;
+  }
+  // Two poles damp position and velocity steps when the next sample arrives.
+  const double Alpha=1-exp(-15.*Dt);
+  Stage=FMath::Lerp(Stage,Desired,Alpha);
+  State=FMath::Lerp(State,Stage,Alpha);
+  const double RPM=Age<.35?FMath::Clamp(State.Z,0.,210.):0.;
+  CrankPhases[Id]=fmod(CrankPhases[Id]+RPM*Dt*PI/30.,2.*PI);
+  if(Hidden||CameraMode==3||(!Id&&CameraMode==0)||State.X< -16||State.X>105)continue;
+  if(Id&&CameraMode==0&&FMath::Abs(State.X)<1.3&&FMath::Abs(State.Y+1.65)<.55)continue;
+  Visible.Add(Id);
+  Layout=Layout*3+(State.X<14.?1:2);
+ }
+ Mesh.Reindex=Layout!=RiderTopology;
+ Mesh.Vert.Reserve(5200*Visible.Num());
+ Mesh.Color.Reserve(5200*Visible.Num());
+ if(Mesh.Reindex)Mesh.Faces.Reserve(45000*Visible.Num());
+ for(int Id:Visible){
+  const FVector& State=RiderTracks[3*Id+1];
+  const double D=Station+State.X;
+  Mesh.Close=State.X<14.;
+  Mesh.Base=Point(D,State.Y,0);
+  Mesh.Fwd=(Point(D+.55,State.Y,0)-Point(D-.55,State.Y,0)).GetSafeNormal();
+  Mesh.Right=FVector::CrossProduct(FVector::UpVector,Mesh.Fwd).GetSafeNormal();
+  Mesh.Up=FVector::CrossProduct(Mesh.Fwd,Mesh.Right);
+  // Curvature in inverse metres. RiderLean into bends according to v*v/r.
+  const FVector PrevDir=(Mesh.Base-Point(D-6.,State.Y,0)).GetSafeNormal();
+  const FVector NextDir=(Point(D+6.,State.Y,0)-Mesh.Base).GetSafeNormal();
+  const double BendRate=FVector::DotProduct(NextDir-PrevDir,Mesh.Right)/6.;
+  const double RiderLean=FMath::Clamp(atan(BendRate*Speed*Speed/9.81),-.39,.39);
+  FVector& Blend=RiderTracks[3*Id+2];
+  const double GradeZ=Mesh.Fwd.Z;
+  const double Spin=Age<.35?FMath::Clamp(State.Z/38.,0.,1.):0.;
+  const double Attack=FMath::Max((GradeZ-.061)*31.,(State.Z-104.)*.078);
+  const double RiseTo=FMath::Clamp(Attack,0.,1.)*Spin;
+  const double Aero=FMath::Clamp((Speed-9.5)*.205-GradeZ*6.,0.,1.)*(1.-RiseTo);
+  Blend=FMath::Lerp(Blend,FVector(RiseTo,Aero,Spin),1.-exp(-4.5*Dt));
+  Mesh.Standing=Blend.X;Mesh.Tuck=Blend.Y;Mesh.Pedalling=Blend.Z;
+  const FVector Upright=Mesh.Up;
+  Mesh.Up=Upright*cos(RiderLean)+Mesh.Right*sin(RiderLean);
+  Mesh.Right=Mesh.Right*cos(RiderLean)-Upright*sin(RiderLean);
+  Mesh.Fwd*=100.;Mesh.Right*=100.;Mesh.Up*=100.;
+  Mesh.Draw(Id,CrankPhases[Id],D/.338);
+ }
+ if(!Mesh.Vert.Num()){
+  if(RiderTopology!=-1)Riders->ClearAllMeshSections();
+  RiderTopology=-1;
+ }else{
+  if(RiderTopology==Layout)Riders->UpdateMeshSection(0,Mesh.Vert,{},{},Mesh.Color,{});
+  else Riders->CreateMeshSection(0,Mesh.Vert,Mesh.Faces,{},{},Mesh.Color,{},false);
+  RiderTopology=Layout;
+ }
+}
