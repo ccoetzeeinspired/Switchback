@@ -1,0 +1,30 @@
+SWITCHBACK    /    ATLAS 5.3 PREVIEW
+Sea Point
+
+Watch Atlas is a local demo recording. Compare riders opens two silent recordings
+at the side camera. Select Magnify, then step through the frames with arrow keys.
+Compare scenery lets you drag a divider between 5.2 and 5.3 at ten route stops.
+Keep the Switchback project folder in place for the shortcuts and comparisons.
+
+Ride on this PC
+
+1. Open Host. Keep its window open on your trusted home network.
+2. Wait for Unreal to connect. Type D and press Enter to open the paired viewer.
+3. Open Ride. The first Atlas section is Sea Point, 105.6 to 106.6 km.
+4. Click Load showcase. Wait for the PC picture, then click Start Unreal demo.
+5. Try Side and Orbit from the camera menu.
+
+If you open PC Demo directly, connect to Host with its address and current code.
+Start standalone demo uses the original local graphics. If streaming stutters,
+close Host and try Host - Eco 720p.
+
+On Android, install Switchback-Atlas53.apk. This separate preview has its own
+settings and history. Check your rider profile and pair your trainer. Close the
+desktop viewer and connect the phone to the 5.3 Host on the same home network.
+
+The promenade is an artistic interpretation. Building heights, balconies, trees
+and street furniture are illustrative. The riding line follows the original GPX.
+
+Map data © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Modified Copernicus Sentinel data (2021), ESA WorldCover, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models

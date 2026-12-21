@@ -21,9 +21,11 @@ import numpy as np
 from PIL import Image
 
 # This reader depends on the exact interleaving and node transforms of this GLB.
-source = (assets / 'palm.glb').read_bytes()
-if hashlib.sha256(source).hexdigest() != '02ff8775fc742e86dc514d2331525404cd541b4cd3ce8aed443f2046da91c203':
-    raise ValueError('The palm GLB differs from the reviewed Mint download.')
+pine = '--pine' in sys.argv
+source = (root/'out/assets53/pine.glb' if pine else assets/'palm.glb').read_bytes()
+expected = 'fd8218ae2ddccd9bba672dea6d61ab84b225d62f1919089b704f5350b6001d83' if pine else '02ff8775fc742e86dc514d2331525404cd541b4cd3ce8aed443f2046da91c203'
+if hashlib.sha256(source).hexdigest() != expected:
+    raise ValueError('The tree GLB differs from the reviewed Mint download.')
 size = struct.unpack_from('<I', source, 12)[0]
 document = json.loads(source[20:20 + size])
 buffer = memoryview(source)[28 + size:]
@@ -73,7 +75,7 @@ base = vertices[vertices[:, 2] < .04, :2]
 vertices[:, :2] -= (base.max(axis=0) + base.min(axis=0)) * .5
 packed['xyz'] = vertices / vertices[:, 2].max()
 assert np.isfinite(packed['xyz']).all() and 0 <= triangles.min() <= triangles.max() < len(vertices)
-target = root / 'out/Atlas52/Saved/palm.bin'
+target = root / ('out/Atlas53/Saved/pine.bin' if pine else 'out/Atlas52/Saved/palm.bin')
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_bytes(struct.pack('<II', len(vertices), triangles.size) +
                    packed.tobytes() + triangles.astype('<u4').tobytes())
