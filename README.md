@@ -1,8 +1,10 @@
-# Switchback 2.0
+# Switchback 2.0.1
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
 ![Club race on the Cape Peninsula](docs/race.png)
+
+The 2.0.1 update synchronises the camera, race field, pace partner and personal ghost between simulation ticks. Lane and spacing corrections are visual only.
 
 ## Explore version 2.0
 
@@ -116,7 +118,7 @@ The public checkout includes no personal GPX, ride recordings, credentials, sign
 - assets/app.js handles route parsing, ride control and the simulation loop. assets/studio.js covers profile, physics, media and recording.
 - src/world.js builds the 3D road with Three.js. assets/road.js provides a 2D fallback. The Three.js licence is in assets/three-LICENSE.txt.
 - assets/engine.js provides deterministic ride and training calculations. assets/release.js connects the home dashboard, trainer data, training library and analytics. src/cyclist.js animates riders.
-- Node unit tests cover physics, racing, pacing, long simulations, metrics, plans and workout parsing. Seven Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
+- Node unit tests cover physics, racing, pacing, long simulations, metrics, plans and workout parsing. Eight Chrome suites exercise the UI, the simulated Android bridge and the portable file with a mock Bluetooth trainer. The optional video timing check expects a playable 18-second clip at out/sync.mp4. TestFrames.java and TestDirect.java exercise the protocol parsers. These tests use no physical devices.
 
 ### Hardware verification still needed
 

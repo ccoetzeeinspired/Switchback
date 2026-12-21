@@ -566,19 +566,23 @@ function partner() {
     !rendererError
   );
 }
-function sceneState() {
-  const ghost = inRide && ghostRows?.[Math.floor(elapsed)];
+function sceneState(lead = 0) {
+  const time = elapsed + lead,
+    distance = dist + velocity * lead;
+  const i = Math.floor(time),
+    ghost = inRide && ghostRows?.[i];
+  const next = ghost && (ghostRows[i + 1] || ghost);
   return {
     ...config,
     live: inRide,
     kit: rider.kit,
-    ghost: ghost && { d: ghost[1], rpm: ghost[3], v: ghost[4] },
-    peers: inRide ? Race.visible(raceState, dist) : [],
+    ghost: ghost && { d: ghost[1] + (next[1] - ghost[1]) * (time - i), rpm: ghost[3], v: ghost[4] },
+    peers: inRide ? Race.visible(raceState, distance, lead) : [],
     partner: inRide && partner(),
-    gap: odometer - dist,
+    gap: odometer + paceSpeed * lead - distance,
     rpm: inRide ? rpmNow() : 0,
     paceRPM: paceSpeed * 11,
-    seconds: elapsed,
+    seconds: time,
     speed: velocity,
   };
 }

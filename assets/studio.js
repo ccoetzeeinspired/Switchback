@@ -481,9 +481,11 @@ function showScene(a, d, grade) {
   } else if (gl) {
     try {
       engine ??= new SwitchWorld($("gl"));
-      if (inRide && running && performance.now() - lastFrame < 29 && engine.a === a) return;
+      // Only the animation loop submits live frames. A physics tick must never
+      // overwrite a projected frame with the older, unprojected positions.
+      if (inRide && running && engine.a === a && lastFrame) return;
       engine.draw(a, d, window.sceneState?.());
-      if (inRide) lastFrame = performance.now();
+      if (inRide && running) lastFrame = performance.now();
     } catch (e) {
       rendererError = true;
       console.warn(e);
@@ -493,12 +495,14 @@ function showScene(a, d, grade) {
 }
 let lastFrame = 0;
 function animate(now) {
-  if (inRide && running && !$("gl").hidden && engine && now - lastFrame >= 33) {
+  if (inRide && running && !$("gl").hidden && engine && now - lastFrame >= 32) {
     lastFrame = now;
     const a = testRoute || (view ? plan : route);
-    const x = dist + velocity * clamp((now - last) / 1000, 0, 0.1);
+    // The camera, wheels, pedals, ghost and race field share one bounded clock.
+    const lead = clamp((performance.now() - last) / 1000, 0, 0.15);
+    const x = dist + velocity * lead;
     try {
-      engine.draw(a, view ? x % plan.len : Math.min(x, a.len), sceneState());
+      engine.draw(a, view ? x % plan.len : Math.min(x, a.len), sceneState(lead));
     } catch {
       rendererError = true;
     }

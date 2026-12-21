@@ -401,6 +401,7 @@ function resume() {
   statusMsg("");
   lastGoal = acknowledged = null;
   running = true;
+  lastFrame = 0;
   soundStart();
   last = performance.now();
   nextSend = 0;

@@ -176,16 +176,16 @@ const Race = (() => {
         })),
     };
   }
-  function visible(s, d) {
+  function visible(s, d, lead = 0) {
     if (!s) return [];
     // Keep a bike length of visual separation even when virtual wheels overlap.
     const last = new Map(),
       peers = [];
     for (const b of [...s.field].sort((a, b) => b.d - a.d || a.id - b.id)) {
       if (b.finish !== null || b.d - d > 130) continue;
-      const place = Math.min(b.d, (last.get(b.lane) ?? Infinity) - 2.5);
+      const place = Math.min(b.d + b.v * lead, (last.get(b.lane) ?? Infinity) - 2.5);
       last.set(b.lane, place);
-      if (place >= d - 2 && place >= 0)
+      if (place >= d - 5 && place >= 0 && place < s.route.len)
         peers.push({
           id: b.id,
           color: b.color,

@@ -10,14 +10,29 @@ export class Field {
   }
   draw(peers, sample, bank, slope, t) {
     for (const { mesh } of this.groups.values()) mesh.count = 0;
+    for (const [id, model] of this.models) {
+      if (!peers.some((p) => p.id === id)) model.pose = null;
+    }
     for (const p of peers) {
       if (!this.models.has(p.id)) {
         const root = new T.Group();
         this.models.set(p.id, { root, move: rider(root, p.color) });
       }
-      const { root, move } = this.models.get(p.id);
-      const at = sample(p.d, p.lane);
-      move(at.pos, at.a, at.tilt, bank(at), p.d, t, p.rpm, slope(p.d), p.speed);
+      const model = this.models.get(p.id);
+      const { root, move, pose } = model;
+      // Spacing constraints can reassign a whole bike length on an overtake.
+      // Follow each rider by id and ease only the correction, not their travel.
+      let d = p.d, lane = p.lane;
+      const dt = pose ? t - pose.t : -1;
+      if (dt >= 0 && dt < 0.4) {
+        const predicted = pose.d + (pose.speed + p.speed) * 0.5 * dt;
+        const error = (p.d - predicted) * (1 - Math.exp(-5 * dt));
+        d = Math.max(pose.d, predicted + T.MathUtils.clamp(error, -2 * dt, 2 * dt));
+        lane = pose.lane + T.MathUtils.clamp(p.lane - pose.lane, -1.7 * dt, 1.7 * dt);
+      }
+      model.pose = { d, lane, t, speed: p.speed };
+      const at = sample(d, lane);
+      move(at.pos, at.a, at.tilt, bank(at), d, t, p.rpm, slope(d), p.speed);
       root.updateMatrixWorld(true);
       root.traverse((part) => {
         if (!part.isMesh) return;
