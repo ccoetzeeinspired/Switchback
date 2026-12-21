@@ -1,0 +1,38 @@
+const fs=require('node:fs'),path=require('node:path');
+process.chdir(path.resolve(__dirname,'..'));
+const dir='out/pass/';
+fs.mkdirSync(dir+'assets',{recursive:true});
+fs.cpSync('assets',dir+'assets',{recursive:true});
+fs.copyFileSync('unreal/link.js',dir+'assets/link.js');
+function adapt(file,edits){
+ let text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ for(const [before,after] of edits){
+   if(!text.includes(before))throw Error(file+': missing '+before);
+   text=text.replace(before,after);
+ }
+ fs.writeFileSync(dir+file,text);
+}
+adapt('assets/index.html',[
+ ["connect-src 'none'","connect-src ws://*:8899"],
+ ['</html>','<script src="link.js"></script></html>']
+]);
+adapt('assets/release.css',[
+ ['#live #video {','#live #pcVideo, #live #video {'],
+ ['#live #road,\n  #live #video {','#live #road,\n  #live #pcVideo, #live #video {']
+]);
+adapt('assets/app.js',[
+ ['function startRide() {',`function startRide() {
+  if (!passReady()) { testRoute=null; return statusMsg("Wait for PC video or disconnect the PC link."); }`],
+ ['function resume() {',`function resume() {
+  if (!passReady()) return statusMsg("Wait for PC video.");`]
+]);
+adapt('assets/studio.js',[
+ ['function showScene(a, d, grade) {','function showScene(a, d, grade) { if(window.passScene?.(a))return;']
+]);
+adapt('AndroidManifest.xml',[
+ ['package="local.switchback.ride"','package="local.switchback.pass"'],
+ ['android:name=".Ride"','android:name="local.switchback.ride.Ride"'],
+ ['android:label="Switchback"','android:usesCleartextTraffic="true" android:label="Switchback Pass"'],
+ ['<uses-sdk','<uses-permission android:name="android.permission.INTERNET"/><uses-sdk'],
+ ['versionName="2.0.1"','versionName="3.0.0-alpha1"']
+]);

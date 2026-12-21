@@ -7,7 +7,8 @@
     "test": "node -e \"require('fs').mkdirSync('out',{recursive:true});require('fs').appendFileSync('assets/personal.js','')\" && npm run bundle && node --test engine.test.cjs race.test.cjs pacing.test.cjs && node test.cjs && node advanced.cjs && node clicks.cjs && node release.cjs && node slopes.cjs && node expedition.cjs && node src/desktop.cjs && node desktop.test.cjs && node motion.cjs"
   },
   "dependencies": {
-    "three": "0.160.1"
+    "three": "0.160.1",
+    "ws": "8.23.4"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

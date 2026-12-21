@@ -1,0 +1,9 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+node_modules/
+*.log
+*.sln
+.vs/
+Content/Generated/
