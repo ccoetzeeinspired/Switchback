@@ -1,0 +1,287 @@
+// With one running packaged host, capture its WebRTC video in an isolated demo viewer.
+// node unreal/atlas/showcase.cjs [--base] [--quick] [--hd] [--tour] [--video] [--start=80300]
+'use strict';
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+const args=process.argv.slice(2), has=flag=>args.includes('--'+flag);
+const base=has('base'), video=has('video'), quick=has('quick');
+const start=Number(args.find(s=>s.startsWith('--start='))?.slice(8)??80300);
+assert.ok(start>=80000&&start<=81000,'Start must be between km 80 and 81, in metres');
+const root=path.resolve(__dirname,'../../out');
+const input=path.join(root,base?'pass':'atlas-client','assets','index.html');
+const logPath=path.join(__dirname,base?'../host.log':'host.log');
+const run=base?'before':'after';
+const dir=path.join(root,'atlas-review',run);
+const report={run,date:new Date().toISOString(),frames:[],stills:[],samples:[],errors:[],passed:false};
+
+function address(){
+ const raw=fs.readFileSync(logPath);
+ const log=raw.toString(raw[1]===0||raw[0]===255?'utf16le':'utf8');
+ const pair=[...log.matchAll(/Switchback\s+([\d.]+)\s+Pairing code\s+(\d{8})/gi)].at(-1);
+ assert.ok(pair,'No host pairing line in '+logPath);
+ const url=pathToFileURL(input);
+ url.hash='pass='+pair[1]+'-'+pair[2];
+ return url.href;
+}
+
+async function capture(page){
+ // Report actual browser video presentations. Never infer FPS from the engine cap.
+ await page.evaluate(()=>{
+   const times=[];
+   const v=$('pcVideo');
+   const sample=(t,m)=>{
+     times.push({t,media:m.mediaTime,presented:m.presentedFrames});
+     v.requestVideoFrameCallback(sample);
+   };
+   v.requestVideoFrameCallback(sample);
+   const counters=()=>{
+     const q=v.getVideoPlaybackQuality();
+     return {time:performance.now(),frames:q.totalVideoFrames,dropped:q.droppedVideoFrames};
+   };
+   let first;
+   window.beginSample=()=>{times.length=0;first=counters()};
+   window.readSample=()=>{
+     const end=counters(),a=times[0],b=times.at(-1);
+     if(!a||times.length<2)throw Error('Missing video frames');
+     const gaps=times.slice(1).map((s,i)=>s.t-times[i].t).sort((x,y)=>x-y);
+     const quantile=f=>+gaps[Math.floor(f*(gaps.length-1))].toFixed(2);
+     const seconds=(b.t-a.t)/1000;
+     return {seconds:+seconds.toFixed(3),callbacks:times.length,
+       fps:+((times.length-1)/seconds).toFixed(2),presented:b.presented-a.presented,
+       mediaSeconds:+(b.media-a.media).toFixed(3),medianMs:quantile(.5),p95Ms:quantile(.95),
+       p99Ms:quantile(.99),maxGapMs:quantile(1),decoded:end.frames-first.frames,
+       dropped:end.dropped-first.dropped,stats:$('pcStats').textContent,
+       connected:!!passReady()&&!v.hidden&&v.readyState>=2};
+   };
+   window.beginSample();
+ });
+ const endSample=async phase=>{
+   const m=await page.evaluate(()=>window.readSample());
+   report.frames.push({phase,...m});
+   console.log(phase, m.fps+' fps',m.p99Ms+' ms p99',m.dropped+' dropped');
+   assert.ok(m.connected&&m.mediaSeconds>0&&m.maxGapMs<1800,'Interrupted video during '+phase);
+ };
+ const frame=async(d,mode,sun)=>{
+   const tag=d+'-'+mode+'-'+(sun?'golden':'day');
+   const since=await page.evaluate(({d,mode,sun})=>{
+     stopScout();
+     Object.assign(scout,{pos:d,mode,yaw:0,radius:d>108000?1800:630});
+     $('pcSun').value=String(sun);$('pcWeather').value='0';scoutDraw();
+     return $('pcVideo').currentTime;
+   },{d,mode,sun});
+   // Allow motion delivery, mesh build and video buffering before sampling.
+   await page.waitForTimeout(quick?550:1050);
+   await page.waitForFunction(t=>passReady()&&!$('pcVideo').hidden&&$('pcVideo').currentTime>t+.4,since,{timeout:5500});
+   const shot=await page.evaluate(()=>{
+     const v=$('pcVideo'),c=document.createElement('canvas');
+     c.width=64;c.height=36;
+     const ctx=c.getContext('2d');ctx.drawImage(v,0,0,64,36);
+     const pixels=ctx.getImageData(0,0,64,36).data;
+     const colors=new Set(new Uint32Array(pixels.buffer)).size;
+     c.width=v.videoWidth;c.height=v.videoHeight;ctx.drawImage(v,0,0);
+     return {width:c.width,height:c.height,colors,png:c.toDataURL('image/png').split(',')[1]};
+   });
+   const {png,...metadata}=shot;
+   assert.ok(metadata.colors>40,'Blank capture at '+tag);
+   assert.deepEqual([shot.width,shot.height],report.size,'Resolution changed mid-run');
+   fs.writeFileSync(path.join(dir,tag+'.png'),Buffer.from(png,'base64'));
+   report.stills.push({tag,metres:d,mode,sun,weather:0,radius:d>108000?1800:630,yaw:0,...metadata});
+   console.log('Captured',tag);
+ };
+ if(has('districts')){
+   const line=await page.evaluate(()=>({length:route.len,pts:route.coords.map(([lat,lon],i)=>[+lat.toFixed(5),+lon.toFixed(5),+route.heights[i].toFixed(1)])}));
+   fs.writeFileSync(path.join(dir,'../line.js'),'const route='+JSON.stringify(line));
+   fs.copyFileSync(path.join(__dirname,'gallery.html'),path.join(dir,'../index.html'));
+   for(const d of [800,17500,32500,46200,51900,80400,92700,101000,105600,108500]){
+    await frame(d,'road',0);
+    await frame(d,'air',0);
+   }
+   await endSample('districts');
+   return;
+ }
+ if(!video&&!has('endurance'))for(const d of [80000,80300,80750]){
+   for(const mode of ['air','road'])for(const sun of [0,1])await frame(d,mode,sun);
+ }
+ if(!video&&!has('endurance'))await endSample('still sequence including PNG encoding');
+
+ if(has('tour')){
+   await page.evaluate(()=>{
+     Object.assign(scout,{pos:80000,mode:'air',radius:630,yaw:0});
+     $('pcSun').value='0';scoutDraw();
+   });
+   await page.waitForTimeout(850);
+   await page.evaluate(()=>{window.beginSample();$('tour').click()});
+   await page.waitForFunction(()=>{
+     if(!passReady()||!scout.playing)throw Error('Tour stopped early');
+     if(scout.pos<81000)return false;
+     stopScout();return true;
+   },null,{timeout:90000});
+   report.tourMetres=await page.evaluate(()=>scout.pos-80000);
+   await endSample('one kilometre aerial tour');
+ }
+ if(quick&&!video)return;
+ if(has('endurance'))await page.evaluate(()=>{
+   $('hDay').value='3';$('hSky').value='2';config.sound=true;
+ });
+ if(video)await page.evaluate(()=>{
+   config.sound=true;
+   const connect=AudioNode.prototype.connect;
+   AudioNode.prototype.connect=function(dest,...args){
+     if(dest===this.context.destination){
+       window.rideMix??=this.context.createMediaStreamDestination();
+       connect.call(this,window.rideMix);
+     }
+     return connect.call(this,dest,...args);
+   };
+ });
+ await page.evaluate(d=>{
+   stopScout();Object.assign(scout,{pos:d,mode:'road',yaw:0});scoutDraw();
+   $('fromHere').click();
+   $('pcSun').value='1';$('pcWeather').value='0';
+   config.opposition='club';$('opposition').value='club';config.camera='chase';
+   if(window.Bike||connected)throw Error('This is a demo-only test');
+   startRide();
+ },start);
+ await page.waitForTimeout(1700);
+ report.rideStartKm=await page.evaluate(()=>{
+   if(!running||real||!passReady()||raceState?.field.length!==8)throw Error('Missing simulated field');
+   return route.startKm;
+ });
+ assert.ok(Math.abs(report.rideStartKm-start/1000)<.04,'Unexpected section start');
+ await page.evaluate(record=>{
+   if(record){
+     window.fragments=[];
+     const rec=window.raceRecorder=new MediaRecorder(new MediaStream([
+       ...$('pcVideo').srcObject.getVideoTracks(),...window.rideMix.stream.getAudioTracks()]),{
+       mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:16000000});
+     rec.ondataavailable=e=>{if(e.data.size)window.fragments.push(e.data)};
+     rec.start(1000);
+   }
+   window.beginSample();
+ },video);
+ const duration=video?30:has('endurance')?95:9;
+ for(let i=0;i<duration;i++){
+   await page.waitForTimeout(1000);
+   const state=await page.evaluate(({i,duration})=>{
+     if(!running||real||!passReady()||$('pcVideo').hidden)throw Error('Ride stopped or disconnected');
+     const v=$('pcVideo');
+     const result={second:i+1,distance:dist,camera:config.camera,peers:sceneState().peers.length,
+       width:v.videoWidth,height:v.videoHeight,mediaTime:v.currentTime,...window.horizonClock()};
+     if(duration===30){if(i===5)config.camera='side';if(i===11)config.camera='orbit';if(i===23)config.camera='chase';}else{
+
+     if(i+1===Math.round(duration*.30))config.camera='eyes';
+     if(i+1===Math.round(duration*.55))config.camera='high';
+     if(i+1===Math.round(duration*.77))config.camera='chase';}
+     return result;
+   },{i,duration});
+   report.samples.push(state);
+   if(duration>60&&(i+1)%15===0)console.log(i+1,'seconds',Math.round(state.distance),'m',state.camera,state.sun.toFixed(2),state.weather.toFixed(2));
+   assert.deepEqual([state.width,state.height],report.size);
+ }
+ await endSample(video?'club ride with VP8 recording':'club ride');
+ assert.ok(report.samples.at(-1).distance>report.samples[0].distance+5,'No forward motion');
+ assert.ok(report.samples.some(s=>s.peers>0),'No rivals in view');
+ if(has('endurance')){
+   assert.ok(report.samples.some(x=>x.weather>1.9&&x.sun>1.6));
+   assert.ok(report.samples.at(-1).weather<1);
+ }
+ if(video){
+   const bytes=await page.evaluate(async()=>{
+     const rec=window.raceRecorder;
+     await new Promise((resolve,reject)=>{
+       rec.onstop=resolve;rec.onerror=()=>reject(Error('Recorder failed'));rec.stop();
+     });
+     window.clip=new Blob(window.fragments,{type:'video/webm'});
+     return window.clip.size;
+   });
+   assert.ok(bytes>100000,'Empty VP8 recording');
+   const dest=path.join(dir,'ride.webm');
+   const file=fs.openSync(dest,'w');
+   try{
+     for(let i=0;i<bytes;i+=1048576){
+       const part=await page.evaluate(offset=>new Promise((resolve,reject)=>{
+         const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;
+         r.readAsDataURL(window.clip.slice(offset,offset+1048576));
+       }),i);
+       fs.writeFileSync(file,Buffer.from(part,'base64'));
+     }
+   }finally{fs.closeSync(file)}
+   assert.equal(fs.statSync(dest).size,bytes);
+   report.videoBytes=bytes;
+ }
+ await page.evaluate(()=>finish(true));
+}
+
+(async()=>{
+ fs.mkdirSync(dir,{recursive:true});
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1920,height:1080}});
+ const watchdog=setTimeout(()=>browser.close().catch(()=>{}),has('tour')||has('sweep')||has('endurance')?195000:105000);
+ page.on('pageerror',e=>report.errors.push(e.message));
+ try{
+   await page.goto(address(),{timeout:20000});
+   await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:22000});
+   report.size=await page.evaluate(()=>{
+     if(!route.cape||route.len<81000||window.Bike||connected||location.hash)throw Error('Expected local Cape Town demo');
+     return [$('pcVideo').videoWidth,$('pcVideo').videoHeight];
+   });
+   if(video||has('hd'))assert.deepEqual(report.size,[1920,1080],'Start the host in 1080p mode');
+   if(!base){
+     const prior=path.resolve(dir,'../before/metrics.json');
+     if(fs.existsSync(prior)){
+       const baseline=JSON.parse(fs.readFileSync(prior,'utf8'));
+       if(baseline.passed)assert.deepEqual(report.size,baseline.size,'Match the baseline host resolution');
+     }
+   }
+   if(has('sweep')){
+     const file=path.join(root,'Atlas51/Saved/Atlas/Windows/Pass/Saved/Logs/Pass.log');
+     for(let sec=0;sec<160;sec++){
+       await page.waitForTimeout(1000);
+       const done=fs.readFileSync(file,'utf8').match(/Horizon traversal complete: (\d+) sections/);
+       if(done){report.sections=Number(done[1]);break}
+       assert.ok(await page.evaluate(()=>passReady()&&!$('pcVideo').hidden),'Stream lost during traversal');
+     }
+     console.log('Sections',report.sections);
+     assert.equal(report.sections,await page.evaluate(()=>Math.ceil(route.len/128)));
+   }else if(has('button')&&!base){
+     await page.locator('#hSelect').click({timeout:5000});
+     await page.waitForFunction(()=>$('start').textContent.includes('Start Unreal demo')&&!$('pcVideo').hidden,null,{timeout:5000});
+     await page.evaluate(()=>{config.sound=true});
+     await page.locator('#start').click({timeout:5000});
+     await page.waitForFunction(()=>running&&!real&&passReady()&&raceState?.field.length===8&&dist>1,null,{timeout:8500});
+     for(const weather of [2,1,0]){
+       await page.selectOption('#pcWeather',String(weather),{force:true,timeout:2000});
+       await page.waitForTimeout(900);
+     }
+     const state=await page.evaluate(()=>{
+       const values=[route.startKm,route.len,audioCtx?.state,$('pcVideo').hidden];
+       pauseRide();return [...values,running];
+     });
+     console.log('Showcase after pause',state);
+     assert.ok(Math.abs(state[0]-80)<.02&&Math.abs(state[1]-1000)<20);
+     assert.deepEqual(state.slice(2),['running',false,false]);
+     await page.evaluate(()=>{resume()});
+     await page.waitForFunction(()=>running,null,{timeout:6000});
+     const lost=await page.evaluate(()=>{
+       window.passLost();return [running,$('pcVideo').hidden];
+     });
+     assert.deepEqual(lost,[false,true]);
+     await page.waitForTimeout(800);
+     await page.goto('about:blank');
+     await page.goto(address());
+     await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:20000});
+     console.log('Simulated loss paused the demo and a fresh viewer reconnected.');
+   }else await capture(page);
+   assert.deepEqual(report.errors,[]);
+   report.passed=true;
+ }catch(e){
+   report.failure=e.message.replace(/#pass=[^\s]+/g,'#pass=[redacted]');
+   throw Error(report.failure);
+ }finally{
+   clearTimeout(watchdog);
+   fs.writeFileSync(path.join(dir,has('districts')?'districts.json':has('endurance')?'endurance.json':has('sweep')?'sweep.json':has('button')?'button.json':video?'video.json':'metrics.json'),JSON.stringify(report,null,2));
+   await browser.close();
+ }
+ console.log('Saved',dir);
+})().catch(e=>{console.error(e.message);process.exitCode=1});

@@ -1,0 +1,20 @@
+#plan #horizon{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(100px,1fr) auto;gap:14px 20px;background:#fae6cc;padding:16px 20px}
+#horizon .atChoice{min-width:0}
+#horizon .atChoice label{font-size:11px;font-weight:800;color:#804117;letter-spacing:.13em;margin:0}
+#horizon .atChoice select{width:100%;color:#103b35;background-color:#fff7ea;border:1px solid #e8ceac;padding:8px 10px;border-radius:10px;min-height:42px;font-size:16px;font-weight:700;margin:6px 0}
+#atHill{width:100%;height:54px;align-self:center}
+#atFit{grid-column:1/-1;border-top:1px solid #d5b995;padding:10px 0 0;margin:0}
+#atFit summary{cursor:pointer;font-size:15px;font-weight:700}
+#atSwatch{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #133a3430;vertical-align:-1px;margin-right:7px}
+#atCurrent{font-weight:400;font-size:13px;padding-left:6px}
+#atFit .atInputs{margin:12px 0;display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:10px;align-items:end}
+#atFit label{margin:0;min-width:0;color:#28463e;font-size:13px}
+#atFit input,#atFit select,#atApply{font-size:15px;width:100%;margin:5px 0 0;min-height:44px;background-color:#fff7ea;color:#103b35}
+#atFit #atApply{background:#103b35;color:white}
+@media(max-width:779px),(orientation:portrait){
+ #plan #horizon{grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:12px}
+ #horizon .atChoice{grid-column:1/-1}
+ #atHill{height:40px}
+ #atFit .atInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #atFit .atInputs label:last-of-type,#atApply{grid-column:1/-1}
+}

@@ -29,7 +29,7 @@ def key(y, x):
     return f'{"S" if y < 0 else "N"}{abs(y):02}', f'{"W" if x < 0 else "E"}{abs(x):03}'
 
 
-def compile_pack(bounds, cache, name):
+def compile_pack(bounds, cache, name, *, desktop=False):
     west, south, east, north = bounds
     if not (-180 <= west < east <= 180 and -80 <= south < north <= 80
             and east-west < 2 and north-south < 2):
@@ -37,6 +37,8 @@ def compile_pack(bounds, cache, name):
     w = (east-west)*111320*math.cos(math.radians((north+south)/2))
     h = (north-south)*111120
     step = max(46, w/1350, h/1350, math.sqrt(w*h/1000000))
+    if desktop:
+        step = max(10, w/6400, h/6400, math.sqrt(w*h/24000000))
     cols, rows = math.ceil(w/step), math.ceil(h/step)
     affine = from_bounds(*bounds, cols, rows)
     dem = np.full((rows, cols), -9999, dtype=np.float32)
