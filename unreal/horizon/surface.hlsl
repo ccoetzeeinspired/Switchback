@@ -2,7 +2,11 @@
 float3 p=PositionCm.xyz*.01;
 float3 v=normalize(EyeRay.xyz);
 float3 l=normalize(SunVector.xyz);
-float3 N=cross(ddx(p),ddy(p));
+// Projected coordinates can be tens of km from the origin. Keep derivatives
+// camera-relative so adjacent pixels retain sub-millimetre differences.
+float3 rel=GetTranslatedWorldPosition(Parameters);
+float3 N=cross(ddx(rel),ddy(rel));
+if(abs(Surface.x-9.)<.1)N=Parameters.TangentToWorld[2];
 N=dot(N,N)>1.e-15?normalize(N):float3(0,0,1);
 N*=dot(N,v)<0?-1.:1.;
 float3 pigment=Paint.rgb;
@@ -15,6 +19,8 @@ litSky=lerp(litSky,float3(.165,.213,.38),blue);
 float3 extra=float3(0.,0.,0.);
 float2 uv=p.xy;
 float detail=1.-smoothstep(4.,37.,distanceM);
+float footprint=max(length(ddx(rel)),length(ddy(rel)))*.01;
+float grainVisibility=1.-smoothstep(.004,.016,footprint);
 float3 normalWS=N;
 float rough=.82;
 float wet=rain;
@@ -23,7 +29,7 @@ float wet=rain;
  float patch=hz.fb(st*.62);
  float fine=hz.n(st*8.4);
  float2 flecks=hz.pair(floor(uv*82.));
- float grit=(.54*flecks.x+.46*flecks.y-.5)*detail;
+ float grit=(.54*flecks.x+.46*flecks.y-.5)*detail*grainVisibility;
  float tire=1.-smoothstep(.09,.37,abs(abs(abs(Surface.y)-1.92)-.73));
  float edge=smoothstep(3.2,3.94,abs(Surface.y));
  float band=abs(frac(dot(st,float2(.087,.122))+.24*hz.n(st*1.2)+.03*hz.n(st*9.))-.5);
@@ -40,7 +46,7 @@ float wet=rain;
  }
  if(layer==5)pigment*=.56+.77*patch+grit+.19*(fine-.5);
  if(layer!=5){
-  normalWS=normalize(float3(0,0,1)+float3((flecks-.5)*.115*detail,0));
+  normalWS=normalize(float3(0,0,1)+float3((flecks-.5)*.115*detail*grainVisibility,0));
   float puddle=rain*smoothstep(.54,.77,patch+.12*(fine-.5));
   rough=lerp(rough,.14,puddle);
   extra+=float3(.135,.156,.194)*puddle*pow(1.-saturate(dot(v,normalWS)),4.);
@@ -57,7 +63,7 @@ float wet=rain;
  float shelf=1.-smoothstep(.008,.084,split);
  float stone=hz.fb(s*float2(.95,3.2)+bend);
  float veining=smoothstep(.62,.83,grains)*smoothstep(.44,.69,bend);
- float freckles=hz.n(s*43.)-.5;
+ float freckles=(hz.n(s*43.)-.5)*(1.-smoothstep(.01,.035,footprint));
  float variation=.64*stone+.36*grains;
  float3 rock=lerp(float3(.112,.097,.095),float3(.576,.415,.292),variation);
  rock=lerp(rock,float3(.53,.464,.395),.38*bend+.33*veining);

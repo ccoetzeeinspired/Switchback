@@ -18,7 +18,7 @@ Use the same Windows Unreal, Java, Android and Node prerequisites as Pass. Stop 
     powershell -ExecutionPolicy Bypass -File out/H44Runtime/apk.ps1
     node unreal/horizon/ui.cjs
 
-To rebuild just the companion, run node unreal/horizon/prepare.cjs --client before the APK step. The host uses the staged companion under out/h44-client and the matching executable in out/Horizon/Saved/StagedBuilds.
+To rebuild just the companion, run node unreal/horizon/prepare.cjs --client before the APK step. The host uses the staged companion under out/h44-client and the matching executable in out/Horizon44/Saved/Smooth.
 
 ## Test and capture
 

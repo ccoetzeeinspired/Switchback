@@ -10,5 +10,5 @@ if($LASTEXITCODE){throw 'Editor build failed'}
 if($Warm){exit}
 & "$engine\Binaries\Win64\UnrealEditor-Cmd.exe" $project -run=pythonscript "-script=$PSScriptRoot\materials.py" -EnablePlugins=PythonScriptPlugin -unattended -nop4 -nosplash -nullrhi -stdout
 if($LASTEXITCODE -or !(Test-Path "$target\Content\Pass\M_Horizon.uasset")){throw 'Material build failed'}
-& "$engine\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$project" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Engine/Maps/Entry -stage -pak -nodebuginfo -unattended -nocompileeditor -utf8output "-ubtargs=-MaxParallelActions=6"
+& "$engine\Build\BatchFiles\RunUAT.bat" BuildCookRun "-project=$project" "-stagingdirectory=$target\Saved\Smooth" -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Engine/Maps/Entry -stage -pak -nodebuginfo -unattended -nocompileeditor -utf8output "-ubtargs=-MaxParallelActions=6"
 if($LASTEXITCODE){throw "Packaging failed"}

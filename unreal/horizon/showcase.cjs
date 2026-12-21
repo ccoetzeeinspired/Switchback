@@ -224,7 +224,7 @@ async function capture(page){
      }
    }
    if(has('sweep')){
-     const file=path.join(root,'Horizon44/Saved/StagedBuilds/Windows/Pass/Saved/Logs/Pass.log');
+     const file=path.join(root,'Horizon44/Saved/Smooth/Windows/Pass/Saved/Logs/Pass.log');
      for(let sec=0;sec<160;sec++){
        await page.waitForTimeout(1000);
        const done=fs.readFileSync(file,'utf8').match(/Horizon traversal complete: (\d+) sections/);

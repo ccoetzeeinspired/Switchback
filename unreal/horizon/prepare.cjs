@@ -14,7 +14,7 @@ fs.mkdirSync(dest+'Content/Pass',{recursive:true});
 if(!process.argv.includes('--client'))for(const dir of ['Config','Source'])fs.cpSync('unreal/'+dir,dest+dir,{recursive:true});
 if(!process.argv.includes('--client'))for(const file of ['Pass.uproject','build.ps1'])fs.copyFileSync('unreal/'+file,dest+file);
 const ports=s=>s.replaceAll('8997','9197').replaceAll('8998','9198').replaceAll('8999','9199');
-const script=read('unreal/host.cjs').replace('../out/PassRelease','../Horizon44').replace('../out/pass/assets','../h44-client/assets').replaceAll('Switchback Pass','Switchback Horizon 4.4');
+const script=read('unreal/host.cjs').replace('../out/PassRelease/Saved/StagedBuilds','../Horizon44/Saved/Smooth').replace('../out/pass/assets','../h44-client/assets').replaceAll('Switchback Pass','Switchback Horizon 4.4');
 save('out/H44Runtime/host.cjs',ports(script).replace("'-PassHosted'",`'-PassHosted',...(process.argv.includes('--sweep')?['-PassSweep','-FORCELOGFLUSH']:[]),process.argv.includes('--eco')?'-Eco':process.argv.includes('--ultra')?'-Ultra':'-Adaptive'`));
 save('out/H44Runtime/motion.cjs',read('unreal/motion.cjs').replace(/writeUInt32LE\(option\(m\.(sun|weather),3\)/g,'writeFloatLE(clamp(m.$1,0,2)'));
 save('out/H44Runtime/track.cjs',read('unreal/track.cjs').replace('../out/PassAtlas','../Horizon44').replace('../assets/cape.js','../../assets/cape.js'));

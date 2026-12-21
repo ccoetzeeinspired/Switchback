@@ -4,14 +4,19 @@ if(Riders){
  if(GroundPaint&&Riders->GetMaterial(0)!=GroundPaint)Riders->SetMaterial(0,GroundPaint);
  struct FBunchMesh {
   TArray<FVector> Vert;
+  TArray<FVector> Normals;
+  TArray<FVector2D> Layers;
   TArray<FColor> Color;
   TArray<int32> Faces;
   FVector Base, Fwd, Right, Up;
   bool Close=false,Reindex=true;
   uint32 JerseyIndex=0;
   double Standing=0,Tuck=0,Pedalling=0;
-  void Add(FVector Local,uint32 RGB,double Light){
+  void Add(FVector Local,uint32 RGB,double Light,FVector Axis=FVector::ZeroVector){
    Vert.Add(Base+Fwd*Local.X+Right*Local.Y+Up*Local.Z);
+   const bool Smooth=!Axis.IsZero();
+   Normals.Add(Smooth?(Fwd*Axis.X+Right*Axis.Y+Up*Axis.Z).GetSafeNormal():FVector::UpVector);
+   Layers.Add(FVector2D(Smooth?9.:0.,0.));
    auto Channel=[&Light](uint32 Byte){
     double K=FMath::Min(1.,(Byte&255)*Light/255.);
     return uint8(255*K*K+.5);
@@ -39,7 +44,7 @@ if(Riders){
    for(int End=0;End<2;End++)for(int J=0;J<N;J++){
     double Angle=2.*PI*J/N;
     FVector Norm=U*cos(Angle)+V*sin(Angle);
-    Add((End?B:A)+Norm*(End?S:R),RGB,Shade(Norm));
+    Add((End?B:A)+Norm*(End?S:R),RGB,Shade(Norm),Norm);
    }
    Join(K,K+N,N);
   }
@@ -53,7 +58,8 @@ if(Riders){
      double Angle=2.*PI*J/N;
      FVector Norm(cos(Phi)*cos(Angle),cos(Phi)*sin(Angle),sin(Phi));
      FVector Q=Size*Norm;
-     Add(P+FVector(C*Q.X-S*Q.Z,Q.Y,S*Q.X+C*Q.Z),RGB,Shade(Norm));
+     const FVector G=Norm/Size;
+     Add(P+FVector(C*Q.X-S*Q.Z,Q.Y,S*Q.X+C*Q.Z),RGB,Shade(Norm),FVector(C*G.X-S*G.Z,G.Y,S*G.X+C*G.Z));
     }
     if(I)Join(K-N,K,N);
    }
@@ -158,7 +164,7 @@ if(Riders){
     for(int J=0;J<Latitudes;J++){
      const double A=2.*PI*J/Latitudes;
      const V3 Normal=Dorsal*cos(A)+Across*sin(A);
-     Add(Spine(Axial,Breadth*sin(A),Rise+Depth*cos(A)),Tint,Shade(Normal));
+     Add(Spine(Axial,Breadth*sin(A),Rise+Depth*cos(A)),Tint,Shade(Normal),Normal);
     }
     if(K!=StartTorso)Join(K-Latitudes,K,Latitudes);
    };
@@ -302,6 +308,8 @@ if(Riders){
  }
  Mesh.Reindex=Layout!=RiderTopology;
  Mesh.Vert.Reserve(5200*Visible.Num());
+ Mesh.Normals.Reserve(5200*Visible.Num());
+ Mesh.Layers.Reserve(5200*Visible.Num());
  Mesh.Color.Reserve(5200*Visible.Num());
  if(Mesh.Reindex)Mesh.Faces.Reserve(45000*Visible.Num());
  for(int Id:Visible){
@@ -335,8 +343,8 @@ if(Riders){
   if(RiderTopology!=-1)Riders->ClearAllMeshSections();
   RiderTopology=-1;
  }else{
-  if(RiderTopology==Layout)Riders->UpdateMeshSection(0,Mesh.Vert,{},{},Mesh.Color,{});
-  else Riders->CreateMeshSection(0,Mesh.Vert,Mesh.Faces,{},{},Mesh.Color,{},false);
+  if(RiderTopology==Layout)Riders->UpdateMeshSection(0,Mesh.Vert,Mesh.Normals,Mesh.Layers,Mesh.Color,{});
+  else Riders->CreateMeshSection(0,Mesh.Vert,Mesh.Faces,Mesh.Normals,Mesh.Layers,Mesh.Color,{},false);
   RiderTopology=Layout;
  }
 }

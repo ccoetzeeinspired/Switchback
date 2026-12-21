@@ -60,6 +60,7 @@ module.exports=({dest,read,save,overlay})=>{
  MakeSky();Illuminate();`)
   .replace('Chunk=-1;MakeSky();','Chunk=-1;Illuminate();')
   .replace('Pending->T,{}, {},Pending->C','Pending->T,{}, Pending->UV,Pending->C')
+  .replace('127,0,0,1),9197','127,0,0,1),FParse::Param(FCommandLine::Get(),TEXT("PassReview"))?9297:9197')
   .replace('uint32 Light,Climate,Count;', 'float Light,Climate;uint32 Count;')
   .replace(/  if\(int\(P.Light\)[^]*?  CameraMode=P.Cam;/,`  if(P.Light>=0 && P.Light<=2 && P.Climate>=0 && P.Climate<=2 &&
      (Daylight!=P.Light || Clouds!=P.Climate)){
@@ -90,5 +91,5 @@ module.exports=({dest,read,save,overlay})=>{
   .replace(' View->SetActorLocationAndRotation(Eye,Aim);','#include "View.inl"')
   .replace('83.f','79.f')+'\n#include "Sun.inl"\n');
  overlay('Config/DefaultEngine.ini','r.AntiAliasingMethod=1','r.AntiAliasingMethod=2');
- overlay('Config/DefaultEngine.ini','r.ScreenPercentage=100','r.ScreenPercentage=100\nr.Shadow.MaxResolution=2048\nr.Tonemapper.Sharpen=0.62\nr.TemporalAACurrentFrameWeight=0.18');
+ overlay('Config/DefaultEngine.ini','r.ScreenPercentage=100','r.ScreenPercentage=100\nr.Shadow.MaxResolution=2048\nr.Tonemapper.Sharpen=0.25\nr.TemporalAACurrentFrameWeight=0.12');
 };
