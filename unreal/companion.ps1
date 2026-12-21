@@ -6,7 +6,7 @@ $jar="$t\android-35\android.jar"
 $env:Path="$env:JAVA_HOME\bin;$t\android-15;$env:Path"
 function Invoke-PassTool($program){ & $program @args; if($LASTEXITCODE){throw "$program failed"} }
 Invoke-PassTool node unreal/stage.cjs
-Invoke-PassTool javac -encoding UTF-8 --release 8 -classpath $jar -d out/pass Ride.java ClickInput.java ClickPair.java Sensors.java SensorFrames.java DirectPower.java
+Invoke-PassTool javac -encoding UTF-8 --release 8 -classpath $jar -d out/pass out/pass/Ride.java ClickInput.java ClickPair.java Sensors.java SensorFrames.java DirectPower.java
 Invoke-PassTool jar cf out/pass/classes.jar -C out/pass local
 Invoke-PassTool d8.bat --lib $jar --min-api 26 --output out/pass out/pass/classes.jar
 Invoke-PassTool aapt2 compile --dir res -o out/pass/res.zip

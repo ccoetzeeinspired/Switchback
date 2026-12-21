@@ -1,6 +1,10 @@
-# Switchback 2.0.1
+# Switchback
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
+
+**[Switchback Pass 3.0 RC1](unreal/README.md)** adds an optional Windows Unreal Engine 5.9 renderer and a separate Android companion. It streams the route preview and ride over a trusted local network. The companion handles cycling physics, Bluetooth controls and recording. The two apps have independent settings and ride histories.
+
+## Standalone 2.0.1
 
 ![Club race on the Cape Peninsula](docs/race.png)
 

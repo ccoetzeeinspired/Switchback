@@ -1,0 +1,41 @@
+#plan #pcPanel {
+  background:linear-gradient(112deg,#103b35,#154e48);
+  color:#fff; padding:16px 18px; border-radius:18px; min-width:0;
+  display:grid; gap:12px; grid-template-columns:minmax(0,1fr); align-items:center;
+}
+#pcPanel h2 {font-size:18px; margin:0; display:flex; align-items:center; gap:9px;}
+#pcPanel h2::before {content:''; width:9px; height:9px; background:#ffad6e; border-radius:50%;}
+#pcPanel[data-state="live"] h2::before {background:#84eac3;box-shadow:0 0 0 4px #80dfbb23;}
+#pcPanel p {font-size:13px; margin:5px 0 0; color:#d0e9df;}
+#pcPanel #pcStats {color:#90edd0; font-variant-numeric:tabular-nums;}
+#pcPanel .pcOptions {display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+#pcPanel label {color:#c4dcd6; font-size:10px; margin:0; min-width:0;}
+#pcPanel select, #pcPanel input {
+  background:#fbfbf5; border:none; border-radius:10px; min-width:0; width:100%;
+  display:block; padding:10px 8px; margin:6px 0 0; font-size:16px; height:44px;
+}
+#pcPanel button {background:#ff8248; color:#142c26; height:44px; border-radius:11px;}
+#pcPanel[data-state="live"] button {color:#fff; background:#ffffff1c; border:1px solid #FFFFFF55;}
+#pcPanel :focus-visible {outline:3px solid #ffb261; outline-offset:2px;}
+#pcPanel [hidden], #world [hidden] {display:none!important;}
+#pcPanel #pcHelp {font-size:12px; margin:0; color:#cee4de; grid-column:1/-1;}
+#pcStatus {overflow-wrap:anywhere;}
+#pcBadge {padding:10px 14px 0; color:#90edd0; font-size:12px; font-weight:bold;}
+#pcVideo {width:100%; aspect-ratio:16/9; object-fit:cover; vertical-align:top;}
+#pcAlert {padding:10px; background:#ffddb3; border-radius:10px; font-weight:700; margin:6px 0;}
+#pcJump {width:100%; margin-top:10px; background:#ff864e; color:#122f2b;}
+#pcHud {font-size:12px; font-weight:bold; color:#357566; margin:6px 0; text-align:center; font-variant-numeric:tabular-nums;}
+@media (orientation:landscape) and (min-width:560px) {
+  #plan #pcPanel {grid-row:1; grid-column:1/-1; grid-template-columns:1fr 1fr;}
+  #plan #preview {grid-row:2/6;}
+  #plan #launch {grid-row:6/8;}
+  #pcPanel button {grid-column:1/-1;}
+}
+@media (orientation:landscape) and (min-width:780px) {
+  #plan #pcPanel {grid-template-columns:minmax(0,1fr) minmax(300px,40%) auto;}
+  #pcPanel button {grid-column:3; align-self:end;}
+}
+@media (max-width:355px) {
+  #plan #pcPanel {padding:12px;}
+  #pcPanel input,#pcPanel select {font-size:14px;}
+}

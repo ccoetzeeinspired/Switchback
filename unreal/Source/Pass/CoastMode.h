@@ -1,6 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "Road.h"
+#include "Async/Future.h"
 #include "CoastMode.generated.h"
 
 UCLASS()
@@ -13,20 +15,23 @@ public:
  virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 private:
  class UProceduralMeshComponent* Land=nullptr;
- TArray<float> Heights;
- TArray<FVector2D> Path;
- TArray<uint16> Grid;
- int Cols=0, Rows=0, CameraMode=0;
- float Width=0, Depth=0, Radius=500, Orbit=0;
- bool Cape=false;
- FVector2D Center(double D) const;
- double Ground(FVector2D P,int* Cover=nullptr) const;
- float Length=1;
- int Chunk=-1;
- uint32 Revision=0;
- double Height(double D) const;
- FVector Point(double D,double Y,double Z) const;
- void Build(int Start);
+ UProceduralMeshComponent* Riders=nullptr;
+ UProceduralMeshComponent* Atmosphere=nullptr;
+ UProceduralMeshComponent* Rain=nullptr;
+ TArray<double> CrankPhases;
+ TArray<FVector> RiderTracks,Field;
+ uint32 Kit=0,RiderRevision=0,Revision=0;
+ int32 RiderTopology=-1;
+ float RiderRPM=0, Radius=500, Orbit=0;
+ int CameraMode=0,SunMode=0,WeatherMode=0,Chunk=-1;
+ double Clock=0;
+ FString DataRoot;
+ FPassRoad Course;
+ TFuture<TSharedPtr<FPassTerrain>> Next;
+ FVector Point(double D,double Y,double Z) const {return Course.Point(D,Y,Z);}
+ void StreamLand();
+ void MakeSky();
+ void Precipitation(FVector Eye,FRotator Aim);
  class FSocket* Feed = nullptr;
  class ACameraActor* View = nullptr;
  double LastHost=0;

@@ -3,7 +3,7 @@ process.chdir(path.resolve(__dirname,'..'));
 const dir='out/pass/';
 fs.mkdirSync(dir+'assets',{recursive:true});
 fs.cpSync('assets',dir+'assets',{recursive:true});
-fs.copyFileSync('unreal/link.js',dir+'assets/link.js');
+for(const file of ['link.js','link.css'])fs.copyFileSync('unreal/'+file,dir+'assets/'+file);
 function adapt(file,edits){
  let text=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
  for(const [before,after] of edits){
@@ -14,7 +14,8 @@ function adapt(file,edits){
 }
 adapt('assets/index.html',[
  ["connect-src 'none'","connect-src ws://*:8999"],
- ['</html>','<script src="link.js"></script></html>']
+ ['<title>Switchback 2.0.1</title>','<title>Switchback Pass · 3.0 RC1</title>'],
+ ['</html>','<link rel="stylesheet" href="link.css"><script src="link.js"></script></html>']
 ]);
 adapt('assets/release.css',[
  ['#live #video {','#live #pcVideo, #live #video {'],
@@ -23,6 +24,7 @@ adapt('assets/release.css',[
 adapt('assets/app.js',[
  ['function startRide() {',`function startRide() {
   if (!passReady()) { testRoute=null; return statusMsg("Wait for PC video or disconnect the PC link."); }`],
+ ['function tick() {','function tick() { if(running && !passReady()){window.passLost();return;}'],
  ['function resume() {',`function resume() {
   if (!passReady()) return statusMsg("Wait for PC video.");`]
 ]);
@@ -38,6 +40,7 @@ adapt('AndroidManifest.xml',[
  ['android:name=".Ride"','android:name="local.switchback.ride.Ride"'],
  ['android:label="Switchback"','android:usesCleartextTraffic="true" android:label="Switchback Pass"'],
  ['<uses-sdk','<uses-permission android:name="android.permission.INTERNET"/><uses-sdk'],
- ['versionCode="21"','versionCode="22"'],
- ['versionName="2.0.1"','versionName="3.0.0-alpha2"']
+ ['versionCode="21"','versionCode="30"'],
+ ['versionName="2.0.1"','versionName="3.0.0-rc1"']
 ]);
+require('./guard.cjs').guard(dir);
