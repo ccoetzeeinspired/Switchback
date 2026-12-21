@@ -1,0 +1,32 @@
+// Isolate the graphics experiment from Pass RC1, including all staging folders and ports.
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+process.chdir(root);
+const dest='out/Horizon/';
+const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'');
+const save=(f,x)=>{fs.mkdirSync(path.dirname(f),{recursive:true});if(!fs.existsSync(f)||read(f)!==x)fs.writeFileSync(f,x)};
+const overlay=(file,from,to)=>{
+ const a=read(dest+file);
+ if(!a.includes(from))throw Error('Pass integration changed: '+from);
+ save(dest+file,a.replace(from,to));
+};
+fs.mkdirSync(dest+'Content/Pass',{recursive:true});
+if(!process.argv.includes('--client'))for(const dir of ['Config','Source'])fs.cpSync('unreal/'+dir,dest+dir,{recursive:true});
+if(!process.argv.includes('--client'))for(const file of ['Pass.uproject','build.ps1'])fs.copyFileSync('unreal/'+file,dest+file);
+const ports=s=>s.replaceAll('8997','9097').replaceAll('8998','9098').replaceAll('8999','9099');
+const script=read('unreal/host.cjs').replace('../out/PassRelease','../Horizon').replace('../out/pass/assets','../horizon-client/assets').replaceAll('Switchback Pass','Switchback Horizon');
+save('out/HorizonRuntime/host.cjs',ports(script));
+save('out/HorizonRuntime/motion.cjs',read('unreal/motion.cjs'));
+save('out/HorizonRuntime/track.cjs',read('unreal/track.cjs').replace('../out/PassAtlas','../Horizon').replace('../assets/cape.js','../../assets/cape.js'));
+const stage=read('unreal/stage.cjs').replace("path.resolve(__dirname,'..')","path.resolve(__dirname,'../..')").replace("out/pass/","out/horizon-client/").replace("require('./guard.cjs')","require('../../unreal/guard.cjs')").replaceAll('local.switchback.pass','local.switchback.horizon').replaceAll('Switchback Pass','Switchback Horizon').replace('3.0.0-rc1','4.0.0-preview1').replace('3.0 RC1','4.0 Preview');
+save('out/HorizonRuntime/stage.cjs',ports(stage));
+require('../../out/HorizonRuntime/stage.cjs');
+const client='out/horizon-client/assets/link.js';
+save(client,ports(read(client)).replaceAll('Switchback Pass','Switchback Horizon').replace('UNREAL  /','HORIZON  /'));
+save('out/HorizonRuntime/apk.ps1',read('unreal/companion.ps1').replace('Set-Location "$PSScriptRoot\\.."','Set-Location "$PSScriptRoot\\..\\.."').replace('Invoke-PassTool node unreal/stage.cjs','').replaceAll('out/pass','out/horizon-client').replaceAll('Switchback-Pass.apk','Switchback-Horizon.apk'));
+save(client,read(client)+'\n'+read('unreal/horizon/companion.js'));
+const css='out/horizon-client/assets/link.css';save(css,read(css)+'\n'+read('unreal/horizon/companion.css'));
+const sound='out/horizon-client/assets/release.js';save(sound,read(sound).replace('Wind and interval tones','Road, weather and interval sounds'));
+if(process.argv.includes('--client'))return;
+overlay('Source/Pass/CoastMode.cpp','8997','9097');
+if(!process.argv.includes('--warm'))require('./integrate.cjs')({dest,read,save,overlay});

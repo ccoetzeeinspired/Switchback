@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon · Chapman’s Peak</title>
+<style>
+*{box-sizing:border-box}body{background:#092320;color:#f5f3e8;margin:0 auto;width:min(94%,1240px);padding:4vh 0;font:16px/1.45 system-ui,sans-serif}
+header,nav,footer,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(32px,4vw,55px);letter-spacing:-.055em;line-height:1;margin:12px 0}
+b,small{font:700 12px monospace;letter-spacing:.12em;text-transform:uppercase;color:#ff995d}
+select,a{border:1px solid #48716c;border-radius:12px;padding:11px;background:#103833;color:inherit;font:600 15px system-ui;text-decoration:none}
+a{background:#ff8a48;color:#092320;border-color:transparent;padding:11px 20px}
+nav{margin:18px 0}figure{--x:45%;position:relative;aspect-ratio:16/9;margin:0;overflow:hidden;border-radius:16px;background:#123e39}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+input{opacity:0;cursor:ew-resize}figure:focus-within{outline:3px solid #ff995d}
+i{position:absolute;left:var(--x);width:2px;background:white;top:0;bottom:0;pointer-events:none}
+i:after{content:"↔";background:white;color:#143530;display:grid;place-items:center;font:700 21px system-ui;border-radius:50%;width:40px;height:40px;position:absolute;top:50%;transform:translate(-50%,-50%)}
+span{position:absolute;left:14px;top:14px;background:#082723df;border-radius:18px;padding:6px 14px;font-weight:700;font-size:14px}
+span+span{left:auto;right:14px;color:#ffab74}footer{margin-top:15px;color:#c5d9cf;font-size:14px}
+</style>
+<header><div><b>▲▲ &nbsp; Switchback &nbsp; / &nbsp; Project Horizon</b><h1>Chapman’s Peak</h1></div><a href="Horizon.mp4">▶ &nbsp; Watch the ride</a></header>
+<nav><div class="row"><select aria-label="Distance" id="km"><option value="80000">80.00 km</option><option selected value="80300">80.30 km</option><option value="80750">80.75 km</option></select>
+<select aria-label="Camera" id="cam"><option value="road">Road</option><option value="air">Aerial</option></select>
+<select aria-label="Light" id="sun"><option value="golden">Golden hour</option><option value="day">Daylight</option></select></div>
+<small>Cape Town Cycle Tour &nbsp; / &nbsp; 2025</small></nav>
+<figure><img id="fresh" alt="Horizon preview"><img id="old" alt="Pass RC1"><span>Pass RC1</span><span>Horizon</span>
+<input type="range" aria-label="Reveal Pass RC1" value="45"><i></i></figure>
+<footer>Drag across the road or use the arrow keys to compare.<div>1920 × 1080 &nbsp; · &nbsp; WebRTC captures</div></footer>
+<script>
+const el=id=>document.getElementById(id);
+function frame(){
+ const file=[el('km').value,el('cam').value,el('sun').value].join('-')+'.png';
+ el('fresh').src='after/'+file;el('old').src='before/'+file;
+}
+document.querySelectorAll('select').forEach(x=>x.onchange=frame);
+document.querySelector('input').oninput=e=>document.querySelector('figure').style.setProperty('--x',e.target.value+'%');
+frame();
+</script>
+</html>

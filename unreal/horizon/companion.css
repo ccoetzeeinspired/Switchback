@@ -1,0 +1,10 @@
+#plan #horizon {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#f9e4c6;color:#143c34;padding:16px 18px;border-radius:18px}
+#horizon small{font-weight:800;letter-spacing:.14em;font-size:.68rem;color:#874421}
+#horizon h2{margin:3px 0;font-size:1.25rem}#horizon p{margin:0;font-size:.85rem}
+#hSelect{background:#103b35;color:white;min-height:44px;padding:0 18px}
+@media (orientation:landscape) and (min-width:560px){
+ #plan #horizon{grid-column:1/-1;grid-row:2}
+ #plan #preview{grid-row:3/7}
+ #plan #launch{grid-row:7/9}
+}
+#pcPanel h2{letter-spacing:-.03em}
