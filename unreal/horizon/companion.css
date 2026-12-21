@@ -8,3 +8,6 @@
  #plan #launch{grid-row:7/9}
 }
 #pcPanel h2{letter-spacing:-.03em}
+#hRenderer{font-weight:700;color:#824215;background:#fff0de;padding:10px;border-radius:10px}
+#hRenderer[data-live=true]{background:#e1f5e6;color:#104f3b}
+#hLocal{width:100%;background:transparent;color:#16473f;text-decoration:underline;margin-top:8px;min-height:44px}

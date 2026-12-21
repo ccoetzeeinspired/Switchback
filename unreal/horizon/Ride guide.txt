@@ -9,7 +9,10 @@ Explore
 PC demo
   1. Open Host. Keep the window open until you finish.
   2. When Unreal connects, type D in that window and press Enter.
-  3. Open Ride, select Load showcase, then Start demo.
+  3. Open Ride and select Load showcase. If prompted, enter the PC
+     address and 8-digit code from Host and click Connect to PC.
+     Wait for Unreal · Live PC video, then click Start Unreal demo.
+     Standalone graphics use the simpler local scenery.
   4. End the ride, then type Q and press Enter in the host window.
 
 If the browser doesn't open, use PC Demo and enter the address

@@ -21,6 +21,10 @@ save('out/H44Runtime/track.cjs',read('unreal/track.cjs').replace('../out/PassAtl
 const stage=read('unreal/stage.cjs').replace('versionCode="30"','versionCode="44"').replace("path.resolve(__dirname,'..')","path.resolve(__dirname,'../..')").replace("out/pass/","out/h44-client/").replace("require('./guard.cjs')","require('../../unreal/guard.cjs')").replaceAll('local.switchback.pass','local.switchback.horizon44').replaceAll('Switchback Pass','Switchback Horizon 4.4').replace('3.0.0-rc1','4.4.0-rc1').replace('3.0 RC1','RC1');
 save('out/H44Runtime/stage.cjs',ports(stage));
 require('../../out/H44Runtime/stage.cjs');
+const app='out/h44-client/assets/app.js';
+const marker='function startRide() {';
+if(!read(app).includes(marker))throw Error('Missing ride entry point');
+save(app,read(app).replace(marker,marker+'\n  if(window.horizonStartAllowed?.()===false)return;'));
 const client='out/h44-client/assets/link.js';
 save(client,ports(read(client)).replace("sun:+$('pcSun').value,weather:+$('pcWeather').value","...window.horizonClock()").replaceAll('Switchback Pass','Switchback Horizon 4.4').replace('UNREAL  /','HORIZON  /'));
 save('out/H44Runtime/apk.ps1',read('unreal/companion.ps1').replace('Set-Location "$PSScriptRoot\\.."','Set-Location "$PSScriptRoot\\..\\.."').replace('Invoke-PassTool node unreal/stage.cjs','').replaceAll('out/pass','out/h44-client').replaceAll('Switchback-Pass.apk','Switchback-Horizon44.apk'));

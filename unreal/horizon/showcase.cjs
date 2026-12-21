@@ -235,6 +235,7 @@ async function capture(page){
      assert.equal(report.sections,await page.evaluate(()=>Math.ceil(route.len/128)));
    }else if(has('button')&&!base){
      await page.locator('#hSelect').click({timeout:5000});
+     await page.waitForFunction(()=>$('start').textContent.includes('Start Unreal demo')&&!$('pcVideo').hidden,null,{timeout:5000});
      await page.evaluate(()=>{config.sound=true});
      await page.locator('#start').click({timeout:5000});
      await page.waitForFunction(()=>running&&!real&&passReady()&&raceState?.field.length===8&&dist>1,null,{timeout:8500});

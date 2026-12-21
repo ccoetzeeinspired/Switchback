@@ -2,6 +2,37 @@
 (() => {
  const cape=book.find(a=>a.cape&&a.len>=81000&&!a.reverse);
  if(cape){
+  let selected=null,standalone=false,waiting=false;
+  const message=document.createElement('p'),local=document.createElement('button');
+  message.id='hRenderer';message.setAttribute('role','status');
+  local.id='hLocal';local.textContent='Use standalone graphics instead';
+  $('start').before(message);$('start').after(local);
+  const live=()=>$('pcPanel').dataset.state==='live'&&passReady()&&!$('pcVideo').hidden;
+  const needsPC=()=>selected===route&&!view&&!standalone&&!live();
+  const showPanel=()=>$('pcPanel').scrollIntoView({block:'center'});
+  function render(){
+   const ready=live(),pairing=$('pcPanel').dataset.state==='pair';
+   if(waiting&&selected===route&&!view&&ready){
+    waiting=false;
+    $('launch').scrollIntoView({behavior:'smooth',block:'center'});
+   }
+   const text=view?'':ready?'Unreal · Live PC video':pairing?'Connecting to Unreal…':
+    needsPC()?'Unreal needs a PC connection. Enter the address and code from Host.':'Standalone graphics · No Unreal stream';
+   if(message.textContent!==text)message.textContent=text;
+   message.hidden=!!view;
+   message.dataset.live=String(ready);
+   local.hidden=!needsPC()||pairing;
+   const label=needsPC()?(pairing?'Waiting for Unreal…':'Connect to PC for Unreal ↑'):
+    connected?(free()?'Start terrain ride →':'Start ERG ride →'):
+    ready?'Start Unreal demo →':view?'Start demo →':'Start standalone demo →';
+   if($('start').textContent!==label)$('start').textContent=label;
+  }
+  local.onclick=()=>{standalone=true;waiting=false;render()};
+  window.horizonStartAllowed=()=>{
+   if(!needsPC()||testRoute)return true;
+   render();showPanel();return false;
+  };
+  setInterval(()=>{if(!inRide&&!$('plan').hidden)render()},200);
   const box=document.createElement('section');
   box.id='horizon';
   box.innerHTML=`<div><small>HORIZON &nbsp; / &nbsp; KM 80–81</small><h2>Chapman’s Peak</h2><p>1 km · Coastal climb · Eight virtual rivals</p></div>
@@ -9,14 +40,21 @@
   $('pcPanel').after(box);
   $('hSelect').onclick=()=>{
    if(inRide)return;
+   if(view)tab(0);
    setRoute(cape,cape.key);
    $('begin').value='80';$('end').value='81';cut();
    config.camera='chase';$('camera').value='chase';
    config.opposition='club';$('opposition').value='club';
    $('raceHint').hidden=false;
    $('pcSun').value='1';$('pcWeather').value='0';
-   $('hSelect').textContent='Reload 1 km';
-   $('launch').scrollIntoView({behavior:'smooth',block:'center'});
+   selected=route;standalone=false;waiting=!live();
+   $('hSelect').textContent='Reload showcase';
+   render();
+   if(live())$('launch').scrollIntoView({behavior:'smooth',block:'center'});
+   else{
+    if($('pcPanel').dataset.state!=='pair')$('pcStatus').textContent='Showcase loaded. Enter the PC address and 8-digit code from Host, then connect for Unreal graphics.';
+    showPanel();
+   }
   };
  }
  // The selected light and weather are the start of each optional cycle.
