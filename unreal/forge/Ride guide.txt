@@ -1,0 +1,51 @@
+SWITCHBACK / FORGE 6.4
+Bike lab
+
+Open 1 - Bike lab. Select a bike for its film, change riding position,
+adjust wind speed and yaw, or compare 10 km rides under equal conditions.
+The lab is a separate sandbox. Equip your bike in Ride before riding.
+
+The model compares simplified two-dimensional frame and wheel sections.
+The relative drag is scaled to an assumed baseline. Values are game
+estimates. The animation illustrates flow and the yaw slider only changes
+the lab. The ride uses straight-ahead drag, headwind and drafting.
+
+In Ride select a route and scroll to Bike garage. Compare bikes includes
+a solo forecast for that route. The Unreal host shows the detailed frames.
+Build terrain from this route uses the connected PC and can download
+large regional map tiles. You can ride without downloading additional data.
+The PC must have Python and the existing Switchback map dependencies.
+The new region replaces the previous custom terrain pack.
+
+Open Host on a trusted network. When Unreal connects, type D then Enter.
+In Ride, choose Load descent for Via Pass Umbrail or Load ride for one
+of the three fictional GPX routes. Wait for the live preview and choose
+Start Unreal demo. For your own track, choose GPX in Ride.
+
+Android
+Install Switchback-Atlas64.apk. This preview has its own settings and log.
+Keep the old installation for your history. Join the host's network.
+Use the PC address and current code in the PC link. Review your rider
+profile and trainer settings and check live power before riding.
+
+Terrain
+A GPX sets the road and its slope. Missing GPX heights default to flat.
+Offline terrain packs → Import region supplies the surrounding heights
+for a route wholly inside a matching pack. The PC receives the route and
+matching terrain grid on the local network. Forget region restores the
+fallback. Cape Town and Umbrail have bundled coverage. The bundled
+Umbrail pack is available in the Unreal view.
+
+Via Pass Umbrail follows a connected section of mapped road in the
+Swiss Alps. Road heights are smoothed surface estimates. The asphalt,
+verges and vegetation are illustrative. For indoor simulation only.
+Skylark Pass, Amber Valley and Fernwood Descent are fictional.
+
+Credits
+© OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Relief produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA. All rights reserved.
+© ESA WorldCover project 2021. Contains modified Copernicus Sentinel
+data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models

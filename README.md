@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Forge 6.4 preview · Bike lab
+
+![Veyra Slipstream with deep rims and dropped seatstays on the Umbrail descent](docs/forge64.jpg)
+
+Choose one of three original frame and wheel packages in **Ride → Bike garage**. Compare drag at different speeds and yaw angles, then estimate solo times for your route. The game uses a simplified two-dimensional airflow simulation scaled to an assumed drag budget. These figures describe the game model. No physical bikes were measured.
+
+**Build terrain from this route** lets a paired Windows PC turn GPX bounds into an offline terrain pack. Unreal uses the elevation grid and eight land-cover classes to place scenery. New regions require an internet connection and the Python map tools on the PC.
+
+[Model, limitations and build instructions](unreal/forge/README.md) · [Ride guide](unreal/forge/Ride%20guide.txt)
+
 ## Odyssey 6.3 preview · World Roads
 
 ![The bunch descending Via Pass Umbrail in the Swiss Alps](docs/umbrail63.jpg)
