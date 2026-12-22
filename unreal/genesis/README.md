@@ -1,4 +1,4 @@
-# Genesis 7.4 · Studio 05
+# Genesis 7.5 · Studio 06
 
 A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
 
@@ -7,6 +7,24 @@ The **Veyra Strata** is an original road bike built in metres. It includes a sha
 The **Apex rider** uses MakeHuman geometry and skin weights consolidated into 17 independently posed deformation bones. A two-link solve places knees and elbows between moving hips, fixed grips and pedal-driven ankles. One seated revolution occupies frames 1–20 at 30 fps and closes at frame 21. The cranks, pedal platforms, chain, jockey wheels, cassette and wheels share a 52/13 gear. This is a visual rig. It does not calculate muscle force or simulate chain dynamics.
 
 The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Future work includes animated braking, fabric simulation, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+
+## Weight transfer · 7.5
+
+Use **Transfer.html** to switch between rigs at the same point in the climb. Select **Right stroke**, toggle **Joints**, and switch to 7.4. Both arm chains are visible through the torso. Orange marks the rider's right and mint marks the left. The height plot is the right shoulder height minus the left in world space. Elbow angles measure the interior angle between the upper arm and forearm. Bike roll is the signed rotation around the forward axis.
+
+The pedal phase and seated-to-standing transition drive chest rotation, pelvic yaw and shoulder glide. A soft reach limit leaves the elbows room to bend. Each shoulder blade deforms the underlying body, jersey and trim together. The forearm shape keys follow reach and stroke. This is an authored animation. The rig values describe poses and cannot measure force or diagnose bike fit.
+
+Keep the 7.4 scene for comparison. With the same prerequisites as below run from the project root.
+
+```powershell
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider human expression texture transfer sequence
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/portraits.py -- transfer previous sequence
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/human_test.py -- transfer
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/joints.py
+node unreal/genesis/transfer.cjs
+```
+
+The output folder is out/genesis/transfer. Substitute proof for sequence to check three poses, then use portraits.py -- transfer sequence to render the saved 7.5 scene. The video repeats four pedal revolutions three times. The offline viewer uses paired images, with joint positions projected from each scene through the same camera track.
 
 ## Second skin · 7.4
 

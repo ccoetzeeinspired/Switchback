@@ -142,6 +142,7 @@ if __name__=='__main__':
   ball('test',(0,0,.5),(.4,.4,.4),mat('test','f94a18'));render(front,'warm',320,200,2)
  else:
   for part in ['frame','wheels','drive']:load(part)
+  if 'transfer' in args:assert 'texture' in args
   if 'texture' in args:assert {'human','expression','rider'}<=set(args)
   if 'human' in args:
    assert 'rider' in args and 'motion' not in args,'Use rider human sequence for the continuous effort'
@@ -149,7 +150,7 @@ if __name__=='__main__':
   for o in bpy.data.objects:
    o.select_set(False)
   if 'rider' in args:
-   out=out/('texture' if 'texture' in args else 'expression' if 'expression' in args else 'human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
+   out=out/('transfer' if 'transfer' in args else 'texture' if 'texture' in args else 'expression' if 'expression' in args else 'human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
   if 'rider' in args:
    for frame in range(1,22):
     phase=tau*(frame-1)/20
@@ -171,6 +172,10 @@ if __name__=='__main__':
    group('Human study')
    exec(compile((src/'shoot.py').read_text(),'shoot.py','exec'),globals())
   if 'expression' in args:exec(compile((src/'closeup.py').read_text(),'closeup.py','exec'),globals())
+  if 'transfer' in args:
+   sys.path.insert(0,str(src))
+   import transfer
+   transfer.setup(scene)
   bpy.context.preferences.filepaths.save_version=0
   bpy.ops.wm.save_as_mainfile(filepath=str(out/('Genesis.blend' if 'human' in args else 'Rider.blend' if 'rider' in args else 'Veyra.blend')))
   if 'human' in args:
@@ -184,7 +189,8 @@ if __name__=='__main__':
      render(cam,'Eyes',1800 if 'hq' in args else 920,1200 if 'hq' in args else 610,36 if 'hq' in args else 10)
      for item in bpy.data.objects:
       if item.name.startswith('Prism |'):item.hide_render=False
-  if 'expression' in args:shoot_expression()
+  if 'transfer' in args:transfer.run(scene,out,args)
+  elif 'expression' in args:shoot_expression()
   elif 'sequence' in args:
    scene.camera=shots['Effort']
    scene.render.use_persistent_data=True

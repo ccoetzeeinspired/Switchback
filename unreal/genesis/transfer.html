@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback • Weight transfer</title>
+<style>
+*{box-sizing:border-box}body{background:#101c1b;color:#f6f4eb;margin:auto;max-width:1460px;padding:0 4vw 28px;font:16px/1.4 system-ui}
+header,.row,nav,.metric{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:19px 0;border-bottom:1px solid #344745;font-size:20px;letter-spacing:-.9px;font-weight:800}
+em{font-style:normal;color:#ff8953}small,output,.metric{font:600 12px/1.5 Consolas,monospace;text-transform:uppercase;color:#bbcfca;letter-spacing:1px}
+h1{font-size:clamp(42px,5vw,74px);margin:18px 0;letter-spacing:-.06em;line-height:1.07}
+main{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(290px,1fr);gap:22px}
+figure{background:#091311;aspect-ratio:1.5;margin:0;border-radius:18px;overflow:hidden;position:relative}
+canvas{width:100%;height:100%;display:block}
+figure small{position:absolute;top:14px;left:14px;background:#0b201ee0;padding:6px 12px;border-radius:20px;color:white}
+button,select{border:0;background:#2a4140;color:#f9f6ed;border-radius:11px;padding:11px 15px;font:650 14px system-ui;cursor:pointer}
+button:hover{filter:brightness(1.22)}button[aria-pressed=true],#play{background:#fc905c;color:#102321}
+#play{min-width:76px}#joints[aria-pressed=true]{background:#7be1c9}
+input{width:100%;accent-color:#fc905c;margin:18px 0 12px}
+aside{background:#192c2a;border:1px solid #304441;border-radius:18px;padding:22px}
+h2{margin:20px 0 5px;font-size:26px;letter-spacing:-.9px}p{min-height:4.5em;margin:0 0 18px;color:#ccdcd7;font-size:15px}
+nav{display:grid;grid-template-columns:1fr 1fr;margin-bottom:22px}nav button{padding:11px 5px}
+.metric{margin-top:9px}.metric b{font-size:15px;color:white}#trace{margin:8px 0 16px;height:57px}
+footer{font-size:14px;color:#a6bdb6;margin-top:16px}#versions button{flex:1}
+@media(max-width:880px){main{display:block}aside{margin-top:16px;padding:16px}p{min-height:0}header small{font-size:10px}header{font-size:17px}button,select{padding:11px 8px}output{font-size:11px;letter-spacing:0}.row{flex-wrap:wrap}figure small{font-size:10px;top:7px;left:7px}}
+</style>
+<header><span><em>▲</em> Switchback</span><small>Genesis 7.5 &nbsp; / &nbsp; Studio 06</small></header>
+<h1>Weight transfer<em>.</em></h1>
+<main><section>
+<figure><canvas id="picture" width="1152" height="768" aria-label="Rear view of a rider on the climb"></canvas><small id="label"></small></figure>
+<input aria-label="Frame" id="seek" type="range" min="0" max="79">
+<div class="row"><button id="play">Play</button><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button>
+<output></output><select aria-label="Speed"><option value=".25">¼ speed</option><option selected value=".5">½ speed</option><option value="1">Real time</option></select>
+<button id="joints" aria-pressed="false">Joints</button></div>
+<footer>Switch versions at any frame. Turn on Joints to see both arms, including the one behind the rider. The dashed line joins the shoulders.</footer>
+</section>
+<aside><div id="versions" class="row"><button id="old">7.4</button><button id="new">7.5</button></div>
+<h2></h2><p></p><nav></nav>
+<div class="metric">Right minus left shoulder <b id="height"></b></div>
+<canvas id="trace" width="630" height="114" aria-label="Shoulder height difference across four turns"></canvas>
+<div class="metric">Left elbow <b id="left"></b></div>
+<div class="metric">Right elbow <b id="right"></b></div>
+<div class="metric">Bike roll <b id="roll"></b></div>
+<footer>Angles and heights come from the 3D rig. A positive height means the right shoulder is higher.</footer></aside></main>
+<script>
+const {frames,tracks}=/*MEDIA*/;
+const $=s=>document.querySelector(s),ctx=$('#picture').getContext('2d',{willReadFrequently:true}),chart=$('#trace').getContext('2d');
+let i=0,v=1,joints=false,playing=false,id,last,carry;
+const pics=frames.map(src=>{let im=new Image();im.src=src;return im});
+const stages=[
+ ['Seated',0,0,'Look across the shoulder seams as the rider pedals in the saddle.'],
+ ['Rise',20,11,'The hips move forward and the arms bend as the rider leaves the saddle.'],
+ ['Left stroke',30,26,'The left crank moves through the power stroke. Compare the elbow angles with the opposite stroke.'],
+ ['Right stroke',40,36,'The bike tips left. Watch the right elbow fold as the right side of the bar rises.'],
+ ['Return',56,51,'The shoulder movement diminishes as the rider returns to the saddle.'],
+ ['Settle',74,70,'The bars level out and a small shoulder movement remains.']
+];
+function line(points,color,width,dash=[]){
+ ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+ for(const p of points)ctx.lineTo(...p);ctx.stroke();ctx.setLineDash([])
+}
+function draw(){
+ const im=pics[i];if(!im.naturalWidth)return;
+ let w=im.naturalWidth/2;
+ ctx.drawImage(im,v*w,0,w,im.naturalHeight,0,0,1152,768);
+ const values=tracks[v][i],arms=values.arms;
+ if(joints){
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  line([arms[0][0],arms[1][0]],'#fff9eb',4,[9,10]);
+  arms.forEach((arm,a)=>{
+   const color=a?'#79e4cf':'#ff955d';
+   line(arm,'#0e2325ae',11);line(arm,color,5);
+   for(const point of arm){
+    ctx.beginPath();ctx.arc(...point,9,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+    ctx.lineWidth=4;ctx.strokeStyle='#142422';ctx.stroke()
+   }
+  });
+  ctx.restore()
+ }
+ const stage=stages.findLastIndex(s=>i>=s[2]);
+ $('h2').textContent=stages[stage][0];
+ $('p').textContent=v?stages[stage][3]:'The previous rig keeps the shoulders level. Switch to 7.5 to compare the new pose at this point in the pedal stroke.';
+ buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===stage)));
+ $('#new').setAttribute('aria-pressed',String(!!v));$('#old').setAttribute('aria-pressed',String(!v));
+ $('#joints').setAttribute('aria-pressed',String(joints));
+ $('#seek').value=i;$('output').textContent=(i+1)+' / 80';
+ $('#label').textContent='7.'+(4+v)+'   /   72 RPM';
+ $('#height').textContent=values.delta.toFixed(1)+' mm';
+ $('#left').textContent=values.elbows[1].toFixed(1)+'°';$('#right').textContent=values.elbows[0].toFixed(1)+'°';
+ $('#roll').textContent=values.lean.toFixed(1)+'°';
+ chart.clearRect(0,0,630,114);chart.fillStyle='#526763';chart.fillRect(0,56,630,2);
+ chart.beginPath();tracks[v].forEach((r,k)=>chart.lineTo(4+k*7.86,57-r.delta*2));
+ chart.lineWidth=4;chart.strokeStyle='#82e2cb';chart.stroke();
+ chart.fillStyle='#ff995e';chart.fillRect(2+i*7.86,0,4,114)
+}
+function stop(n){playing=false;cancelAnimationFrame(id);$('#play').textContent='Play';i=(n+80)%80;draw()}
+const buttons=stages.map(([name,n])=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>stop(n);$('nav').append(b);return b});
+function tick(t){
+ carry+=Math.min(t-last,130)*.024*Number($('select').value);last=t;
+ if(carry>=1){i=(i+Math.floor(carry))%80;carry%=1;draw()}
+ id=requestAnimationFrame(tick)
+}
+$('#play').onclick=()=>{if(playing)return stop(i);playing=true;last=performance.now();carry=0;$('#play').textContent='Pause';id=requestAnimationFrame(tick)};
+$('#prev').onclick=()=>stop(i-1);$('#next').onclick=()=>stop(i+1);$('#seek').oninput=e=>stop(+e.target.value);
+$('#joints').onclick=()=>{joints=!joints;draw()};
+$('#old').onclick=()=>{v=0;draw()};$('#new').onclick=()=>{v=1;draw()};
+document.onkeydown=e=>{if(e.target.matches('select,input'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();stop(i+(e.key==='ArrowRight'?1:-1))}
+};
+pics.forEach((im,n)=>im.onload=()=>{if(n===i)draw()});draw()
+</script></html>

@@ -4,6 +4,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parents[2]/'out/genesis'
 detail='texture' in sys.argv
 root=base/('texture' if detail else 'human')
+if 'transfer' in sys.argv:root=base/('texture' if 'previous' in sys.argv else 'transfer')
 if detail and 'previous' in sys.argv:root=base/'expression'
 bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
 sc=bpy.context.scene
@@ -21,7 +22,12 @@ else:
     break
   except (TypeError,RuntimeError):pass
 sc.render.use_persistent_data=True
-sc.cycles.samples=20
+if 'transfer' in sys.argv:
+ sys.path.insert(0,str(Path(__file__).parent))
+ import transfer
+ if 'previous' in sys.argv:transfer.setup(sc)
+ transfer.run(sc,base/'transfer',sys.argv)
+else:sc.cycles.samples=20
 sc.render.resolution_x=1620;sc.render.resolution_y=1080
 if detail:
  from mathutils import Vector
@@ -46,7 +52,7 @@ if detail:
   cam.rotation_euler=(Vector(aim)-Vector(pos)).to_track_quat('-Z','Y').to_euler()
   sc.render.filepath=str(dest/(prefix+name+'.png'))
   bpy.ops.render.render(write_still=True)
-for shot in () if detail else ('Eyes','Grip','Face','Pockets','Jersey','Chase'):
+for shot in () if detail or 'transfer' in sys.argv else ('Eyes','Grip','Face','Pockets','Jersey','Chase'):
  sc.frame_set(1)
  sc.camera=bpy.data.objects['Face' if shot=='Eyes' else shot]
  for o in bpy.data.objects:

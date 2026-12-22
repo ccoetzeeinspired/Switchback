@@ -4,9 +4,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
 import sys
-textured='texture' in sys.argv
+motion='transfer' in sys.argv
+textured=motion or 'texture' in sys.argv
 acting=textured or 'expression' in sys.argv
-root=Path(__file__).resolve().parents[2]/'out/genesis'/('texture' if textured else 'expression' if acting else 'human')
+root=Path(__file__).resolve().parents[2]/'out/genesis'/('transfer' if motion else 'texture' if textured else 'expression' if acting else 'human')
 bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
 sc=bpy.context.scene
 ob=bpy.data.objects
@@ -26,7 +27,7 @@ if acting:
  assert max(v.value for v in attrs['Moisture'].data)>.7
  tracked.extend(o for o in ob if o.name.startswith(('Eye | Lashes','Jaw | Stubble','Brow |')))
  iris=[o for o in ob if o.name.startswith('Eye | Iris')]
- assert sc.camera.name=='Breath'
+ assert sc.camera.name==('Wheel view' if motion else 'Breath')
  gaze=[];acting_keys=[]
 reference={};last={};height=[];pitch=[];quad=[]
 straps=[o for o in ob if o.name.startswith('Jaw strap')]
@@ -38,6 +39,13 @@ if textured:
  assert all(bpy.data.images[n].packed_file for n in ('Compression ridges','Twin needle seam'))
  assert cloth.data.uv_layers.get('Cut') and cloth.data.attributes.get('Tailor rest')
  strength=[];spans=[]
+if motion:
+ arm_lengths=[];delta=[];angles=[];deformation=[]
+ for part in tracked[:3]:
+  assert all('Scapula.'+s in part.data.shape_keys.key_blocks for s in 'RL')
+ for s in 'RL':
+  key=keys['Forearm.'+s]
+  assert max((a.co-b.co).length for a,b in zip(key.data,keys[0].data))>.001
 clearances=[]
 for k in range(81):
  sc.frame_set(k+1)
@@ -60,6 +68,16 @@ for k in range(81):
   assert (bones['foot.'+side].head-pedal@Vector((-.088,0,.092))).length<1e-5
   assert (bones['hand.'+side].head-rot@Vector((.462,-sign*.212,.957))).length<1e-5
   assert abs(bones['foot.'+side].matrix.to_quaternion().dot(pedal.to_quaternion()))>.99999
+ if motion:
+  delta.append(bones['upperarm.R'].head.z-bones['upperarm.L'].head.z)
+  deformation.append([keys['Scapula.'+s].value for s in 'RL'])
+  arms=[];elbows=[]
+  for s in 'RL':
+   a,b,c=[bones[j+'.'+s].head for j in ['upperarm','lowerarm','hand']]
+   arms.extend([(a-b).length,(c-b).length])
+   elbows.append(math.degrees((a-b).angle(c-b)))
+   assert all(abs(part.data.shape_keys.key_blocks['Scapula.'+s].value-keys['Scapula.'+s].value)<1e-5 for part in tracked[:3])
+  arm_lengths.append(arms);angles.append(elbows)
  deps=bpy.context.evaluated_depsgraph_get()
  # Sample both webbing centrelines against the deformed head, in body space.
  surface=BVHTree.FromObject(athlete,deps)
@@ -96,6 +114,13 @@ if textured:
   assert np.ptp(values)>.003 and np.corrcoef(values,reach)[0,1]<-.99
  assert np.max(np.abs(np.diff(strength,axis=1)))>.0001
  print('PASS groom, embedded maps and independent sleeve compression')
+if motion:
+ print('Shoulder height range mm',min(delta)*1000,max(delta)*1000,'Elbow range',np.min(angles),np.max(angles))
+ assert np.max(np.ptp(arm_lengths,axis=0))<1e-5
+ assert min(delta)<-.015 and max(delta)>.015
+ assert np.max(angles)<170 and np.max(np.abs(np.diff(angles,axis=0)))<20
+ assert np.ptp(deformation,axis=0).min()>.20
+ print('PASS scapular tracking, shoulder alternation, forearm shapes and arm lengths')
 print('Jaw strap centre clearance (mm)',min(clearances),max(clearances))
 assert min(clearances)>0 and max(clearances)<7
 print('PASS 81 poses, 2 pedal and grip contacts, lean, 3 continuous surfaces, muscle keys and loop closure')

@@ -2,6 +2,12 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis 7.5 · Weight transfer
+
+![Rear three-quarter view of the rider climbing](docs/genesis75.jpg)
+
+The [offline Blender study](unreal/genesis/README.md) follows a rider out of the saddle. Switch between the previous and current motion and turn on **Joints** to compare elbow bend and shoulder movement while the hands stay on the bars. The live ride build remains Peloton 6.8.
+
 ## Genesis 7.4 · Second skin
 
 ![Shoulder folds and twin seams on the climbing rider](docs/genesis74.jpg)

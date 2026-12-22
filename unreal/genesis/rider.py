@@ -224,6 +224,7 @@ if standing:
   if part.parent is None and part!=rocker and part.type in ('EMPTY','MESH','CURVE') and part.name!='Cyclorama' and part not in (body,head):
    part.parent=rocker
  scene.render.fps=24
+transfer_active='transfer' in args
 reach_samples=defaultdict(list)
 for frame in range(1,82 if human else 22):
  lift=rise(frame-1) if human else float(standing)
@@ -238,10 +239,16 @@ for frame in range(1,82 if human else 22):
   roll=-.057*cos(phase)*lift
   rocker.rotation_euler.x=roll;key(rocker,'rotation_euler')
   hip=hip.lerp(V((-.077+.007*cos(phase*2),-.020*cos(phase),1.157+.022*cos(phase*2))),lift)
- pelvis=pose('pelvis',origin,hip,rotate(30-4*lift))
+ drive=cos(phase-.22)
+ swing=(.19+.81*lift)*drive if transfer_active else 0
+ pelvis=pose('pelvis',origin,hip,Quaternion((0,0,1),-.024*swing)@rotate(30-4*lift))
  waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(51+8*lift))
  if 'expression' in args:breath=.55*respiration(frame-1)
- rib=joint('spine01');chest=pose('chest',rib,lumbar(rib)+V((0,0,.0025*breath)),rotate(60+8*lift+1.3*sin(phase)-.9*breath))
+ rib=joint('spine01')
+ inclination=rotate(60+8*lift+1.3*sin(phase)-.9*breath)
+ # Shoulder line rolls opposite the bars with a small lead on the driving side.
+ torsion=Quaternion((1,0,0),.055*swing)@Quaternion((0,0,1),.043*swing)
+ chest=pose('chest',rib,lumbar(rib)+V((0,.011*swing,.0025*breath)),torsion@inclination)
  collar=joint('neck01');neck=pose('neck',collar,chest(collar),rotate(44))
  base=joint('head');q=rotate(12+sin(2*phase)-4*lift+1.6*breath)
  if human:
@@ -274,8 +281,15 @@ for frame in range(1,82 if human else 22):
   shoulder,elbow,wrist=[joint(n+s) for n in ['upperarm01','lowerarm01','wrist']]
   sh=chest(shoulder);grip=V((.462,side*.212,.957))
   if standing:grip=Quaternion((1,0,0),roll)@grip
+  if transfer_active:
+   # Let the shoulder glide along the ribs. Keep reserve at full extension
+   # with a continuous soft limit as the outside bar falls away.
+   sh+=V((-.005*side*swing,0,.004*side*swing))
+   line=grip-sh
+   excess=line.length-((elbow-shoulder).length+(wrist-elbow).length-.012)
+   sh+=line.normalized()*.5*(excess+math.sqrt(excess**2+.000025))
   if 'texture' in args:reach_samples[s[1]].append((sh-grip).length)
-  bend=solve(sh,grip,(elbow-shoulder).length,(wrist-elbow).length,(-1,side*.28,-1))
+  bend=solve(sh,grip,(elbow-shoulder).length,(wrist-elbow).length,(-1,side*(.28+.14*lift-.1*side*swing if transfer_active else .28),-1))
   segment('upperarm'+s,shoulder,elbow,sh,bend)
   segment('lowerarm'+s,elbow,wrist,bend,grip)
   pose('hand'+s,wrist,grip,Quaternion((1,0,0),roll)@(joint('finger3-1'+s)-wrist).rotation_difference(V((.076,0,-.024))))
@@ -286,6 +300,7 @@ if human:
   module(extra)
  if 'expression' in args:animate_expression()
  if 'texture' in args:module('tailor')
+ if transfer_active:module('anatomy')
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:
