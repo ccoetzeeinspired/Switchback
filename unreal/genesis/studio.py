@@ -148,7 +148,7 @@ if __name__=='__main__':
   for o in bpy.data.objects:
    o.select_set(False)
   if 'rider' in args:
-   out=out/('human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
+   out=out/('expression' if 'expression' in args else 'human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
   if 'rider' in args:
    for frame in range(1,22):
     phase=tau*(frame-1)/20
@@ -169,6 +169,7 @@ if __name__=='__main__':
    bpy.context.view_layer.update()
    group('Human study')
    exec(compile((src/'shoot.py').read_text(),'shoot.py','exec'),globals())
+  if 'expression' in args:exec(compile((src/'closeup.py').read_text(),'closeup.py','exec'),globals())
   bpy.context.preferences.filepaths.save_version=0
   bpy.ops.wm.save_as_mainfile(filepath=str(out/('Genesis.blend' if 'human' in args else 'Rider.blend' if 'rider' in args else 'Veyra.blend')))
   if 'human' in args:
@@ -182,7 +183,8 @@ if __name__=='__main__':
      render(cam,'Eyes',1800 if 'hq' in args else 920,1200 if 'hq' in args else 610,36 if 'hq' in args else 10)
      for item in bpy.data.objects:
       if item.name.startswith('Prism |'):item.hide_render=False
-  if 'sequence' in args:
+  if 'expression' in args:shoot_expression()
+  elif 'sequence' in args:
    scene.camera=shots['Effort']
    scene.render.use_persistent_data=True
    scene.render.use_motion_blur=True;scene.render.motion_blur_shutter=.27

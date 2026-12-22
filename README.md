@@ -2,6 +2,12 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis 7.3 · Between breaths
+
+![Apex rider concentrating during a standing effort](docs/genesis73.jpg)
+
+A [Blender portrait study](unreal/genesis/README.md) follows the rider through a blink, a standing effort and a glance to the side. The offline player shows the five animation curves alongside the shot. Select **Eyes lead** and advance one frame at a time to see the head follow the gaze. The live ride build remains Peloton 6.8.
+
 ## Genesis 7.2.1 · The athlete
 
 ![Apex rider under the helmet](docs/genesis72.jpg)

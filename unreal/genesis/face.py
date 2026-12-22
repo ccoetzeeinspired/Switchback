@@ -26,6 +26,12 @@ def rider_portrait():
     body.data.attributes.new('Dermis','FLOAT_VECTOR','POINT')
     complexion=body.data.attributes['Complexion']
     position=body.data.attributes['Dermis']
+    acting='expression' in args
+    if acting:
+        moisture=body.data.attributes.new('Moisture','FLOAT','POINT')
+        # Creating an attribute can invalidate earlier RNA references.
+        complexion=body.data.attributes['Complexion']
+        position=body.data.attributes['Dermis']
     for i,v in enumerate(body.data.vertices):
         p=v.co-root
         position.data[i].vector=p
@@ -43,6 +49,9 @@ def rider_portrait():
                 mouth=ease((30-y)/8)*ease((10-abs(dz)+.65*exp(-((y-6)/4)**2))/3)
                 tone=tone.lerp(Vector((.403,.102,.085)),mouth*.89)
                 tone*=1-.68*mouth*oval(y,dz,34,1.7)
+        if acting:
+            moisture.data[i].value=ease((x-77)/27)*min(1.,
+                oval(y-48,z-12,16,12)+oval(y-25,z-58,42,10)+oval(y,z-6,8,17))
         complexion.data[i].color=(*tone,1)
     for material in body.data.materials:
         if not material or not material.use_nodes:continue
@@ -84,6 +93,20 @@ def rider_portrait():
         link(op('ADD',.76,op('MULTIPLY',texture(245),.48)),variation.inputs[2])
         link(variation.outputs[0],shader.inputs['Base Color'])
         pores=texture(1940)
+        if acting:
+            # Skin-space microbeads on the upper cheeks, forehead and nose.
+            cells=new('ShaderNodeTexVoronoi')
+            cells.inputs['Scale'].default_value=210
+            link(uv,cells.inputs['Vector'])
+            bead=op('MAXIMUM',0,op('SUBTRACT',1,op('MULTIPLY',cells.outputs['Distance'],7)))
+            sweat=op('MULTIPLY',attr('Moisture'),op('MULTIPLY',bead,texture(95)))
+            coat=op('ADD',op('MULTIPLY',attr('Moisture'),.26),op('MULTIPLY',sweat,3))
+            link(coat,shader.inputs['Coat Weight'])
+            shader.inputs['Coat Roughness'].default_value=.16
+            wet=new('ShaderNodeBump')
+            wet.inputs['Distance'].default_value=.00065
+            link(sweat,wet.inputs['Height'])
+            link(wet.outputs['Normal'],shader.inputs['Coat Normal'])
         link(op('ADD',.36,op('MULTIPLY',pores,.26)),shader.inputs['Roughness'])
         bump=new('ShaderNodeBump')
         bump.inputs['Strength'].default_value=.21
@@ -162,6 +185,9 @@ def rider_portrait():
             tip=surface(side*(y+rng.uniform(1.4,4)),z+2.1-4*t+rng.uniform(-.5,.5))
             if root_h and tip:
                 strands.append((root_h+Vector((.00015,0,0)),tip+Vector((.00055,0,0)),.00013))
+        if 'expression' in args:
+            hairs('Brow | Swept strands' if side<0 else 'Brow | Left',strands,brow)
+            strands=[]
         for i in range(80):
             t=i/79
             y=22+23*t
@@ -169,6 +195,9 @@ def rider_portrait():
             base=surface(side*y,z)
             if base and base.x>.105:
                 strands.append((base,base+Vector((.002,side*t*.0016,.0009+rng.random()*.001)),.00012))
+        if 'expression' in args:
+            hairs('Eye | Lashes',strands,brow)
+            strands=[]
     hairs('Brow | Swept strands',strands,brow)
     strands=[]
     for _ in range(11000):

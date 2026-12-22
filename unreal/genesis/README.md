@@ -1,4 +1,4 @@
-# Genesis 7.2 · Studio 03
+# Genesis 7.3 · Studio 04
 
 A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
 
@@ -7,6 +7,22 @@ The **Veyra Strata** is an original road bike built in metres. It includes a sha
 The **Apex rider** uses MakeHuman geometry and skin weights consolidated into 17 independently posed deformation bones. A two-link solve places knees and elbows between moving hips, fixed grips and pedal-driven ankles. One seated revolution occupies frames 1–20 at 30 fps and closes at frame 21. The cranks, pedal platforms, chain, jockey wheels, cassette and wheels share a 52/13 gear. This is a visual rig. It does not calculate muscle force or simulate chain dynamics.
 
 The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Future work includes animated braking, fabric simulation, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+
+## Between breaths · 7.3
+
+The portrait uses the 7.2.1 rider and contact constraints. The expression pass adds animated eyelids, lashes, cheek and brow tension, lower lip and jaw motion, and eye rotations about the two globe centres. Upper teeth sit behind the lips. A procedural clear coat follows the skin over the cheekbones, forehead and nose. The camera follows the helmet through four crank revolutions. The visor is hidden for the study.
+
+Use the same prerequisites as 7.2. Run from the repository root with Blender 4.5, FFmpeg, Chrome and playwright-core available. The output directory is out/genesis/expression.
+
+```powershell
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider human expression sequence
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/human_test.py -- expression
+node unreal/genesis/breath.cjs
+```
+
+Replace sequence with proof to render four preview frames. The viewer needs the full sequence. Pass an FFmpeg executable path to breath.cjs if needed. Breath.html embeds all 80 images and the five rig channels. Breath.mp4 repeats the 24 fps shot three times. The source scene is Genesis.blend.
+
+The percentages show shape key values. Head turn is yaw in the studio and eye turn is yaw relative to the helmet. Breathing and expressions are authored for this specific animation. They are independent of power or trainer data.
 
 ## Human study · 7.2
 

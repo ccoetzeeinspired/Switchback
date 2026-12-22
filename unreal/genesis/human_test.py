@@ -3,7 +3,9 @@ import bpy, math, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
-root=Path(__file__).resolve().parents[2]/'out/genesis/human'
+import sys
+acting='expression' in sys.argv
+root=Path(__file__).resolve().parents[2]/'out/genesis'/('expression' if acting else 'human')
 bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
 sc=bpy.context.scene
 ob=bpy.data.objects
@@ -15,12 +17,26 @@ assert len([o for o in ob if o.name.startswith('Eye | Iris')])==2
 assert all(ob[a].parent==ob['Helmet mount'] for a in ['Brow | Swept strands','Jaw | Stubble'])
 keys=athlete.data.shape_keys.key_blocks
 tracked=[athlete,ob['Apex | four-way stretch jersey'],ob['Apex | jersey tailoring']]
+if acting:
+ # A new attribute can invalidate earlier RNA handles during construction.
+ attrs=athlete.data.attributes
+ assert .15<attrs['Complexion'].data[0].color[0]<.8
+ assert attrs['Dermis'].data[0].vector.x>.10
+ assert max(v.value for v in attrs['Moisture'].data)>.7
+ tracked.extend(o for o in ob if o.name.startswith(('Eye | Lashes','Jaw | Stubble','Brow |')))
+ iris=[o for o in ob if o.name.startswith('Eye | Iris')]
+ assert sc.camera.name=='Breath'
+ gaze=[];acting_keys=[]
 reference={};last={};height=[];pitch=[];quad=[]
 straps=[o for o in ob if o.name.startswith('Jaw strap')]
 assert len(straps)==2
 clearances=[]
 for k in range(81):
  sc.frame_set(k+1)
+ if acting:
+  acting_keys.append([keys[n].value for n in ['Lid sweep','Open jaw','Concentration']])
+  gaze.append([eye.rotation_quaternion.to_euler().z for eye in iris])
+  assert abs(gaze[-1][0]-gaze[-1][1])<1e-5
  rot=ob['Tyre contact axis'].matrix_world
  height.append(bones['pelvis'].head.z)
  quad.append(keys['Quad.R'].value)
@@ -56,6 +72,13 @@ for k in range(81):
   last[part.name]=points
 assert max(height)-min(height)>.07 and max(pitch)>.05 and min(pitch)<-.05
 assert min(quad)<.05 and max(quad)>.95
+if acting:
+ blink,mouth,focus=np.array(acting_keys).T
+ assert np.argmax(blink)==16 and blink[16]>.99 and blink[20]<.12
+ assert mouth[49]>.75 and focus[38]>.8 and focus[0]==0
+ assert gaze[43][0]<-.22 and abs(gaze[54][0])<.1
+ assert np.allclose(acting_keys[0],acting_keys[-1]) and np.allclose(gaze[0],gaze[-1])
+ print('PASS blink, breath, brow and gaze')
 print('Jaw strap centre clearance (mm)',min(clearances),max(clearances))
 assert min(clearances)>0 and max(clearances)<7
 print('PASS 81 poses, 2 pedal and grip contacts, lean, 3 continuous surfaces, muscle keys and loop closure')

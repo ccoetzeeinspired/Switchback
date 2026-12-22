@@ -217,6 +217,7 @@ standing='climb' in args or human
 def rise(k):
  return ease((k-10)/20)*ease((70-k)/20)
 if human:module('effort')
+if 'expression' in args:module('expression')
 if standing:
  rocker=obj('Tyre contact axis')
  for part in list(bpy.data.objects):
@@ -238,6 +239,7 @@ for frame in range(1,82 if human else 22):
   hip=hip.lerp(V((-.077+.007*cos(phase*2),-.020*cos(phase),1.157+.022*cos(phase*2))),lift)
  pelvis=pose('pelvis',origin,hip,rotate(30-4*lift))
  waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(51+8*lift))
+ if 'expression' in args:breath=.55*respiration(frame-1)
  rib=joint('spine01');chest=pose('chest',rib,lumbar(rib)+V((0,0,.0025*breath)),rotate(60+8*lift+1.3*sin(phase)-.9*breath))
  collar=joint('neck01');neck=pose('neck',collar,chest(collar),rotate(44))
  base=joint('head');q=rotate(12+sin(2*phase)-4*lift+1.6*breath)
@@ -280,6 +282,7 @@ if human:
  glove_details()
  for extra in ['jersey','face']:
   module(extra)
+ if 'expression' in args:animate_expression()
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:

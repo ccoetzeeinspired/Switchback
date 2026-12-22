@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback • Between breaths</title>
+<style>
+*{box-sizing:border-box}body{background:#101a1a;color:#f2f2e8;font:15px/1.45 system-ui;margin:0 auto;padding:0 4vw 30px;max-width:1420px}
+header,nav,.controls,.readout{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:22px 0;border-bottom:1px solid #32403e;font-weight:750;font-size:19px;letter-spacing:-.7px}
+small,output,.readout{font:600 12px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1px;color:#acc4bc}
+em{color:#ff8954;font-style:normal}h1{font-size:clamp(36px,5vw,70px);line-height:1.06;letter-spacing:-.065em;margin:24px 0}
+main{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(290px,1fr);gap:24px}
+figure{aspect-ratio:1.5;background:#091011;margin:0;overflow:hidden;position:relative;border-radius:18px;cursor:zoom-in}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.zoom img{transform:scale(1.85);transform-origin:56% 39%}.zoom{cursor:zoom-out}
+figure small{position:absolute;left:16px;bottom:14px;padding:7px 12px;border-radius:22px;background:#101a1ac9;color:white}
+button,select{font:600 14px system-ui;padding:11px 14px;color:inherit;background:#263736;border:0;border-radius:10px;cursor:pointer}
+button:hover,select:hover{background:#3c5450}button[aria-pressed=true],#play{background:#ff915e;color:#0c1a18}
+#play{min-width:80px}#seek{width:100%;margin:16px 0 10px;accent-color:#ff8756;cursor:pointer}
+aside{background:#192726;border:1px solid #30413e;border-radius:18px;padding:22px}
+h2{font-size:29px;letter-spacing:-1.3px;margin:12px 0 6px}
+p{color:#c1d1ca;margin:4px 0 16px}#note{min-height:4.5em}
+nav{display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:24px}
+svg{width:100%;height:30px;display:block;margin:3px 0 9px}
+.readout span{color:#f6f1db}footer{padding-top:16px;color:#a0b4b0;font-size:13px}
+@media(max-width:840px){main{display:block}aside{margin-top:18px;padding:16px}#note{min-height:0}header{font-size:17px}header small{font-size:10px}.controls{flex-wrap:wrap}button,select{padding:10px}output{font-size:11px}h1{margin:18px 0}}
+</style>
+<header><span><em>▲</em> Switchback</span><small>Genesis 7.3 &nbsp; / &nbsp; Studio 04</small></header>
+<h1>Between breaths<em>.</em></h1>
+<main><section>
+<figure tabindex="0" role="button" aria-label="Toggle facial close-up" aria-pressed="false"><img alt="Rider rising out of the saddle, blinking and glancing sideways"><small>72 RPM &nbsp; / &nbsp; 24 FPS</small></figure>
+<input aria-label="Frame" type="range" id="seek" min="0" max="79" value="0">
+<div class="controls"><button id="play">Play</button><button id="prev" aria-label="Previous frame">←</button><button id="next" aria-label="Next frame">→</button><output></output>
+<select aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Real time</option></select></div>
+<footer>Click the portrait to zoom. Use Space to play or pause and the arrow keys to step through the shot.</footer>
+</section><aside><small><em>Performance study</em></small>
+<h2></h2><p id="note"></p><nav></nav>
+<div id="signals"></div><footer>Values come from the animation rig. Eye rotation is relative to the head.</footer></aside></main>
+<script>
+const {frames,curves}=/*DATA*/;
+const $=s=>document.querySelector(s);
+const scenes=[
+ ['Seated',0,0,'The rider starts on the hoods. Watch the jaw open slightly with the first breath.'],
+ ['Blink',16,14,'The upper lids sweep down as the lower lids rise. Step forward to watch them reopen.'],
+ ['Effort',35,20,'As the rider stands, the inner brows draw together and the cheeks rise.'],
+ ['Eyes lead',43,40,'The eyes turn first. Step forward to see the helmet begin to follow.'],
+ ['Glance',54,47,'The head catches up and the eyes return towards the centre of their sockets.'],
+ ['Recovery',73,60,'The brow relaxes as the rider settles back into the saddle. The breath continues.']
+];
+let index=0,playing=false,last=0,carry=0,request;
+const pics=frames.map(src=>{const pic=new Image();pic.src=src;return pic});
+const buttons=scenes.map(([name,n])=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>jump(n);$('nav').append(b);return b
+});
+const graphs=['Lid closure','Jaw opening','Brow tension','Eye turn','Head turn'].map((name,i)=>{
+ const node=document.createElement('div'),color=i<3?'#ff9a61':'#6ed3c0';
+ const coords=curves.map((row,k)=>[k*4,27-(i<3?row[i]:-row[i]/18)*23]);
+ node.innerHTML='<div class="readout">'+name+'<span></span></div><svg aria-hidden="true" viewBox="0 0 316 30" preserveAspectRatio="none"><path d="M0 27H316" stroke="#344945"/><polyline fill="none" stroke="'+color+'" stroke-width="1.65" points="'+coords.join(' ')+'"/><line y2="30" stroke="white" opacity=".35"/><circle r="3" fill="'+color+'"/></svg>';
+ $('#signals').append(node);
+ return k=>{
+  const [x,y]=coords[k];
+  node.querySelector('span').textContent=i<3?Math.round(curves[k][i]*100)+'%':curves[k][i].toFixed(1)+'°';
+  const line=node.querySelector('line');line.setAttribute('x1',x);line.setAttribute('x2',x);
+  const dot=node.querySelector('circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y)
+ }
+});
+function draw(n){
+ index=(n+80)%80;
+ $('img').src=pics[index].src;$('#seek').value=index;
+ $('output').textContent=String(index+1).padStart(2,'0')+' / 80';
+ const phase=scenes.findLastIndex(s=>index>=s[2]);
+ $('h2').textContent=scenes[phase][0];$('#note').textContent=scenes[phase][3];
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)));
+ graphs.forEach(fn=>fn(index))
+}
+function jump(n){cancelAnimationFrame(request);playing=false;$('#play').textContent='Play';draw(n)}
+function tick(ms){
+ carry+=Math.min(120,ms-last)*.024*Number($('select').value);last=ms;
+ if(carry>=1){draw(index+Math.floor(carry));carry%=1}
+ request=requestAnimationFrame(tick)
+}
+$('#play').onclick=()=>{
+ if(playing)return jump(index);
+ playing=true;$('#play').textContent='Pause';last=performance.now();carry=0;request=requestAnimationFrame(tick)
+};
+$('#prev').onclick=()=>jump(index-1);$('#next').onclick=()=>jump(index+1);
+$('#seek').oninput=e=>jump(+e.target.value);
+$('figure').onclick=()=>{$('figure').setAttribute('aria-pressed',String($('figure').classList.toggle('zoom')))};
+document.onkeydown=e=>{
+ if(e.target.matches('select,input'))return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(index+(e.key==='ArrowRight'?1:-1))}
+ if(e.target.matches('figure')&&['Enter',' '].includes(e.key)){e.preventDefault();$('figure').click()}
+ else if(e.key===' '&&!e.target.matches('button')){e.preventDefault();$('#play').click()}
+};
+draw(0);
+</script></html>
