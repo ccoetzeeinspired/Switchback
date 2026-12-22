@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea Point · Motion study</title>
+<style>
+*{box-sizing:border-box}body{background:#092421;color:#fff9ec;margin:4vh auto;width:min(95%,1650px);font:16px system-ui}
+header,nav,section{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}header{margin-bottom:22px}
+small,output{font:bold 13px monospace;letter-spacing:.1em;color:#ffa267}h1{font-size:clamp(30px,4vw,56px);letter-spacing:-.055em;margin:6px 0}
+button,a,select{font:600 15px system-ui;color:inherit;background:#123934;border:1px solid #42645c;padding:12px 16px;border-radius:12px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,button[aria-pressed=true],#play{color:#092421;background:#ffa267;border-color:transparent}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+figure{margin:0;position:relative;overflow:hidden;border-radius:18px;background:#14312e}
+video{display:block;width:100%;aspect-ratio:16/9}figcaption{position:absolute;left:12px;top:12px;padding:7px 12px;background:#092421ed;border-radius:18px;font-weight:bold;font-size:14px}
+.zoom video{transform:scale(1.25)}input{width:100%;accent-color:#ffa267;margin:16px 0}
+p{color:#bfd6ce;font-size:14px}#transport{background:#0e302c;border-radius:18px;padding:16px}
+@media(max-width:840px){main{grid-template-columns:1fr}body{margin-top:12px}button,select,a{font-size:13px;padding:9px 10px}}
+</style>
+<header><div><small>SWITCHBACK &nbsp; / &nbsp; SEA POINT</small><h1>Through the pedal stroke</h1></div><a href="index.html">Compare scenery ↗</a></header>
+<main id="views">
+<figure><video id="old" muted playsinline preload="auto" src="../velum-review/Atlas.mp4"></video><figcaption>Velum 6.1</figcaption></figure>
+<figure><video id="now" muted playsinline preload="auto" src="Atlas.mp4"></video><figcaption>Velum 6.2</figcaption></figure>
+</main>
+<div id="transport">
+<nav><section><button id="play">Play</button><button id="back" aria-label="Previous frame">−1 frame</button><button id="next" aria-label="Next frame">+1 frame</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Normal</option></select></section>
+<output id="time"></output></nav>
+<input id="scrub" aria-label="Seconds" type="range" min="0" max="30" step="any" value="8">
+<nav><section><button data-t="2">Chase</button><button data-t="8">Side</button><button data-t="16">Orbit</button></section>
+<button aria-pressed="false" id="zoom">Magnify</button></nav>
+</div>
+<p id="note">Separate demo rides aligned by elapsed time. Rider positions and crank angles can differ. Use the arrow keys to step through the 60 fps recordings.</p>
+<script>
+const $=id=>document.getElementById(id),a=$('now'),b=$('old'),pair=[a,b],bar=$('scrub');
+function display(t){bar.value=t;$('time').value=t.toFixed(3)+' s'}
+function pause(){pair.forEach(v=>v.pause());$('play').textContent='Play'}
+function seek(t){pause();const value=Math.min(+bar.max,Math.max(0,t));pair.forEach(v=>v.currentTime=value);display(value)}
+function rate(){pair.forEach(v=>v.playbackRate=+$('speed').value)}
+async function toggle(){
+ if(!a.paused)return pause();
+ if(a.currentTime>=+bar.max)seek(0);
+ rate();
+ try{await Promise.all(pair.map(v=>v.play()));$('play').textContent='Pause'}
+ catch{pause();$('note').textContent='Both local Atlas recordings are needed. Open this page from the Switchback project.'}
+}
+function tick(){
+ if(!a.paused){
+  if(a.currentTime>=+bar.max)pause();
+  if(!b.seeking&&Math.abs(a.currentTime-b.currentTime)>.08)b.currentTime=a.currentTime;
+  display(a.currentTime)
+ }
+ requestAnimationFrame(tick)
+}
+$('speed').onchange=rate;$('play').onclick=toggle;bar.oninput=()=>seek(+bar.value);
+$('back').onclick=()=>seek(a.currentTime-1/60);$('next').onclick=()=>seek(a.currentTime+1/60);
+$('zoom').onclick=()=>$('zoom').setAttribute('aria-pressed',$('views').classList.toggle('zoom'));
+document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>seek(+el.dataset.t));
+document.onkeydown=e=>{
+ if(e.target.matches('input,select'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(a.currentTime+(e.key==='ArrowLeft'?-1:1)/60)}
+};
+Promise.all(pair.map(v=>v.readyState?null:new Promise(resolve=>v.onloadedmetadata=resolve))).then(()=>{
+ bar.max=Math.min(a.duration,b.duration)-1/60;seek(8);tick()
+});
+</script></html>

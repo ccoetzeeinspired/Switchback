@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback · Race replay</title>
+<style>
+:root{color-scheme:dark;--paper:#fff8e9;--mint:#a3c4bb;--ink:#061d1e;--dark:#0c2a2b;--line:#285052;--orange:#ff9259;--aqua:#76e3be}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 24% 0%,#123434 0,transparent 62%),var(--ink);color:var(--paper);font:15px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+header,main,footer{width:min(94%,1580px);margin:auto}header,nav,.row,.controls,.badge,.stat,.person,.tag{display:flex;align-items:center}
+header,.row{justify-content:space-between;gap:12px}header{padding:21px 0 17px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:750;letter-spacing:-1px}.brand svg{vertical-align:-2px;margin-right:8px;fill:#ff7234}
+a,button,select{font:inherit;color:inherit;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;border-radius:8px;transition:background .15s}
+a{color:var(--mint);font-size:14px;font-weight:650;padding:9px 12px;border:1px solid var(--line)}
+a:hover,button:hover,select:hover{background:#25504f;color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,3.7vw,66px);font-weight:640;line-height:1.08;letter-spacing:-.055em}
+h2{font-size:20px;letter-spacing:-.04em}small,.label,.tag{font-size:11px;letter-spacing:.13em;font-weight:750;text-transform:uppercase}
+small,.label{color:var(--mint)}.tag{gap:8px;color:var(--orange);margin-bottom:5px}.tag:before{content:"";display:block;height:3px;width:20px;background:currentColor}
+.intro{padding:19px 0 21px;align-items:end}.badge{gap:8px;color:var(--aqua);font-size:14px;font-weight:600}
+.badge:before{content:"";background:currentColor;border-radius:50%;width:7px;height:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,26%);gap:18px}
+.screen,aside,.ticker,.stats{background:var(--dark);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.screen{background:#07191a}.picture{position:relative;background:#031112}
+video{display:block;width:100%;aspect-ratio:16/9}
+.bugs{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.bug{border-radius:7px;overflow:hidden;display:flex;align-items:center;background:#061d1eeb;font-size:13px;font-weight:680}
+.bug span{padding:7px 11px}.bug b{background:var(--orange);color:var(--ink);padding:7px 11px}.bug:last-child{padding:0 10px}
+#toggle{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;background:none}
+#toggle span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--orange);color:var(--ink);box-shadow:0 4px 25px #0004}
+#toggle span:before{content:"";border:10px solid transparent;border-left:16px solid currentColor;margin-left:14px}
+#toggle:hover span{transform:scale(1.06)}.playing #toggle span{display:none}
+.bar{position:relative;height:22px;margin:0 18px;display:grid;align-items:center}
+input[type=range]{display:block;position:relative;z-index:1;width:100%;appearance:none;cursor:pointer;background:transparent;margin:0;height:22px}
+input[type=range]::-webkit-slider-runnable-track{background:transparent;height:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--paper)}
+input[type=range]::-moz-range-thumb{border:0;background:var(--paper);width:14px;height:14px;border-radius:50%}
+#markers{position:absolute;left:7px;right:7px;top:9px;height:5px;border-radius:5px;background:linear-gradient(to right,var(--orange) var(--progress,0%),#365252 var(--progress,0%))}
+#markers i{position:absolute;height:9px;top:-2px;width:2px;background:var(--paper)}
+.controls{gap:8px;padding:0 12px 8px;font-size:13px}.controls button,.controls select{min-height:36px;padding:6px 10px;font-weight:650}
+.controls select{background:#17393a}.controls time{font-weight:700}.controls time:last-child{color:var(--mint)}
+.controls svg{width:19px;fill:currentColor;display:block}.spacer{flex:1}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:16px 0;margin-top:14px}
+.stat{flex-direction:column;gap:3px;border-right:1px solid var(--line)}.stat:last-child{border:0}
+.stat strong{font-size:clamp(20px,2vw,36px);line-height:1.1;letter-spacing:-.04em}
+.stat:first-child strong{color:var(--orange)}.stat:last-child strong{color:var(--aqua)}
+aside{padding:16px;display:flex;flex-direction:column}.boardhead{padding:2px 4px 15px}
+.boardhead small{font-size:10px}.legend,.person{display:grid;grid-template-columns:22px 18px minmax(0,1fr) auto;align-items:center;gap:8px}
+.legend{color:var(--mint);font-size:10px;letter-spacing:.14em;font-weight:750;padding:8px 10px;background:#133839;border-radius:7px}
+.legend span:first-child{grid-column:1/4}#standings{flex:1;display:grid;grid-template-rows:repeat(9,minmax(43px,1fr))}
+.person{padding:6px 10px;border-bottom:1px solid #204142}.person:last-child{border:0}
+.person svg{width:19px}.person .number{color:var(--mint);font-weight:700;font-size:13px}.person strong{display:block;font-size:15px}
+.person em{display:block;font-style:normal;font-size:12px;color:var(--mint);line-height:1.22}
+.person output{font:600 13px system-ui;font-variant-numeric:tabular-nums}
+.person.you{background:var(--orange);color:var(--ink);border-radius:9px;border:0}.person.you em,.person.you .number{color:#473422}
+.action{color:var(--aqua)!important}
+.ticker{padding:16px 20px;margin-top:18px}.ticker .row{margin-bottom:12px}
+#moves{display:flex;gap:10px;overflow:auto;scrollbar-width:thin;padding:4px 3px 10px}
+#moves button{text-align:left;flex-shrink:0;border:1px solid #315252;padding:10px 14px;min-width:135px;border-radius:12px}
+#moves strong{display:block;font-weight:670;font-size:15px}
+#moves time{font-size:12px;color:var(--mint);margin-right:8px}
+#moves button[aria-current=true]{border-color:var(--orange);background:#203b34}
+#moves button[aria-current=true] strong{color:var(--orange)}
+footer{padding:15px 0 28px;font-size:12px;color:var(--mint)}
+#status{padding:12px;color:var(--orange)}
+@media(max-width:1040px){.layout{grid-template-columns:minmax(0,1fr) 286px;gap:12px}aside{padding:10px}.person{padding:4px 6px}.stats{margin-top:10px}.stat small{font-size:10px}}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}main{display:flex;flex-direction:column}.layout{display:contents}.ticker{order:1;margin:12px 0;padding:12px}aside{order:2;padding:14px}header{padding:12px 0}.intro{padding:16px 0}.badge{font-size:12px}.brand{font-size:18px}.brand svg{width:29px}.bugs{inset:8px 8px auto}.bug{font-size:11px}.bug span,.bug b{padding:5px 7px}.stats{padding:12px 0}.stat small{font-size:9px;letter-spacing:.04em}.controls{gap:4px;padding:0 6px 6px;font-size:12px}.controls button,.controls select{padding:5px 8px}.ticker .row{margin-bottom:4px}h2{font-size:18px}#toggle span{width:44px;height:44px}.ticker small{font-size:9px}#moves button{padding:8px;min-width:112px}#moves strong{font-size:14px}#moves{padding-bottom:6px}.screen,aside,.stats,.ticker{border-radius:14px}}
+@media(max-width:480px){.intro .badge{display:none}.brand svg{margin-right:4px}header a{padding:7px 9px;font-size:12px}.stat strong{font-size:19px}.stat small{font-size:8px}.controls{gap:1px}.controls button{padding:5px 7px}.controls time{margin:0 3px}.controls select{padding:4px}.controls .back{font-size:11px}}
+</style>
+<header><div class="brand"><svg width="39" viewBox="0 0 45 22"><path d="M0 22 14 0 20 8 11 22ZM15 22 28 2 43 22Z"/></svg>Switchback</div><a href="cinema.html">← Ride cinema</a></header>
+<main>
+<div class="intro row"><div><div class="tag">Vélum · Race replay</div><h1>Inside the bunch</h1></div><div class="badge">Simulated race · Local replay</div></div>
+<div class="layout">
+<div>
+<div class="screen">
+<div class="picture">
+<video id="movie" preload="auto" playsinline src="Final.mp4"></video>
+<div class="bugs"><div class="bug"><b id="rank">P–</b><span id="left">–</span></div><div class="bug" id="camera">Chase</div></div>
+<button id="toggle" aria-label="Play replay"><span></span></button>
+</div>
+<div class="bar"><div id="markers"></div><input type="range" min="0" max="100" value="0" step="any" aria-label="Replay time" id="scrub"></div>
+<div class="controls">
+<button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="symbol" d="M5 3 21 12 5 21Z"/></svg></button>
+<button id="back" class="back" aria-label="Back five seconds">−5s</button>
+<div><time id="now">0:00</time> / <time id="duration">0:00</time></div>
+<div class="spacer"></div>
+<select id="rate" aria-label="Replay speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button id="sound">Mute</button>
+<button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M2 2H10V5H5V10H2ZM22 2V10H19V5H14V2ZM22 22H14V19H19V14H22ZM2 22V14H5V19H10V22Z"/></svg></button>
+</div>
+<p id="status" hidden></p>
+</div>
+<div class="stats">
+<div class="stat"><small>Power · W</small><strong id="watts">–</strong></div>
+<div class="stat"><small>Speed · km/h</small><strong id="speed">–</strong></div>
+<div class="stat"><small>Cadence</small><strong id="cad">–</strong></div>
+<div class="stat"><small>Ridden · km</small><strong id="km">–</strong></div>
+<div class="stat"><small>Draft</small><strong id="draft">–</strong></div>
+</div>
+</div>
+<aside>
+<div class="row boardhead"><h2>Race order</h2><small id="field"></small></div>
+<div class="legend"><span>RIDER</span><span>GAP TO YOU</span></div>
+<div id="standings"></div>
+</aside>
+</div>
+<section class="ticker"><div class="row"><h2>Race moves</h2><small>Jump to a moment</small></div><nav id="moves" aria-label="Replay chapters"></nav></section>
+</main>
+<footer>Positive gaps indicate riders ahead of you. Video and telemetry may differ slightly. Scenery uses © OpenStreetMap contributors · Copernicus DEM · ESA WorldCover 2021.</footer>
+<script src="race-data.js"></script>
+<script>
+const $=id=>document.getElementById(id),video=$('movie'),bar=$('scrub'),samples=replay.samples;
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const labels={attack:'attacks',chase:'chases',breakaway:'breaks clear',caught:'caught',sprint:'sprints',finish:'finishes'};
+const cameras={chase:'Chase',side:'Side',orbit:'Orbit',wheel:'Wheel',lead:'Lead',eyes:'First person',crane:'Crane',high:'Overhead'};
+const targets=[],people=new Map();
+const change=(e,text)=>{const str=String(text);if(e.textContent!==str)e.textContent=str};
+const limit=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+function seek(t){video.currentTime=limit(t,0,+bar.max);render()}
+function play(){video.play().catch(()=>{if(video.error)fail()})}
+function flip(){if(video.paused)play();else video.pause()}
+function fail(){$('status').hidden=false;$('status').textContent='Could not play Final.mp4. Keep the replay and the film in the same folder.'}
+function setup(){
+ const duration=video.duration;
+ if(!isFinite(duration)||duration<=0)return;
+ bar.max=duration;$('duration').textContent=fmt(duration);
+ $('markers').replaceChildren();$('moves').replaceChildren();targets.length=0;
+ const moves=[{time:0,type:'start'},...replay.events.filter(e=>e.time>=0&&e.time<=duration)].sort((a,b)=>a.time-b.time);
+ for(const e of moves){
+  const b=document.createElement('button'),t=document.createElement('time'),name=document.createElement('strong');
+  t.textContent=fmt(e.time);
+  name.textContent=e.type==='start'?'Opening shot':e.name+' '+(labels[e.type]||e.type);
+  b.append(t,name);
+  b.onclick=()=>{seek(Math.max(0,e.time-.4));play()};
+  $('moves').append(b);targets.push({time:e.time,b});
+  if(e.time>0){const mark=document.createElement('i');mark.style.left=e.time/duration*100+'%';$('markers').append(mark)}
+ }
+ render()
+}
+function person(r){
+ if(!people.has(r.name)){
+  const div=document.createElement('div');div.className='person'+(r.self?' you':'');
+  div.innerHTML='<span class="number"></span><svg viewBox="0 0 24 24"><path d="M8 2Q12 8 16 2L19 3 24 10 19 13 18 11V22H6V11L5 13 0 10 5 3Z"/><path fill="#fff9" d="M6 15H18V17H6Z"/></svg><div><strong></strong><em></em></div><output></output>';
+  div.querySelector('strong').textContent=r.name;
+  div.querySelector('svg').style.fill=r.self?'#103635':'#'+(r.color>>>0).toString(16).padStart(6,'0').slice(-6);
+  people.set(r.name,div)
+ }
+ return people.get(r.name)
+}
+let active=null,order='';
+function render(){
+ const time=video.currentTime||0;
+ bar.value=time;$('markers').style.setProperty('--progress',time/+bar.max*100+'%');change($('now'),fmt(time));
+ const chapter=targets.findLast(x=>x.time<=time+.01);
+ if(active!==chapter){active?.b.removeAttribute('aria-current');chapter?.b.setAttribute('aria-current','true');active=chapter}
+ let i=0,j=samples.length;
+ while(i+1<j){const k=(i+j)>>1;if(samples[k].t<=time)i=k;else j=k}
+ const a=samples[i],b=samples[Math.min(samples.length-1,i+1)];
+ const f=limit((time-a.t)/(b.t-a.t||1),0,1),near=f<.5?a:b;
+ const mix=(x,y)=>x+f*(y-x),n=k=>mix(a[k],b[k]),d=n('d');
+ change($('watts'),Math.round(n('w')));change($('cad'),Math.round(n('rpm')));change($('speed'),n('kph').toFixed(1));
+ change($('km'),(d/1000).toFixed(2));change($('draft'),Math.round(100*n('draft'))+'%');
+ change($('camera'),cameras[near.cam]||(near.cam.startsWith('follow')?'Follow '+(near.field[+near.cam.slice(6)]?.name||'rider'):'Finish'));
+ const left=Math.max(0,replay.length-d);
+ change($('left'),left<.5?'Finish':(left>=1000?(left/1000).toFixed(2)+' km':Math.ceil(left)+' m')+' to go');
+ const rows=a.field.map(r=>{
+  const other=b.field.find(p=>p.name===r.name)||r;
+  const end=other.finish??r.finish;
+  return {...(f<.5?r:other),d:mix(r.d,other.d),done:end!=null&&end<=time+(replay.offset||0),finish:end}
+ }).sort((x,y)=>Number(y.done)-Number(x.done)||(x.done?x.finish-y.finish:y.d-x.d));
+ const rank=limit(Math.round(near.rank),1,rows.length+1);
+ rows.splice(rank-1,0,{self:true,name:'You',d});change($('field'),rows.length+' riders');change($('rank'),'P'+rank);
+ const sequence=rows.map(r=>r.name).join(',');
+ const nodes=rows.map((r,i)=>{
+  const div=person(r);change(div.firstElementChild,i+1);
+  const state=r.self?(left<.5?'Finished':'Your ride'):r.done?'Finished':r.action||r.role;
+  const note=div.querySelector('em');change(note,state);note.classList.toggle('action',!r.self&&['Attack','Chasing','Sprint'].includes(state));
+  const delta=Math.round(r.d-d);change(div.lastElementChild,r.self?'—':r.done?fmt(r.finish):(delta>0?'+':'')+delta+' m');
+  return div
+ });
+ if(order!==sequence){$('standings').replaceChildren(...nodes);order=sequence}
+}
+video.onloadedmetadata=setup;video.onerror=fail;
+if(video.error)fail();else if(video.readyState)setup();
+$('play').onclick=$('toggle').onclick=flip;
+function state(){
+ const on=!video.paused;document.body.classList.toggle('playing',on);
+ $('symbol').setAttribute('d',on?'M5 3H10V21H5ZM14 3H19V21H14Z':'M5 3 21 12 5 21Z');
+ for(const id of ['play','toggle'])$(id).setAttribute('aria-label',on?'Pause':'Play');
+ render()
+}
+video.onplay=video.onpause=state;video.onseeked=video.ontimeupdate=render;
+$('rate').onchange=e=>video.playbackRate=+e.target.value;
+$('back').onclick=()=>seek(video.currentTime-5);
+$('sound').onclick=()=>{video.muted=!video.muted;$('sound').textContent=video.muted?'Unmute':'Mute'};
+$('full').onclick=()=>{if(video.requestFullscreen)video.requestFullscreen();else video.webkitEnterFullscreen?.()};
+bar.oninput=()=>seek(+bar.value);
+document.onkeydown=e=>{
+ if(e.target.matches('button,input,select,a'))return;
+ if(e.key===' '){e.preventDefault();flip()}
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(video.currentTime+(e.key==='ArrowLeft'?-5:5))}
+};
+render()
+</script></html>

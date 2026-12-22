@@ -2,7 +2,19 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-**[Switchback Pass 3.0 RC1](unreal/README.md)** adds an optional Windows Unreal Engine 5.9 renderer and a separate Android companion. It streams the route preview and ride over a trusted local network. The companion handles cycling physics, Bluetooth controls and recording. The two apps have independent settings and ride histories.
+## Vélum 6.2 preview · Sea Point sprint
+
+![Eight rivals riding towards the crowd on the Sea Point promenade in Switchback](docs/velum62.jpg)
+
+Race the last 600 metres of the Sea Point showcase against eight simulated riders. Give your rivals names and tactics, watch an attack unfold from the broadcast camera, then open **Log → Race replay** to see where the bunch split and who caught the break. Drafting affects virtual speed. The replay uses locally saved ride data.
+
+For a quieter ride, try the sunset descent at Chapman’s Peak. The road follows the Cape course profile. The buildings, crowds and scenery are an artistic interpretation.
+
+![A rider descending Chapman’s Peak at sunset in the Unreal preview](docs/chapman62.jpg)
+
+The optional Windows renderer uses Unreal Engine 5.9. A separate Android companion handles Bluetooth, ride physics and recording, and receives the video over a trusted local network. You can also run the demo with a PC browser and no trainer. Each Android edition keeps its own settings and history.
+
+[Build the preview](unreal/pulse/README.md) · [Ride guide](unreal/pulse/Ride%20guide.txt) · [Original Pass architecture](unreal/README.md)
 
 ## Standalone 2.0.1
 

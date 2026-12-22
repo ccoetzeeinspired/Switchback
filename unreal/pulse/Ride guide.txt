@@ -1,0 +1,37 @@
+SWITCHBACK   /   VÉLUM 6.2 PREVIEW
+Sea Point sprint
+
+Open 1 - Start here. Race replay follows all nine riders. Click a race call
+to jump to the move. You can watch without starting the host.
+Sea Point Sprint.mp4 includes the graphics and can be shared on its own.
+The shortcuts and comparison views need the Switchback project folder
+and the earlier local recordings. Keep them in place.
+
+Race the last 600 metres
+
+1. Open Host on your trusted home network. Keep it running.
+2. Wait for Unreal to connect. Type D and press Enter for a PC demo.
+3. In Ride, select Promenade / Final 600 m. Under PC camera select
+   Broadcast / Race radio. Peloton lets you name rivals and change tactics.
+4. Click Load showcase. Wait for the live picture and Start Unreal demo.
+5. Try a manual angle with Camera. Tap the view badge to resume direction.
+6. Save your ride. Expand Race replay in the Log for the race timeline.
+   The log stores sampled ride data. Only the filmed demo includes video.
+
+For the longer descent choose Chapman's Peak / Sunset descent and
+Director / Sunset. Use West bend / Sunset for the short drop.
+
+Android
+
+Switchback-Atlas62.apk installs separately with a fresh profile. Keep
+the old app for its history. Export a Ride file to transfer it into Log.
+Join the same home network as Host and enter the address and current
+code in the PC link. Check that the Unreal picture appears. Verify your
+rider settings and live watts before starting with your KICKR.
+The simulated bunch and drafting affect virtual progress. Rival names
+are local to this device. These riders are computer controlled.
+
+Scenery is illustrative. Elevation follows the supplied course.
+© OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Modified Copernicus Sentinel data (2021), ESA WorldCover, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models

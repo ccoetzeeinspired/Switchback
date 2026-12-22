@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Switchback · Sea Point sprint · Vélum 6.2</title>
+<style>
+:root{--cream:#fff6e5;--ink:#062526;--bright:#ff8246;--line:#365758;--sub:#c0d3cb}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--cream);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+body{margin:0 auto;width:min(92%,1400px);padding-bottom:2rem}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{color:#ffac75}
+a:focus-visible,summary:focus-visible{outline:3px solid #ffcc74;outline-offset:5px}
+.skip{position:fixed;left:12px;top:-200px;background:var(--cream);color:var(--ink);z-index:2;padding:12px}
+.skip:focus{top:12px}
+header,nav,.line,.actions,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+header{padding:1.2rem 0}
+nav a{font-size:.94rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.brand{font-size:1.38rem;letter-spacing:-.055em;font-weight:750}
+.brand svg{width:42px;margin-right:8px;vertical-align:-1px;fill:var(--bright)}
+.label{font:700 .79rem/1.5 ui-monospace,"Cascadia Mono",monospace;letter-spacing:.09em;text-transform:uppercase;color:#ffa068}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;border:1px solid var(--line);padding:clamp(26px,4.3vw,70px);background:#0c3435}
+.hero:before,.hero:after{position:absolute;content:"";inset:0;z-index:-1}
+.hero:before{left:22%;background:url(sprint.jpg) center 52%/cover no-repeat}
+.hero:after{background:linear-gradient(90deg,#0b3435 21%,#0b3435e8 31%,#0b3435a1 44%,transparent 65%)}
+h1,h2,h3,p{margin:0}
+h1{font:900 italic clamp(54px,7.9vw,120px)/.95 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.07em;margin:18px 0 30px;text-transform:uppercase}
+h1 span{color:var(--bright)}
+.hero .label{display:inline-block;background:#062526e8;padding:6px 10px;border-radius:6px}
+.actions{justify-content:flex-start;gap:10px}
+.actions a{font-size:.98rem;font-weight:700;line-height:1.2;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:10px;color:var(--ink);background:var(--bright);padding:14px 20px;min-height:48px}
+.actions a+a{background:#092c2cde;color:var(--cream);border:1px solid #97b2a6}
+.actions a:hover{background:var(--cream);color:var(--ink)}
+.band{display:inline-block;width:56px;height:16px;background:conic-gradient(var(--bright) 25%,transparent 0 50%,var(--bright) 0 75%,transparent 0) 0 0/16px 16px;transform:skew(-12deg)}
+.line{padding:28px 0 16px}
+h2{font-size:clamp(1.6rem,3vw,2.35rem);letter-spacing:-.05em;line-height:1.12}
+ol{display:grid;grid-template-columns:1fr 1fr 1.12fr;padding:0;margin:0;list-style:none;border-block:1px solid var(--line)}
+li{min-width:0;padding:24px clamp(16px,2.35vw,34px) 28px 0}
+li+li{border-left:1px solid var(--line);padding-left:clamp(16px,2.35vw,34px)}
+li:last-child{padding-right:0}
+h3{font-size:1.27rem;letter-spacing:-.025em;margin:4px 0 8px}
+p{color:var(--sub);font-size:.96rem;line-height:1.56}
+p+p{margin-top:9px}
+b,p a{font-weight:650;color:var(--cream)}
+kbd{background:#154446;padding:1px 5px;border:1px solid #6f938b;border-bottom-width:2px;border-radius:5px;color:var(--cream);white-space:nowrap}
+code{font-size:.9em;overflow-wrap:anywhere;color:var(--cream)}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:18px 36px;padding:20px 24px;background:#0e3839;border-radius:14px;margin:24px 0}
+aside b{display:block;color:#ffad79;margin-bottom:3px}
+footer{color:var(--sub);font-size:.82rem}
+@media(max-width:980px){html{font-size:16px}ol{grid-template-columns:1fr}li,li+li{border:0;padding:16px 0}li+li{border-top:1px solid var(--line)}.hero:after{background:linear-gradient(90deg,#0b3435 0%,#0b3435dc 32%,transparent 75%)}}
+@media(max-width:700px){
+header{gap:8px;padding:16px 0 8px}
+nav{width:100%;gap:4px 12px;justify-content:flex-start}
+nav a{font-size:.9rem}
+.hero{padding:44vw 18px 20px}
+.hero:before{left:0;bottom:auto;height:54vw}
+.hero:after{background:linear-gradient(0deg,#0c3435 calc(100% - 53vw),transparent calc(100% - 30vw))}
+h1{font-size:clamp(40px,11.5vw,70px);margin:12px 0 20px}
+.actions a{flex:1 1 145px;font-size:.95rem;padding:12px 8px}
+aside{grid-template-columns:1fr;padding:18px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#setup">Skip to race setup</a>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 44 22"><path d="M0 22 14 0 20 8 11 22ZM15 22 28 2 43 22Z"/></svg>Switchback</div>
+<nav aria-label="Watch and compare">
+<a href="cinema.html">Films</a><a href="motion.html">Rider lab</a><a href="index.html">Scenery</a><a href="lab.html">Benchmark</a>
+</nav>
+</header>
+<main>
+<section class="hero" aria-labelledby="race">
+<div class="label">Sea Point · Cape Town</div>
+<h1 id="race">Final<br><span>600 m</span></h1>
+<div class="actions">
+<a href="replay.html"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16"><path fill="currentColor" d="M1 0 14 8 1 16Z"/></svg>Race replay</a>
+<a href="#setup">Set up a ride <span aria-hidden="true">↓</span></a>
+</div>
+</section>
+<section aria-labelledby="setup">
+<div class="line"><h2 id="setup" tabindex="-1">Ride the sprint</h2><span class="band" aria-hidden="true"></span></div>
+<ol role="list">
+<li>
+<div class="label">01 · Desktop</div>
+<h3>Start the host</h3>
+<p>Open <b>Host</b> in the 6.2 desktop folder. Wait for <b>Unreal connected</b> and keep the window open.</p>
+<p>For a paired PC view, type <kbd>D</kbd> and press <kbd>Enter</kbd> in Host. You can also <a href="../pulse-client/assets/index.html">open the PC viewer</a> and enter the host address and code manually.</p>
+</li>
+<li>
+<div class="label">02 · Android, optional</div>
+<h3>Connect your phone</h3>
+<p>Copy <code>Switchback-Atlas62.apk</code> from the desktop folder to your phone and install it. This version has a <b>separate ride log</b> and settings.</p>
+<p>Close the PC viewer. On the same trusted home network, enter the address and code from Host in the phone’s PC link.</p>
+</li>
+<li>
+<div class="label">03 · Race setup</div>
+<h3>Choose the broadcast</h3>
+<p>Open <b>Ride</b> and select <b>Promenade / Final 600 m</b>. Under PC camera choose <b>Broadcast / Race radio</b>. Select <b>Load showcase</b> and wait for the live picture.</p>
+<p>The broadcast follows attacks and switches to the finish camera near the line. Start when you’re ready.</p>
+</li>
+</ol>
+</section>
+<aside aria-label="Choose how to ride">
+<div><b>Demo</b><p>Leave the trainer disconnected and choose <strong>Start Unreal demo</strong>. The app simulates your power and the group race. The PC renders the scene.</p></div>
+<div><b>KICKR</b><p>Check your rider profile and trainer settings on Android. Pair your KICKR and verify live watts. Choose Terrain or ERG before starting. Your pedalling powers the ride.</p></div>
+</aside>
+</main>
+<footer><span>Switchback · Vélum 6.2 preview</span><span>Watching a replay needs no trainer or host.</span></footer>
+</body>
+</html>
