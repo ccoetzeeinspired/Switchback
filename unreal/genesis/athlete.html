@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genesis · The athlete</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4vw 30px;background:#eff0e9;color:#103c38;font:16px/1.5 system-ui;max-width:1600px}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{font:bold 21px system-ui;padding:20px 0;border-bottom:1px solid #c6d0c9;letter-spacing:-1px}
+small{font:750 11px system-ui;letter-spacing:.14em;text-transform:uppercase}
+em{color:#ec692e;font-style:normal}h1{font-size:clamp(34px,4.2vw,66px);letter-spacing:-.065em;line-height:1;margin:24px 0}
+button,select{font:650 14px system-ui;color:inherit;background:#dce5db;border-radius:40px;border:none;cursor:pointer;padding:12px 18px}
+button[aria-pressed=true]{background:#103c38;color:white}button:hover{outline:1px solid}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(250px,1fr);background:#0e302e;overflow:hidden;border-radius:21px;color:#fafcf3}
+aside{padding:clamp(16px,2.2vw,34px);align-self:center}aside small{color:#ffa471}
+h2{font-size:clamp(25px,2.4vw,40px);line-height:1.1;letter-spacing:-.045em;margin:15px 0}
+p{font-size:15px;color:#cde1d9}figure{margin:0;overflow:hidden;position:relative;align-self:center;aspect-ratio:1.5;background:#173938}
+img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+img.close{transform:scale(2);cursor:zoom-out}nav{justify-content:start;gap:7px}
+.row{margin-bottom:14px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:24px}
+#list button{background:#224843;color:#f2f5e9;padding:11px;font-size:13px}
+#list button[aria-pressed=true],#play{background:#ff9960;color:#0d302d}
+footer{padding:20px 0}footer[hidden]{display:none}
+input{flex:1;accent-color:#ed793a;min-width:100px}
+output{font-variant-numeric:tabular-nums}#swap{background:#ecf1e7;color:#143b35;font:650 13px system-ui;padding:9px 15px;width:100%;margin-top:14px}
+#swap[aria-pressed=true]{background:#ff995d}#hint{font-size:14px;margin:15px 0;color:#41605a}
+@media(max-width:850px){main{display:block}.row{gap:0}header{font-size:18px}h1{margin:16px 0}aside{padding:18px}h2{margin:7px 0}p{margin:6px 0}#list{margin-top:12px;grid-template-columns:repeat(3,1fr)}input{order:-1;flex-basis:100%}button,select{font-size:13px}small{font-size:10px}}
+</style>
+<header><span><em>▲</em> Switchback</span><small>Genesis 7.2 &nbsp; / &nbsp; Studio 03</small></header>
+<div class="row"><h1>The athlete<em>.</em></h1><nav><button id="inspect">Details</button><button id="motion">In motion</button></nav></div>
+<main><figure><img alt="Apex athlete" id="shot"></figure><aside><small id="label"></small><h2 id="title"></h2><p id="caption"></p><div id="list"></div><button id="swap" hidden>Show Studio 7.1</button></aside></main>
+<footer hidden><button id="play">Play</button><input aria-label="Motion frame" id="time" type="range" min="0" max="79" value="0"><output></output><select id="rate" aria-label="Speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Real time</option></select></footer>
+<div id="hint"></div>
+<script>
+const media=/*MEDIA*/;
+const cards=[
+ ['Portrait','Under the helmet','Hazel irises, eyebrows and short stubble sit over a skin material that varies across the face. The visor is removed for this view.'],
+ ['Visor','Race fit','A mirrored shield, vented shell and retention straps follow the head through the pedal stroke.'],
+ ['Grip','On the hoods','The thumb braces inside the hood. The index and middle fingers reach for the brake lever, while the last two curl under the bar.'],
+ ['Jersey','Race cut','A shaped collar, raised zipper and sleeve bands follow the shoulders. The jersey is fitted to the animated body.'],
+ ['Pockets','From the bunch','Three rear pockets, reflective tabs and a bound hem add detail where the chase camera spends most of its time.'],
+ ['Chase','On your wheel','The rider and the bike share contact points at the wrists and ankles, even as the frame rocks beneath the rider.']
+];
+const stages=[['Seated',0],['Rise',10],['Standing',30],['Settle',50]];
+const $=id=>document.getElementById(id),img=$('shot');
+let old=false,moving=false,playing=false,frame=0,photo=0,request;
+const images=media.map(url=>{const im=new Image();im.src=url;return im});
+function pause(){playing=false;cancelAnimationFrame(request);$('play').textContent='Play'}
+function draw(){
+ const phase=frame>=70?0:frame>=50?3:frame>=30?2:frame>=10?1:0;
+ const data=cards[photo];
+ $('swap').hidden=moving||photo===0||media.length===86;
+ $('swap').setAttribute('aria-pressed',String(old));
+ $('swap').textContent=old?'Return to Genesis 7.2':'Compare with Genesis 7.1';
+ $('label').textContent=old?'Studio 7.1   /   Original':moving?'72 RPM   /   Four turns':'Detail 0'+(photo+1)+'   /   06';
+ $('title').textContent=moving?stages[phase][0]:data[1];
+ $('caption').textContent=old?'This is the previous rider in the same pose, lighting and camera view. Toggle back to inspect the changes.':moving?'The rider rises from the saddle, climbs, glances across and sits back down. Watch the heel and knee as the bike leans.':data[2];
+ img.src=images[moving?frame+6:old?85+photo:photo].src;
+ img.alt=$('title').textContent;
+ $('time').value=frame;
+ document.querySelector('output').textContent=(frame+1)+' / 80';
+ [...$('list').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===(moving?phase:photo))));
+}
+function show(m){
+ pause();old=false;moving=m;img.className='';
+ $('motion').setAttribute('aria-pressed',String(m));$('inspect').setAttribute('aria-pressed',String(!m));
+ document.querySelector('footer').hidden=!m;
+ $('hint').textContent=m?'Drag the timeline or select a stage to pause at a particular pose.':'Click a detail to magnify. Move the pointer to inspect it, then click again to reset.';
+ $('list').replaceChildren(...(m?stages:cards).map(([text,n],i)=>{
+  const b=document.createElement('button');b.textContent=text;
+  b.onclick=()=>{pause();old=false;img.className='';if(m)frame=n;else photo=i;draw()};return b;
+ }));
+ draw();
+}
+function focusPoint(e){const r=img.parentElement.getBoundingClientRect();img.style.transformOrigin=((e.clientX-r.left)/r.width*100)+'% '+((e.clientY-r.top)/r.height*100)+'%'}
+img.onclick=e=>{if(!moving){focusPoint(e);img.classList.toggle('close')}};
+img.onpointermove=e=>{if(img.className)focusPoint(e)};
+$('motion').onclick=()=>{show(true);$('play').click()};
+$('inspect').onclick=()=>show(false);
+$('swap').onclick=()=>{old=!old;draw()};
+$('time').oninput=()=>{pause();frame=+$('time').value;draw()};
+$('play').onclick=()=>{
+ if(playing){pause();return}
+ playing=true;$('play').textContent='Pause';
+ let prev=performance.now(),carry=0;
+ function tick(t){
+  carry+=Math.min(t-prev,100)*.024*Number($('rate').value);prev=t;
+  if(carry>=1){frame=(frame+Math.floor(carry))%80;carry%=1;draw()}
+  request=requestAnimationFrame(tick);
+ }
+ request=requestAnimationFrame(tick);
+};
+show(false);
+</script></html>

@@ -111,8 +111,8 @@ def load(file):
 def stage():
  group('Studio')
  floor=mat('Mineral grey','879695',.08,.52)
- profile=[(-10,-.001),(1.6,-.001)]+[(1.6+1.2*sin(i*pi/48),1.199-1.2*cos(i*pi/48)) for i in range(1,25)]+[(2.8,8)]
- mesh('Cyclorama',[(x,y,z) for y,z in profile for x in [-12,12]],[(i,i+1,i+3,i+2) for i in range(0,2*len(profile)-2,2)],floor)
+ profile=[(-50,-.001),(1.6,-.001)]+[(1.6+1.2*sin(i*pi/48),1.199-1.2*cos(i*pi/48)) for i in range(1,25)]+[(2.8,45)]
+ mesh('Cyclorama',[(x,y,z) for y,z in profile for x in [-65,65]],[(i,i+1,i+3,i+2) for i in range(0,2*len(profile)-2,2)],floor)
  for name,pos,target,power,w,h,color in [
  ('Silk',(-.9,-1.9,3.1),(0,0,.65),135,2.4,1.1,(1,.88,.77)),
  ('Edge',(1.1,.95,2.4),(0,0,.8),210,1.8,.38,(.86,.96,1)),
@@ -142,11 +142,13 @@ if __name__=='__main__':
   ball('test',(0,0,.5),(.4,.4,.4),mat('test','f94a18'));render(front,'warm',320,200,2)
  else:
   for part in ['frame','wheels','drive']:load(part)
+  if 'human' in args:
+   assert 'rider' in args and 'motion' not in args,'Use rider human sequence for the continuous effort'
   if 'rider' in args:load('rider')
   for o in bpy.data.objects:
    o.select_set(False)
   if 'rider' in args:
-   out=out/('climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
+   out=out/('human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
   if 'rider' in args:
    for frame in range(1,22):
     phase=tau*(frame-1)/20
@@ -162,8 +164,31 @@ if __name__=='__main__':
     space=area.spaces.active;space.overlay.show_overlays=False
     space.region_3d.view_perspective='CAMERA';space.shading.color_type='MATERIAL'
     space.shading.light='STUDIO';space.shading.show_cavity=True
+  if 'human' in args:
+   scene.camera=portrait;portrait.data.lens=46
+   bpy.context.view_layer.update()
+   group('Human study')
+   exec(compile((src/'shoot.py').read_text(),'shoot.py','exec'),globals())
   bpy.context.preferences.filepaths.save_version=0
-  bpy.ops.wm.save_as_mainfile(filepath=str(out/('Rider.blend' if 'rider' in args else 'Veyra.blend')))
+  bpy.ops.wm.save_as_mainfile(filepath=str(out/('Genesis.blend' if 'human' in args else 'Rider.blend' if 'rider' in args else 'Veyra.blend')))
+  if 'human' in args:
+   for shot,cam in shots.items():
+    if shot.lower() not in args:continue
+    scene.frame_set(1)
+    render(cam,shot,1800 if 'hq' in args else 920,1200 if 'hq' in args else 610,30 if 'hq' in args else 8)
+    if shot=='Face':
+     for item in bpy.data.objects:
+      if item.name.startswith('Prism |'):item.hide_render=True
+     render(cam,'Eyes',1800 if 'hq' in args else 920,1200 if 'hq' in args else 610,36 if 'hq' in args else 10)
+     for item in bpy.data.objects:
+      if item.name.startswith('Prism |'):item.hide_render=False
+  if 'sequence' in args:
+   scene.camera=shots['Effort']
+   scene.render.use_persistent_data=True
+   scene.render.use_motion_blur=True;scene.render.motion_blur_shutter=.27
+   scene.render.resolution_x=1344;scene.render.resolution_y=840;scene.cycles.samples=6
+   scene.render.filepath=str(out/'effort_')
+   bpy.ops.render.render(animation=True)
   if 'motion' in args:
    scene.render.use_persistent_data=True
    scene.render.use_motion_blur=True

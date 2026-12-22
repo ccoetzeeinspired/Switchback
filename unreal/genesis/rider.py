@@ -81,7 +81,7 @@ for step,m in [(-5.82,orange),(-5.69,white),(-5.52,kit),(-5.45,white),(-5.28,ski
  e=c.elements.new((step+10)/26);e.color=m.diffuse_color
 tree.links.new(ink.outputs['Fac'],ramp.inputs['Fac'])
 collar=tree.nodes.new('ShaderNodeAttribute');collar.attribute_name='Collar'
-edge=tree.nodes.new('ShaderNodeMath');edge.operation='GREATER_THAN';edge.inputs[1].default_value=6.63
+edge=tree.nodes.new('ShaderNodeMath');edge.operation='GREATER_THAN';edge.inputs[1].default_value=6.80 if 'human' in args else 6.63
 tree.links.new(collar.outputs['Fac'],edge.inputs[0])
 blend=tree.nodes.new('ShaderNodeMixRGB');blend.inputs[2].default_value=skin.diffuse_color
 tree.links.new(edge.outputs[0],blend.inputs[0]);tree.links.new(ramp.outputs[0],blend.inputs[1])
@@ -112,7 +112,7 @@ for index,m in enumerate(swatches[1:],1):
 pattern=body.data.attributes['Pattern']
 for poly in body.data.polygons:
  level=sum(pattern.data[i].value for i in poly.vertices)/len(poly.vertices)
- col=skin.diffuse_color if poly.center.z>6.44*scale else c.evaluate(level)
+ col=skin.diffuse_color if poly.center.z>(6.80 if 'human' in args else 6.44)*scale else c.evaluate(level)
  poly.material_index=min(range(6),key=lambda k:sum((swatches[k].diffuse_color[i]-col[i])**2 for i in range(3)))
 # Fit the sock to the last without collapsing the malleoli. Work in
 # rest-space millimetres, blending into the original calf over 110 mm.
@@ -138,13 +138,14 @@ def ankle_fit(v,index):
  groups[shin][index]=bend
  return (origin+fitted).lerp(v,t)
 
+human='human' in args
 thumb=defaultdict(float)
 for name,weights in w.items():
  if name.startswith('finger1-'):
   for index,val in weights:thumb[index]+=val
 for i,v in enumerate(body.data.vertices):
  if v.co.z<-.673:v.co=ankle_fit(v.co,i)
- if v.co.z>.1 and abs(v.co.y)>.50:
+ if not human and v.co.z>.1 and abs(v.co.y)>.50:
   origin=joint('wrist.L' if v.co.y>0 else 'wrist.R')
   side='.L' if v.co.y>0 else '.R'
   direction=(joint('finger3-1'+side)-origin).rotation_difference(V((.076,0,-.024)))
@@ -162,6 +163,8 @@ for i,v in enumerate(body.data.vertices):
    local.z-=.03*flex
    local.x-=.013*flex
   v.co=origin+direction.inverted()@local
+if human:
+ exec(compile((src/'hands.py').read_text(encoding='utf-8'),'hands.py','exec'),globals())
 arm=obj('Rider | performance rig',bpy.data.armatures.new('Genesis'))
 arm.data.display_type='OCTAHEDRAL'
 bpy.context.view_layer.objects.active=arm
@@ -204,14 +207,19 @@ def pose(n,a,b,q):
 def segment(n,a,b,u,v):
  return pose(n,a,u,(b-a).rotation_difference(v-u))
 origin=(joint('upperleg01.L')+joint('upperleg01.R'))/2
-standing='climb' in args
+standing='climb' in args or human
+def rise(k):
+ return ease((k-10)/20)*ease((70-k)/20)
+if human:module('effort')
 if standing:
  rocker=obj('Tyre contact axis')
  for part in list(bpy.data.objects):
   if part.parent is None and part!=rocker and part.type in ('EMPTY','MESH','CURVE') and part.name!='Cyclorama' and part not in (body,head):
    part.parent=rocker
  scene.render.fps=24
-for frame in range(1,22):
+for frame in range(1,82 if human else 22):
+ lift=rise(frame-1) if human else float(standing)
+ breath=sin(tau*(frame-1)/80) if human else 0
  phase=tau*(frame-1)/20
  for name,ratio in [('Cranks',1),('RearWheel',4),('FrontWheel',4)]:
   o=bpy.data.objects[name];o.rotation_euler.y=phase*ratio;key(o,'rotation_euler')
@@ -219,14 +227,18 @@ for frame in range(1,22):
  roll=0
  if standing:
   # Inverse roll keeps the athlete balanced above the tyre contact line.
-  roll=-.057*cos(phase)
+  roll=-.057*cos(phase)*lift
   rocker.rotation_euler.x=roll;key(rocker,'rotation_euler')
-  hip=V((-.077+.007*cos(phase*2),-.020*cos(phase),1.157+.022*cos(phase*2)))
- pelvis=pose('pelvis',origin,hip,rotate(26 if standing else 30))
- waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(59 if standing else 51))
- rib=joint('spine01');chest=pose('chest',rib,lumbar(rib),rotate((68 if standing else 60)+1.3*sin(phase)))
+  hip=hip.lerp(V((-.077+.007*cos(phase*2),-.020*cos(phase),1.157+.022*cos(phase*2))),lift)
+ pelvis=pose('pelvis',origin,hip,rotate(30-4*lift))
+ waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(51+8*lift))
+ rib=joint('spine01');chest=pose('chest',rib,lumbar(rib)+V((0,0,.0025*breath)),rotate(60+8*lift+1.3*sin(phase)-.9*breath))
  collar=joint('neck01');neck=pose('neck',collar,chest(collar),rotate(44))
- base=joint('head');q=rotate(12+1*sin(2*phase));face=pose('head',base,neck(base),q)
+ base=joint('head');q=rotate(12+sin(2*phase)-4*lift+1.6*breath)
+ if human:
+  glance=ease((frame-44)/9)*ease((68-frame)/11)
+  q=Quaternion((0,0,1),-.22*glance)@q
+ face=pose('head',base,neck(base),q)
  head.location=face(V((.36,0,7.87))*scale);head.rotation_euler=q.to_euler()
  key(head,'location');key(head,'rotation_euler')
  for side,s in [(-1,'.R'),(1,'.L')]:
@@ -235,7 +247,7 @@ for frame in range(1,22):
   # A quieter heel on the power stroke rolls up through recovery.
   stroke=phase+(pi if side>0 else 0)
   pitch=6-6*cos(stroke)+4*sin(stroke)-1.5*sin(2*stroke)
-  if standing:pitch+=10+2*sin(stroke)
+  pitch+=lift*(10+2*sin(stroke))
   platform=bpy.data.objects['Pedal'+s]
   platform.rotation_euler.y=math.radians(pitch)-phase
   key(platform,'rotation_euler')
@@ -253,6 +265,11 @@ for frame in range(1,22):
   segment('upperarm'+s,shoulder,elbow,sh,bend)
   segment('lowerarm'+s,elbow,wrist,bend,grip)
   pose('hand'+s,wrist,grip,Quaternion((1,0,0),roll)@(joint('finger3-1'+s)-wrist).rotation_difference(V((.076,0,-.024))))
+if human:
+ scene.frame_set(1)
+ glove_details()
+ for extra in ['jersey','face']:
+  module(extra)
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:
@@ -262,4 +279,7 @@ for o in list(bpy.data.objects):
   for curve in o.animation_data.action.fcurves:
    for p in curve.keyframe_points:p.interpolation='LINEAR'
    if not any(m.type=='CYCLES' for m in curve.modifiers):curve.modifiers.new('CYCLES')
-scene.frame_end=20
+scene.frame_end=80 if human else 20
+if human:
+ for f,title in [(1,'Seated'),(11,'Rise'),(31,'Standing'),(51,'Settle'),(71,'Seated again')]:
+  scene.timeline_markers.new(title,frame=f)

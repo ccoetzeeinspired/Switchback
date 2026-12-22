@@ -1,0 +1,28 @@
+SWITCHBACK    /    GENESIS 7.2    /    STUDIO 03
+
+1  THE ATHLETE
+Open the HTML file in Chrome or Edge. It works offline.
+Choose a detail. Click the image to zoom and move the pointer to inspect.
+Use Compare with Genesis 7.1 on the visor, grip, jersey, pockets or chase
+view. The previous model did not have eyes under the visor, so its
+uncovered portrait is omitted.
+
+Open In motion for the complete seated-to-standing movement.
+The speed control changes playback. Drag the timeline or select a stage
+to pause at that point. Playback starts at half speed.
+
+2  RIDE
+The silent movie plays the 72 rpm study three times at normal speed.
+
+3  EDIT THE ATHLETE
+The Blender shortcut opens the live source scene. Save a copy before
+editing. Frames 1 to 80 form one complete loop. Space starts playback.
+F12 renders the active camera. Use the Prism objects to hide the visor.
+The solid viewport simplifies the skin, cloth and eye materials.
+
+This is a Blender preview. It does not connect to a trainer. The riding
+app remains Peloton 6.8. The face uses a fixed expression, the hand
+pose is fixed to the hoods and the jersey moves with the skeleton.
+
+MakeHuman body mesh, targets, joints and weights are CC0.
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md

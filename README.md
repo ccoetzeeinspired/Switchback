@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis 7.2 · The athlete
+
+![Apex rider under the helmet](docs/genesis72.jpg)
+
+The [Blender athlete study](unreal/genesis/README.md) follows a seated rider rising for a climb and returning to the saddle. Follow the glance, the counterbalancing lean and the change in knee motion over four revolutions. The offline viewer lets you pause at each stage or inspect the face, grip and kit.
+
+![Detailed glove fit, rear jersey pockets and reflective accents](docs/genesis72-kit.jpg)
+
+This is an offline asset study. Peloton 6.8 remains the live ride build.
+
 ## Genesis 7.1 · Motion study
 
 ![Original ankle at left and updated sock and shoe fit at right](docs/genesis-ankle.jpg)

@@ -1,4 +1,4 @@
-# Genesis 7.1 · Studio 02
+# Genesis 7.2 · Studio 03
 
 A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
 
@@ -6,7 +6,26 @@ The **Veyra Strata** is an original road bike built in metres. It includes a sha
 
 The **Apex rider** uses MakeHuman geometry and skin weights consolidated into 17 independently posed deformation bones. A two-link solve places knees and elbows between moving hips, fixed grips and pedal-driven ankles. One seated revolution occupies frames 1–20 at 30 fps and closes at frame 21. The cranks, pedal platforms, chain, jockey wheels, cassette and wheels share a 52/13 gear. This is a visual rig. It does not calculate muscle force or simulate chain dynamics.
 
-The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Further work includes grips, cloth, hair, skin, standing transitions, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Future work includes animated braking, fabric simulation, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+
+## Human study · 7.2
+
+Use the same prerequisites as below. Once setup.ps1 and assets.ps1 have completed and $bl points at Blender, run the following from the project root. The scripts save to out/genesis/human. Pass the executable path as the first argument to athlete.cjs if FFmpeg is outside PATH.
+
+```powershell
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider human sequence
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/human_test.py
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/portraits.py
+node unreal/genesis/athlete.cjs
+```
+
+If the saved 7.1 motion/Rider.blend is available, run previous.py in Blender before athlete.cjs to include the five optional comparison renders. The earlier model wears its visor in all views.
+
+Open Athlete.html offline. Details has six close-ups. In motion plays the four-turn loop at 72 rpm, with a timeline, stage selection and slow playback. Ride.mp4 repeats the sequence three times. Genesis.blend includes the study cameras and pose markers. Toggle the Prism objects to see the eyes.
+
+The animation blends two riding positions with moving targets for both pedals and both hands. The chest rises over the four revolutions, the head checks to the side and leg shape keys follow crank phase. The jersey uses a skinned shell plus separately weighted tailoring. Gloves are a fixed grip, with finger segments deformed from the original MakeHuman weights. Eyebrows and short beard strands follow the head. Skin colour and pores are evaluated in rest coordinates.
+
+This is an authored cycling study. The lens-free portrait uses a fixed facial expression. The jersey has no dynamic cloth simulation, and the motion does not model individual muscle forces. The comparison with a real athlete is qualitative. The Blender scene has not been integrated in the live simulator.
 
 ## Motion study
 

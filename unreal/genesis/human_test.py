@@ -1,0 +1,46 @@
+"""Check the actual saved athlete, including skinned surfaces and contacts."""
+import bpy, math, numpy as np
+from mathutils import Vector
+from pathlib import Path
+root=Path(__file__).resolve().parents[2]/'out/genesis/human'
+bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
+sc=bpy.context.scene
+ob=bpy.data.objects
+assert sc.frame_end==80 and sc.render.fps==24
+rig=ob['Rider | performance rig'];bones=rig.pose.bones
+athlete=ob['Apex | race suit']
+assert all(athlete.data.attributes.get(a) for a in ['Dermis','Complexion','Glove panels','Pattern'])
+assert len([o for o in ob if o.name.startswith('Eye | Iris')])==2
+assert all(ob[a].parent==ob['Helmet mount'] for a in ['Brow | Swept strands','Jaw | Stubble'])
+keys=athlete.data.shape_keys.key_blocks
+tracked=[athlete,ob['Apex | four-way stretch jersey'],ob['Apex | jersey tailoring']]
+reference={};last={};height=[];pitch=[];quad=[]
+for k in range(81):
+ sc.frame_set(k+1)
+ rot=ob['Tyre contact axis'].matrix_world
+ height.append(bones['pelvis'].head.z)
+ quad.append(keys['Quad.R'].value)
+ pitch.append(rot.to_euler().x)
+ for side,sign in [('R',1),('L',-1)]:
+  pedal=ob['Pedal.'+side].matrix_world
+  angle=math.tau*k/20
+  spindle=Vector((-.055+sign*.17*math.cos(angle),-sign*.109,.282-sign*.17*math.sin(angle)))
+  assert (pedal.translation-rot@spindle).length<1e-5
+  assert (bones['foot.'+side].head-pedal@Vector((-.088,0,.092))).length<1e-5
+  assert (bones['hand.'+side].head-rot@Vector((.462,-sign*.212,.957))).length<1e-5
+  assert abs(bones['foot.'+side].matrix.to_quaternion().dot(pedal.to_quaternion()))>.99999
+ deps=bpy.context.evaluated_depsgraph_get()
+ for part in tracked:
+  data=part.evaluated_get(deps).data
+  points=np.empty(3*len(data.vertices),dtype=np.float32)
+  data.vertices.foreach_get('co',points)
+  assert len(points)>300 and np.isfinite(points).all()
+  if not k:reference[part.name]=points
+  else:
+   step=np.linalg.norm((points-last[part.name]).reshape(-1,3),axis=1)
+   assert step.max()<.12,(part.name,k,step.max())
+  if k==80:assert np.max(np.abs(points-reference[part.name]))<1e-5
+  last[part.name]=points
+assert max(height)-min(height)>.07 and max(pitch)>.05 and min(pitch)<-.05
+assert min(quad)<.05 and max(quad)>.95
+print('PASS 81 poses, 2 pedal and grip contacts, lean, 3 continuous surfaces, muscle keys and loop closure')
