@@ -29,7 +29,7 @@ def shoot_expression():
         for f in (36,17,55,1):
             scene.frame_set(f)
             render(breath_cam,'proof'+str(f),960,640,9)
-    if 'sequence' in args:
+    if 'sequence' in args and 'texture' not in args:
         obj=bpy.data.objects
         keys=obj['Apex | race suit'].data.shape_keys.key_blocks
         traces=[]
@@ -40,6 +40,7 @@ def shoot_expression():
                                    else obj[name].rotation_euler.z),3)
                 for name in ['Eye | Iris','Helmet mount']])
         (out/'curves.json').write_text(json.dumps(traces))
+    if 'sequence' in args:
         scene.frame_set(1)
         scene.camera=breath_cam
         scene.render.resolution_x=1200;scene.render.resolution_y=800

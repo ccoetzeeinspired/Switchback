@@ -224,6 +224,7 @@ if standing:
   if part.parent is None and part!=rocker and part.type in ('EMPTY','MESH','CURVE') and part.name!='Cyclorama' and part not in (body,head):
    part.parent=rocker
  scene.render.fps=24
+reach_samples=defaultdict(list)
 for frame in range(1,82 if human else 22):
  lift=rise(frame-1) if human else float(standing)
  breath=sin(tau*(frame-1)/80) if human else 0
@@ -273,6 +274,7 @@ for frame in range(1,82 if human else 22):
   shoulder,elbow,wrist=[joint(n+s) for n in ['upperarm01','lowerarm01','wrist']]
   sh=chest(shoulder);grip=V((.462,side*.212,.957))
   if standing:grip=Quaternion((1,0,0),roll)@grip
+  if 'texture' in args:reach_samples[s[1]].append((sh-grip).length)
   bend=solve(sh,grip,(elbow-shoulder).length,(wrist-elbow).length,(-1,side*.28,-1))
   segment('upperarm'+s,shoulder,elbow,sh,bend)
   segment('lowerarm'+s,elbow,wrist,bend,grip)
@@ -283,6 +285,7 @@ if human:
  for extra in ['jersey','face']:
   module(extra)
  if 'expression' in args:animate_expression()
+ if 'texture' in args:module('tailor')
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:

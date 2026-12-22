@@ -2,6 +2,12 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis 7.4 · Second skin
+
+![Shoulder folds and twin seams on the climbing rider](docs/genesis74.jpg)
+
+The [Blender studio](unreal/genesis/README.md) adds individual hair strands, more variation in the skin and folds that change with each arm's reach. Compare it with 7.3 by dragging a divider across matching close-ups or the climbing animation. This is an offline study. Peloton 6.8 remains the live ride build.
+
 ## Genesis 7.3 · Between breaths
 
 ![Apex rider concentrating during a standing effort](docs/genesis73.jpg)

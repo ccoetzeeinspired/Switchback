@@ -142,13 +142,14 @@ if __name__=='__main__':
   ball('test',(0,0,.5),(.4,.4,.4),mat('test','f94a18'));render(front,'warm',320,200,2)
  else:
   for part in ['frame','wheels','drive']:load(part)
+  if 'texture' in args:assert {'human','expression','rider'}<=set(args)
   if 'human' in args:
    assert 'rider' in args and 'motion' not in args,'Use rider human sequence for the continuous effort'
   if 'rider' in args:load('rider')
   for o in bpy.data.objects:
    o.select_set(False)
   if 'rider' in args:
-   out=out/('expression' if 'expression' in args else 'human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
+   out=out/('texture' if 'texture' in args else 'expression' if 'expression' in args else 'human' if 'human' in args else 'climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
   if 'rider' in args:
    for frame in range(1,22):
     phase=tau*(frame-1)/20

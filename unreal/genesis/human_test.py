@@ -4,8 +4,9 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
 import sys
-acting='expression' in sys.argv
-root=Path(__file__).resolve().parents[2]/'out/genesis'/('expression' if acting else 'human')
+textured='texture' in sys.argv
+acting=textured or 'expression' in sys.argv
+root=Path(__file__).resolve().parents[2]/'out/genesis'/('texture' if textured else 'expression' if acting else 'human')
 bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
 sc=bpy.context.scene
 ob=bpy.data.objects
@@ -30,6 +31,13 @@ if acting:
 reference={};last={};height=[];pitch=[];quad=[]
 straps=[o for o in ob if o.name.startswith('Jaw strap')]
 assert len(straps)==2
+if textured:
+ cloth=tracked[1]
+ groom=ob['Groom | Swept fibres']
+ assert groom.parent==ob['Helmet mount'] and len(groom.data.vertices)==8160*24
+ assert all(bpy.data.images[n].packed_file for n in ('Compression ridges','Twin needle seam'))
+ assert cloth.data.uv_layers.get('Cut') and cloth.data.attributes.get('Tailor rest')
+ strength=[];spans=[]
 clearances=[]
 for k in range(81):
  sc.frame_set(k+1)
@@ -37,6 +45,9 @@ for k in range(81):
   acting_keys.append([keys[n].value for n in ['Lid sweep','Open jaw','Concentration']])
   gaze.append([eye.rotation_quaternion.to_euler().z for eye in iris])
   assert abs(gaze[-1][0]-gaze[-1][1])<1e-5
+ if textured:
+  strength.append([cloth.modifiers['Compression '+s].strength for s in 'RL'])
+  spans.append([(bones['hand.'+s].head-bones['upperarm.'+s].head).length for s in 'RL'])
  rot=ob['Tyre contact axis'].matrix_world
  height.append(bones['pelvis'].head.z)
  quad.append(keys['Quad.R'].value)
@@ -79,6 +90,12 @@ if acting:
  assert gaze[43][0]<-.22 and abs(gaze[54][0])<.1
  assert np.allclose(acting_keys[0],acting_keys[-1]) and np.allclose(gaze[0],gaze[-1])
  print('PASS blink, breath, brow and gaze')
+if textured:
+ assert np.allclose(strength[0],strength[-1])
+ for values,reach in zip(np.array(strength).T,np.array(spans).T):
+  assert np.ptp(values)>.003 and np.corrcoef(values,reach)[0,1]<-.99
+ assert np.max(np.abs(np.diff(strength,axis=1)))>.0001
+ print('PASS groom, embedded maps and independent sleeve compression')
 print('Jaw strap centre clearance (mm)',min(clearances),max(clearances))
 assert min(clearances)>0 and max(clearances)<7
 print('PASS 81 poses, 2 pedal and grip contacts, lean, 3 continuous surfaces, muscle keys and loop closure')

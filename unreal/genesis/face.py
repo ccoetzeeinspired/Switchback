@@ -52,6 +52,10 @@ def rider_portrait():
         if acting:
             moisture.data[i].value=ease((x-77)/27)*min(1.,
                 oval(y-48,z-12,16,12)+oval(y-25,z-58,42,10)+oval(y,z-6,8,17))
+        if 'texture' in args and z>-110:
+            socket=oval(y-34,z-31,20,7)*ease((x-91)/15)
+            tone*=1-.19*socket
+            tone+=Vector((.035,-.018,-.013))*oval(y-47,z-6,19,21)*ease((x-87)/26)
         complexion.data[i].color=(*tone,1)
     for material in body.data.materials:
         if not material or not material.use_nodes:continue
@@ -91,7 +95,16 @@ def rider_portrait():
         variation.inputs[0].default_value=.78
         link(attr('Complexion','Color'),variation.inputs[1])
         link(op('ADD',.76,op('MULTIPLY',texture(245),.48)),variation.inputs[2])
-        link(variation.outputs[0],shader.inputs['Base Color'])
+        if 'texture' in args:
+            pigment=new('ShaderNodeMixRGB')
+            pigment.blend_type='MULTIPLY'
+            pigment.inputs[0].default_value=.7
+            link(variation.outputs[0],pigment.inputs[1])
+            speckle=op('MAXIMUM',0,op('SUBTRACT',texture(530),.64))
+            link(op('SUBTRACT',op('ADD',.79,op('MULTIPLY',texture(75),.42)),op('MULTIPLY',speckle,1.9)),pigment.inputs[2])
+            link(pigment.outputs[0],shader.inputs['Base Color'])
+        else:
+            link(variation.outputs[0],shader.inputs['Base Color'])
         pores=texture(1940)
         if acting:
             # Skin-space microbeads on the upper cheeks, forehead and nose.
@@ -109,7 +122,7 @@ def rider_portrait():
             link(wet.outputs['Normal'],shader.inputs['Coat Normal'])
         link(op('ADD',.36,op('MULTIPLY',pores,.26)),shader.inputs['Roughness'])
         bump=new('ShaderNodeBump')
-        bump.inputs['Strength'].default_value=.21
+        bump.inputs['Strength'].default_value=.42 if 'texture' in args else .21
         bump.inputs['Distance'].default_value=.00008
         link(pores,bump.inputs['Height'])
         link(bump.outputs[0],shader.inputs['Normal'])

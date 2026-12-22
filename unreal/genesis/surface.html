@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback • Second skin</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 4vw 30px;max-width:1470px;color:#143432;background:#f5f4ec;font:16px/1.5 system-ui}
+header,.row,.bar,nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{padding:19px 0;border-bottom:1px solid #c4d0c6;font-size:20px;font-weight:780;letter-spacing:-1px}
+em{color:#ff703a;font-style:normal}small,output{font:650 12px/1.4 Consolas,monospace;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(42px,5.3vw,74px);margin:16px 0 22px;letter-spacing:-.065em;line-height:1.05}
+main{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(280px,1fr);gap:20px}
+section{min-width:0}figure{background:#091010;aspect-ratio:1.5;position:relative;overflow:hidden;border-radius:20px;margin:0;touch-action:pan-y;cursor:ew-resize;user-select:none}
+canvas{width:100%;height:100%;display:block}
+#cut{top:0;bottom:0;left:50%;width:2px;background:#f7efda;position:absolute;box-shadow:0 0 6px #0005}
+#cut:after{content:"❮ ❯";font-size:13px;white-space:pre;position:absolute;top:50%;left:1px;border-radius:40px;padding:9px 10px;transform:translate(-50%,-50%);background:#fff8ea}
+figure small{position:absolute;top:16px;padding:6px 12px;background:#153430ee;color:white;border-radius:24px}
+#original{left:15px}#current{right:15px;background:#ff935d;color:#112f2a}
+aside{padding:25px;background:#103633;color:#f6f4ec;border-radius:20px}
+h2{font-size:32px;margin:16px 0 0;letter-spacing:-1.5px}
+p{color:#c6dad4;margin:5px 0 22px;min-height:6em}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button,select{border:0;border-radius:11px;padding:12px;font:650 14px system-ui;color:#143432;background:#e1e7de;cursor:pointer}
+nav button{background:#284b49;color:white}button:hover{filter:brightness(1.13)}
+button[aria-pressed=true],#play{background:#ff8d52;color:#122e2b}
+input{accent-color:#e96330;cursor:pointer;width:100%;margin:0;min-width:45px}
+.bar{margin-top:14px}.row button{flex:1}.row{margin-top:18px}
+#controls{border-top:1px solid #40605c;margin-top:22px;padding-top:16px}
+#controls button{color:white;background:#28504c}
+#play{min-width:82px}#controls .bar{flex-wrap:wrap}
+footer{margin-top:12px;font-size:14px;color:#536864}
+[hidden]{display:none!important}
+@media(max-width:890px){main{display:block}aside{margin-top:16px;padding:20px}p{min-height:0}nav{grid-template-columns:repeat(3,1fr)}h2{margin-top:7px}header small{font-size:10px}button,select{padding:10px 6px}figure small{top:9px}header{font-size:17px}}
+</style>
+<header><span><em>▲</em> Switchback</span><small>Genesis 7.4 &nbsp; / &nbsp; Studio 05</small></header>
+<h1>Second skin<em>.</em></h1>
+<main><section>
+<figure><canvas width="1500" height="1000" aria-label="Matched renders of the rider"></canvas><div id="cut"></div>
+<small id="original">7.3</small><small id="current">7.4</small></figure>
+<div class="bar"><button id="old">7.3</button><input id="wipe" type="range" min="0" max="100" value="45" aria-label="Comparison divider"><button id="new">7.4</button></div>
+<footer>Drag across the picture to compare. Select a version to fill the frame.</footer>
+</section><aside>
+<small><em id="number"></em></small><h2></h2><p></p><nav></nav>
+<div class="row"><button id="zoom" aria-pressed="false">Magnify</button><button id="split">Split view</button></div>
+<div id="controls" hidden>
+<div class="bar"><button id="play">Play</button><output></output><select aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Real time</option></select></div>
+<div class="bar"><button id="prev" aria-label="Back one frame">←</button><input style="flex:1" type="range" min="0" max="79" value="0" id="seek" aria-label="Frame"><button id="next" aria-label="Forward one frame">→</button></div>
+</div></aside></main>
+<script>
+const media=/*FRAMES*/;
+const cards=[
+ ['Temple','Under the shell','Follow the edge of the hair around the ear. Tapered strands replace the solid locks and the sideburns narrow toward the cheek.',.37,.47],
+ ['Jersey','Under tension','Look at the orange cuffs, then follow each sleeve up to the shoulder. The folds build as the distance from wrist to shoulder shortens.',.27,.36],
+ ['Shoulder','Across the seam','Twin seam lines follow the raglan cut. The fine grain follows the jersey as it stretches around the shoulder.',.38,.44],
+ ['Skin','The glance','The same glance under the same light. Compare the shading around the eye, the cheek colour and the fine variation over the nose.',.56,.47],
+ ['Nape','From behind','The fit dial sits above the hairline. Short strands soften the silhouette at the neck, where the helmet meets the collar.',.55,.35],
+ ['Motion','Four turns','Both versions share the same camera and pedal stroke. Drag the divider while playing or step through the rise one frame at a time.',.49,.48]
+];
+const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),fig=$('figure');
+const images=media.map(src=>{const img=new Image();img.src=src;return img});
+let shot=0,index=0,zoom=false,play=false,split=.45,last=0,carry=0,id;
+function paint(){
+ const im=images[shot+(shot===5?index:0)];
+ if(!im.naturalWidth)return;
+ const w=im.naturalWidth/2,h=im.naturalHeight,k=zoom ? .5 : 1;
+ const x=(1-k)*w*cards[shot][3],y=(1-k)*h*cards[shot][4];
+ ctx.drawImage(im,x+w,y,w*k,h*k,0,0,c.width,c.height);
+ if(split)ctx.drawImage(im,x,y,w*k*split,h*k,0,0,c.width*split,c.height);
+ $('#cut').style.left=split*100+'%';$('#cut').hidden=split===0||split===1;
+ $('#original').hidden=split<.18;$('#current').hidden=split>.82;
+ $('#seek').value=index;$('output').textContent=(index+1)+' / 80';
+}
+function compare(v){split=Math.min(1,Math.max(0,v));$('#wipe').value=split*100;paint()}
+function pause(){play=false;cancelAnimationFrame(id);$('#play').textContent='Play'}
+function show(n){
+ pause();shot=n;index=0;zoom=false;$('#zoom').setAttribute('aria-pressed','false');
+ $('#number').textContent='Study 0'+(n+1)+' / 06';$('h2').textContent=cards[n][1];$('p').textContent=cards[n][2];
+ $('#controls').hidden=n!==5;buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+ compare(n===0 ? .23 : .45)
+}
+const buttons=cards.map(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);$('nav').append(b);return b});
+function tick(ms){
+ carry+=Math.min(ms-last,120)*.024*Number($('select').value);last=ms;
+ if(carry>=1){index=(index+Math.floor(carry))%80;carry%=1;paint()}
+ id=requestAnimationFrame(tick)
+}
+$('#play').onclick=()=>{if(play)return pause();play=true;last=performance.now();carry=0;$('#play').textContent='Pause';id=requestAnimationFrame(tick)};
+function step(n){pause();index=(n+80)%80;paint()}
+$('#prev').onclick=()=>step(index-1);$('#next').onclick=()=>step(index+1);
+$('#seek').oninput=e=>step(+e.target.value);$('#wipe').oninput=e=>compare(e.target.value/100);
+$('#old').onclick=()=>compare(1);$('#new').onclick=()=>compare(0);$('#split').onclick=()=>compare(.5);
+$('#zoom').onclick=()=>{zoom=!zoom;$('#zoom').setAttribute('aria-pressed',String(zoom));paint()};
+function drag(e){const r=fig.getBoundingClientRect();compare((e.clientX-r.left)/r.width)}
+fig.onpointerdown=e=>{fig.setPointerCapture(e.pointerId);drag(e)};
+fig.onpointermove=e=>{if(fig.hasPointerCapture(e.pointerId))drag(e)};
+images.forEach(im=>im.onload=()=>{if(im===images[shot+index])paint()});
+show(0);
+</script></html>

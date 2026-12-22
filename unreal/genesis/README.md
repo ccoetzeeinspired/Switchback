@@ -1,4 +1,4 @@
-# Genesis 7.3 · Studio 04
+# Genesis 7.4 · Studio 05
 
 A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
 
@@ -7,6 +7,22 @@ The **Veyra Strata** is an original road bike built in metres. It includes a sha
 The **Apex rider** uses MakeHuman geometry and skin weights consolidated into 17 independently posed deformation bones. A two-link solve places knees and elbows between moving hips, fixed grips and pedal-driven ankles. One seated revolution occupies frames 1–20 at 30 fps and closes at frame 21. The cranks, pedal platforms, chain, jockey wheels, cassette and wheels share a 52/13 gear. This is a visual rig. It does not calculate muscle force or simulate chain dynamics.
 
 The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Future work includes animated braking, fabric simulation, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+
+## Second skin · 7.4
+
+The offline comparison player **Surface.html** pairs five still studies and 80 matching frames. Drag the divider while playing, or use the version buttons to inspect an entire frame. Use **Magnify** to see the temple, skin or seams up close. **Surface.mp4** plays the new shot three times at normal speed.
+
+Build 7.3 below first. Keep its unmodified Genesis.blend and take_0001.png through take_0080.png for the comparison. From the root, run the following with the same prerequisites.
+
+```powershell
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider human expression texture sequence
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/human_test.py -- texture
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/portraits.py -- texture previous
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/portraits.py -- texture
+node unreal/genesis/surface.cjs
+```
+
+All new renders and the editable scene go to out/genesis/texture. Pass the FFmpeg path as the first argument to surface.cjs if needed. The two fabric maps are packed inside the scene. Independent displacement modifiers vary the folds based on the shoulder-to-hand span sampled during rig creation. Arm edits require rebuilding those keys. The knit uses undeformed coordinates. The 8,160 tapered hair strands are attached to the helmet mount. Hair and cloth dynamics remain future work.
 
 ## Between breaths · 7.3
 
