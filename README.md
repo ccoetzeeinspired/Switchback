@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Breeze 6.6 preview · Wind lab
+
+Set a wind direction and follow it around a GPX route. The exposure map shows where a headwind becomes a crosswind or a tailwind. Compare 27 bike builds in the same conditions, then plan your effort at a chosen average power. In a live ride, each rival feels the wind at their own place on the course.
+
+Try the fictional Compass Circuit at 200 W with a 20 km/h wind from the east. The default setup predicts **eight seconds saved** over steady power in this simulation. Switch to west and see which sections deserve the extra watts. The suggested targets leave trainer control unchanged.
+
+<img src="docs/breeze66.png" width="350" alt="Compass Circuit wind map and five pacing splits at 200 watts">
+
+[Wind model, limits and build instructions](unreal/breeze/README.md) · [Ride guide](unreal/breeze/Ride%20guide.txt)
+
 ## Works 6.5 preview · Race workshop
 
 ![A custom Veyra frame with Aria wheels and Moor handlebars, build code 123](docs/works65.png)
