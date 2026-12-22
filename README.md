@@ -2,11 +2,11 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-## Genesis 7.2 · The athlete
+## Genesis 7.2.1 · The athlete
 
 ![Apex rider under the helmet](docs/genesis72.jpg)
 
-The [Blender athlete study](unreal/genesis/README.md) follows a seated rider rising for a climb and returning to the saddle. Follow the glance, the counterbalancing lean and the change in knee motion over four revolutions. The offline viewer lets you pause at each stage or inspect the face, grip and kit.
+The [Blender athlete study](unreal/genesis/README.md) follows a seated rider rising for a climb and returning to the saddle. Follow the glance, the counterbalancing lean and the change in knee motion over four revolutions. The offline viewer lets you pause at each stage or inspect the face, grip and kit. Select **Before fitting** on Portrait or Jersey to compare the original 7.2 posture, chin strap and sleeve with the revised fit when both original stills are included.
 
 ![Detailed glove fit, rear jersey pockets and reflective accents](docs/genesis72-kit.jpg)
 

@@ -1,6 +1,7 @@
 """Check the actual saved athlete, including skinned surfaces and contacts."""
 import bpy, math, numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]/'out/genesis/human'
 bpy.ops.wm.open_mainfile(filepath=str(root/'Genesis.blend'))
@@ -15,6 +16,9 @@ assert all(ob[a].parent==ob['Helmet mount'] for a in ['Brow | Swept strands','Ja
 keys=athlete.data.shape_keys.key_blocks
 tracked=[athlete,ob['Apex | four-way stretch jersey'],ob['Apex | jersey tailoring']]
 reference={};last={};height=[];pitch=[];quad=[]
+straps=[o for o in ob if o.name.startswith('Jaw strap')]
+assert len(straps)==2
+clearances=[]
 for k in range(81):
  sc.frame_set(k+1)
  rot=ob['Tyre contact axis'].matrix_world
@@ -30,6 +34,15 @@ for k in range(81):
   assert (bones['hand.'+side].head-rot@Vector((.462,-sign*.212,.957))).length<1e-5
   assert abs(bones['foot.'+side].matrix.to_quaternion().dot(pedal.to_quaternion()))>.99999
  deps=bpy.context.evaluated_depsgraph_get()
+ # Sample both webbing centrelines against the deformed head, in body space.
+ surface=BVHTree.FromObject(athlete,deps)
+ for strap in straps:
+  local=athlete.matrix_world.inverted()@strap.matrix_world
+  verts=strap.data.vertices
+  for j in range(0,len(verts),2):
+   point=local@((verts[j].co+verts[j+1].co)*.5)
+   hit,normal,_,_=surface.find_nearest(point)
+   clearances.append((point-hit).dot(normal)*1000)
  for part in tracked:
   data=part.evaluated_get(deps).data
   points=np.empty(3*len(data.vertices),dtype=np.float32)
@@ -43,4 +56,6 @@ for k in range(81):
   last[part.name]=points
 assert max(height)-min(height)>.07 and max(pitch)>.05 and min(pitch)<-.05
 assert min(quad)<.05 and max(quad)>.95
+print('Jaw strap centre clearance (mm)',min(clearances),max(clearances))
+assert min(clearances)>0 and max(clearances)<7
 print('PASS 81 poses, 2 pedal and grip contacts, lean, 3 continuous surfaces, muscle keys and loop closure')

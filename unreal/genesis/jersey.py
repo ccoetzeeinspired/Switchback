@@ -18,20 +18,20 @@ def build_jersey(source, rig, unit):
     # basis on the shirt so Blender keeps the tailoring offset.
     shell.shape_key_clear()
     panel = shell.vertex_groups.new(name='Knitted panel')
-    ids = []
+    # Tuck the shell into the matching printed cuff before trimming it.
     for v in shell.data.vertices:
         x,y,z = v.co/unit
-        if 2.19 < z < 6.78 and abs(y) < 3.15:
-            ids.append(v.index)
-            fade = min(1.,max(.12,(3.13-abs(y))/.38))
+        if 2.19 < z < 6.78 and abs(y) < 3.58:
+            weight = min(1.,.5+(3.25-abs(y))/.8)
+            panel.add([v.index],weight,'REPLACE')
+            fade = min(1.,max(-.8,(3.09-abs(y))/.15))
             ease = fade*(.0029 + .0017*exp(-((z-3.0)/.65)**2))
             v.co += v.normal*ease
-    panel.add(ids,1.,'REPLACE')
-    shell.modifiers.remove(shell.modifiers.get('Fabric'))
+    # Subdivide both surfaces identically before trimming the pattern.
     mask = shell.modifiers.new('Cut pattern', 'MASK')
     mask.vertex_group = panel.name
-    sub = shell.modifiers.new('Smooth jersey', 'SUBSURF')
-    sub.levels = sub.render_levels = 1
+    mask.threshold = .5
+    mask.use_smooth = True
     edge = shell.modifiers.new('Rolled edges', 'SOLIDIFY')
     edge.thickness = .001
     edge.offset = -1
@@ -74,14 +74,15 @@ def build_jersey(source, rig, unit):
         else:
             direction = Vector((side,0,0))
             start = Vector((.33,y,z))*unit
-        hit,normal,index,distance = tree.ray_cast(start,direction,.32)
-        # The shoulder slope can carry a low ray away from the neck.
-        # Sample a tighter ring higher up before fitting the lower lip.
+        # Follow the throat down to the zip, blending into a stable
+        # cross-section over the shoulders where rays can hit the arm.
         if side==0 and z>6.3:
-            for step in range(1,16):
-                if distance is None or distance<=.078:break
-                higher=start+Vector((0,0,.002*step))
-                hit,normal,index,distance=tree.ray_cast(higher,direction,.32)
+            front = min(1.,max(0.,(cos(y)-.32)/.50))
+            front = front*front*(3-2*front)
+            higher=Vector((start.x,start.y,(6.90+(z-6.90)*front)*unit))
+            hit,normal,index,distance=tree.ray_cast(higher,direction,.32)
+        else:
+            hit,normal,index,distance = tree.ray_cast(start,direction,.32)
         if index is None:
             raise ValueError('Jersey pattern misses body at '+str((side,y,z)))
         corners = triangles[index]
@@ -156,7 +157,7 @@ def build_jersey(source, rig, unit):
         a=tau*u
         # Keep the projection above the lateral shoulder saddle. Below
         # 6.5 the transverse ray can strike the deltoid instead of the neck.
-        return a,6.585+.30*v-.095*cos(a),lift
+        return a,6.585+.30*v-.095*cos(a),lift-.004*(1-v)**2
     patch(0,petrol,80,9,lambda u,v:ring(u,v,.008),True)
     patch(0,orange,80,3,lambda u,v:ring(u,.79+.13*v,.0095),True)
     patch(0,tape,80,3,lambda u,v:ring(u,.92+.08*v,.009),True)

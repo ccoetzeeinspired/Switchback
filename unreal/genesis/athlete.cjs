@@ -6,12 +6,14 @@ process.chdir(root);
 const shots=['Eyes','Face','Grip','Jersey','Pockets','Chase'];
 const previous=shots.slice(1).map(s=>'old'+s);
 if(!previous.every(n=>fs.existsSync(n+'.png')))previous.length=0;
-for(const name of [...shots,...previous])run('-i',name+'.png','-q:v','2',name+'.jpg');
+const fit=['beforeEyes','beforeJersey'];
+if(!fit.every(n=>fs.existsSync(n+'.png')))fit.length=0;
+for(const name of [...shots,...previous,...fit])run('-i',name+'.png','-q:v','2',name+'.jpg');
 run('-framerate','24','-i','effort_%04d.png','-frames:v','80','-vf','scale=1080:-2','-q:v','3','roll_%04d.jpg');
-const files=[...shots,...Array.from({length:80},(_,i)=>'roll_'+String(i+1).padStart(4,'0')),...previous];
+const files=[...shots,...Array.from({length:80},(_,i)=>'roll_'+String(i+1).padStart(4,'0')),...previous,...fit];
 const media=files.map(n=>'data:image/jpeg;base64,'+fs.readFileSync(n+'.jpg').toString('base64'));
 const file=path.resolve('Athlete.html');
-fs.writeFileSync(file,fs.readFileSync(path.join(__dirname,'athlete.html'),'utf8').replace('/*MEDIA*/',()=>JSON.stringify(media)));
+fs.writeFileSync(file,fs.readFileSync(path.join(__dirname,'athlete.html'),'utf8').replace('/*MEDIA*/',()=>JSON.stringify({media,files})));
 run('-framerate','24','-i','effort_%04d.png','-vf','loop=loop=2:size=80:start=0,setpts=N/(24*TB)','-frames:v','240','-pix_fmt','yuv420p','-c:v','libx264','-threads','6','-crf','16','-movflags','+faststart','Ride.mp4');
 (async()=>{
  const browser=await require('playwright-core').chromium.launch({channel:'chrome'});
@@ -22,10 +24,17 @@ run('-framerate','24','-i','effort_%04d.png','-vf','loop=loop=2:size=80:start=0,
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>requests.push(r.url()));
   await page.goto(require('node:url').pathToFileURL(file).href);
-  assert.equal(await page.evaluate(async()=>{await Promise.all(images.map(i=>i.decode()));return images.length}),86+previous.length);
+  assert.equal(await page.evaluate(async()=>{await Promise.all(images.map(i=>i.decode()));return images.length}),86+previous.length+fit.length);
   await page.screenshot({path:'Study.png'});
   for(const name of ['Grip','Jersey','Pockets','Visor','Chase','Portrait']){
    await page.getByRole('button',{name,exact:true}).click();
+   if(fit.length&&['Portrait','Jersey'].includes(name)){
+    const original=await page.evaluate(()=>img.src);
+    await page.click('#fit');
+    assert.ok(await page.evaluate(()=>img.src===images[images.length-(photo===0?2:1)].src));
+    await page.click('#fit');
+    assert.ok(await page.evaluate(src=>img.src===src,original));
+   }
    if(previous.length&&name!=='Portrait'){
     const original=await page.evaluate(()=>img.src.length);
     await page.click('#swap');assert.notEqual(await page.evaluate(()=>img.src.length),original);

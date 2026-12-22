@@ -66,6 +66,12 @@ for i,p in enumerate(vertices[:13380]):
 # A second mask isolates the head from sleeve coordinates.
 headattr=body.data.attributes.new('Collar','FLOAT','POINT')
 for i,v in enumerate(vertices[:13380]):headattr.data[i].value=v.z/scale
+if 'human' in args:
+ # Match the raised nape of the collar, including the shoulder saddle.
+ for i,v in enumerate(vertices[:13380]):
+  x,y,z=v/scale
+  if z>6.2:
+   headattr.data[i].value=z-.095+.095*math.cos(math.atan2(y,x-.29))
 # Map the knit around the shin in rest space so the ribs never swim.
 weave=body.data.attributes.new('Sock course','FLOAT_VECTOR','POINT')
 for i,v in enumerate(vertices[:13380]):
@@ -236,9 +242,13 @@ for frame in range(1,82 if human else 22):
  collar=joint('neck01');neck=pose('neck',collar,chest(collar),rotate(44))
  base=joint('head');q=rotate(12+sin(2*phase)-4*lift+1.6*breath)
  if human:
+  # Settle the head between the shoulders while retaining the road sightline.
+  q=rotate(7+sin(2*phase)-3*lift+1.6*breath)
   glance=ease((frame-44)/9)*ease((68-frame)/11)
   q=Quaternion((0,0,1),-.22*glance)@q
- face=pose('head',base,neck(base),q)
+ mount=neck(base)
+ if human:mount+=V((-.014,0,-.017))
+ face=pose('head',base,mount,q)
  head.location=face(V((.36,0,7.87))*scale);head.rotation_euler=q.to_euler()
  key(head,'location');key(head,'rotation_euler')
  for side,s in [(-1,'.R'),(1,'.L')]:

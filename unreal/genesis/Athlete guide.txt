@@ -1,8 +1,9 @@
-SWITCHBACK    /    GENESIS 7.2    /    STUDIO 03
+SWITCHBACK    /    GENESIS 7.2.1    /    STUDIO 03
 
 1  THE ATHLETE
 Open the HTML file in Chrome or Edge. It works offline.
 Choose a detail. Click the image to zoom and move the pointer to inspect.
+Use Before fitting on Portrait and Jersey to check the new fit.
 Use Compare with Genesis 7.1 on the visor, grip, jersey, pockets or chase
 view. The previous model did not have eyes under the visor, so its
 uncovered portrait is omitted.

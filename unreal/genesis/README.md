@@ -21,6 +21,8 @@ node unreal/genesis/athlete.cjs
 
 If the saved 7.1 motion/Rider.blend is available, run previous.py in Blender before athlete.cjs to include the five optional comparison renders. The earlier model wears its visor in all views.
 
+For optional fit comparisons, place the original 7.2 Eyes.png and Jersey.png in out/genesis/human as beforeEyes.png and beforeJersey.png before running athlete.cjs. Choose Before fitting on Portrait or Jersey to toggle between the poses.
+
 Open Athlete.html offline. Details has six close-ups. In motion plays the four-turn loop at 72 rpm, with a timeline, stage selection and slow playback. Ride.mp4 repeats the sequence three times. Genesis.blend includes the study cameras and pose markers. Toggle the Prism objects to see the eyes.
 
 The animation blends two riding positions with moving targets for both pedals and both hands. The chest rises over the four revolutions, the head checks to the side and leg shape keys follow crank phase. The jersey uses a skinned shell plus separately weighted tailoring. Gloves are a fixed grip, with finger segments deformed from the original MakeHuman weights. Eyebrows and short beard strands follow the head. Skin colour and pores are evaluated in rest coordinates.

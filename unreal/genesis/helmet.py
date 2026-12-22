@@ -114,15 +114,17 @@ def helmet(head):
                 a=Vector(seq[k]).lerp(Vector(seq[k+1]),v-k)
                 return tuple(a+Vector(axis)*(u-.5))
             patch(name,strip,len(seq)-1,1,textile,.0015,.0004)
-        ribbon("Temple strap",[p(.068,.091,.06),p(.061,.090,.026),p(.053,.088,-.009),p(.035,.082,-.046)],(.011,0,0))
-        ribbon("Rear strap",[p(-.05,.087,.041),p(-.032,.089,.001),p(-.008,.089,-.03),p(.035,.082,-.046)],(.009,0,.007))
-        ribbon("Jaw strap",[p(.035,.082,-.046),p(.056,.076,-.068),p(.073,.059,-.092),p(.081,.033,-.103),p(.083,0,-.106)],(.012,0,0))
-        keep(box("Strap divider",p(.035,.083,-.046),(.017,.007,.014),black,.002))
-        keep(box("Divider pin",p(.035,.087,-.046),(.008,.002,.002),ember,.0006))
+        ribbon("Temple strap",[p(.068,.091,.06),p(.061,.081,.026),p(.053,.074,-.009),p(.035,.064,-.046)],(.011,0,0))
+        ribbon("Rear strap",[p(-.05,.087,.041),p(-.032,.089,.001),p(-.008,.089,-.03),p(.035,.064,-.046)],(.009,0,.007))
+        ribbon("Jaw strap",[p(.035,.064,-.046),p(.048,.058,-.058),
+                           p(.058,.051,-.069),p(.066,.042,-.080),p(.071,.033,-.088),
+                           p(.074,.023,-.094),p(.075,.013,-.098),p(.075,0,-.099)],(.012,0,0))
+        keep(box("Strap divider",p(.035,.065,-.046),(.017,.007,.014),black,.002))
+        keep(box("Divider pin",p(.035,.069,-.046),(.008,.002,.002),ember,.0006))
         # Temple arms pass above the ear, outside the head straps.
         keep(tube("Prism | Temple",[p(.104,.085,.047),p(.080,.095,.043),p(.041,.094,.033),p(.004,.091,.025),p(-.007,.088,.010)],.0038,black))
         keep(tube("Prism | Flash",[p(.093,.093,.046),p(.072,.098,.041),p(.061,.098,.038)],.0013,white))
-    keep(box("Chin buckle",(.082,-.025,-.105),(.016,.027,.009),black,.002))
+    keep(box("Chin buckle",(.075,-.014,-.099),(.016,.027,.009),black,.002))
 
     # A single curved shield with a high bridge cutout and swept outer corners.
     def lens(v,u):
