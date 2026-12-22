@@ -5,4 +5,5 @@ node "$PSScriptRoot\runtime.cjs"
 if($LASTEXITCODE){throw 'Runtime stage failed'}
 & "$engine\Build\BatchFiles\Build.bat" Pass Win64 Development "-Project=$target\Pass.uproject" -WaitMutex -MaxParallelActions=6
 if($LASTEXITCODE){throw 'Renderer build failed'}
-Copy-Item "$target\Binaries\Win64\Pass.exe" "$target\Saved\Atlas\Windows\Pass\Binaries\Win64\Pass.exe" -Force
+$bin="$target\Saved\Atlas\Windows\Pass\Binaries\Win64"
+Copy-Item "$target\Binaries\Win64\Pass.exe" "$bin\PassClear.exe" -Force

@@ -36,3 +36,13 @@ The little-endian SB90 file has a four-byte magic, three uint32 counts (vertices
 ## Ride capture
 
 With no other host running, use `node unreal/apex/capture.cjs --ffmpeg=PATH` for a local WebRTC recording of the Cape Town route. Pass --classic for the previous model. The film uses a scripted cadence interval, camera switches and synthetic race audio. Captures and metrics go under out/apex-review. No Bluetooth trainer is needed.
+
+## Road clearance
+
+Apex builds one spatial index for the selected course, shared across terrain tiles. It samples the rendered two-metre road chords with at most two metres between samples. The extra metre of margin covers the space between samples. Mapped buildings are excluded if their walls or roof fan approach within seven metres of the centreline. Generated homes use a 5.5 m buffer around their oriented bounds including eaves. Nearby buildings may disappear, even across grade-separated roads. No route coordinates or gradients are changed.
+
+After building and preparing the client, run `node unreal/apex/audit.cjs` with Chrome, Playwright Core, Python, NumPy and Shapely 2 available. The audit loads the full bundled Cape course in the packaged renderer on a dedicated loopback port and saves three chase views around the first kilometre crossing. It compares logged exclusions to independent segment distances for all mapped walls. Local test output goes under out/road-audit-*. The desktop host uses PassClear.exe so the original Pass.exe can stay in place.
+
+This check covers mapped buildings on that course. It does not validate surveyed positions, terrain, bridge decks, roadside objects, or every user GPX.
+
+On the 108.869 km Cape fixture, the audit covered 54,434 road segments, 13,579 buildings and 114,391 walls. All 65 buildings with a wall inside the seven-metre buffer were among the 84 exclusions. The 485 m, 508 m and 529 m chase captures showed clear asphalt through the former crossing.

@@ -7,6 +7,7 @@ function replaceOnce(src,needle,replacement) {
 }
 function hostSource(src) {
   src=replaceOnce(src,'../Atlas65/','../Apex90/');
+  src=replaceOnce(src,'Win64/Pass.exe','Win64/PassClear.exe');
   src=replaceOnce(src,'../peloton-client/','../apex-client/');
   src=replaceOnce(src,"const lan=process.argv.includes('--lan');",`const lan=process.argv.includes('--lan');
 const classic=process.argv.includes('--classic');

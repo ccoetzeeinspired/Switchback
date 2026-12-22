@@ -28,3 +28,29 @@ modify('Riders.inl',edit=>{
  edit(' Mesh.Reindex=Layout!=RiderTopology;', ' if(Mesh.Clip&&Visible.Contains(0))Layout+=10000000;\n Mesh.Reindex=Layout!=RiderTopology;');
  edit('const double StrokeBank=-','const double StrokeBank=Mesh.Clip&&!Id?-.057*Blend.X*cos(CrankPhases[Id]):-');
 });
+
+fs.copyFileSync('unreal/apex/Corridor.h',root+'Source/Pass/Corridor.h');
+modify('Road.h',edit=>{
+ edit('#include "Region.h"','#include "Region.h"\n#include "Corridor.h"');
+ edit('struct FPassRoad {','struct FPassRoad {\n TSharedPtr<FApexCorridor,ESPMode::ThreadSafe> Corridor;');
+});
+modify('CoastMode.cpp',edit=>{
+ const key='   UE_LOG(LogTemp,Display,TEXT("Route %d';
+ edit(key,'   Course.Corridor=MakeShared<FApexCorridor,ESPMode::ThreadSafe>();\n   Course.Corridor->Build(Course.Length,[this](double D){return FVector2D(Course.Point(D,0,0))*.01;},Course.Cape?Course.Earth.Get():nullptr);\n'+key);
+});
+modify('Blocks.inl',edit=>{
+ const key='  double Level=HeightOnMesh(B.Centre)';
+ edit(key,'  if(Corridor&&Corridor->Blocked.Contains(ID))continue;\n'+key);
+});
+modify('Geo.inl',edit=>{
+ const key='   auto House=';
+ edit(key,'   if(Corridor&&Corridor->HouseHits(From.At(13.85*Y,0),GeoAxis*8.4,From.RightCm*6.7))continue;\n'+key);
+});
+modify('Uplands.inl',edit=>edit('Rand.FRand()<.71f){','Rand.FRand()<.71f&&(!Corridor||!Corridor->HouseHits(Middle,FVector(460,0,0),FVector(0,570,0)))){'));
+
+modify('CoastMode.cpp',edit=>{
+ edit('#include "Common/UdpSocketBuilder.h"','#include "Common/UdpSocketBuilder.h"\n#include "UnrealClient.h"');
+ edit('127,0,0,1),10197','127,0,0,1),FParse::Param(FCommandLine::Get(),TEXT("AuditClearance"))?10198:10197');
+ const key=' #include "Riders.inl"';
+ edit(key,key+'\n'+read('unreal/apex/audit.inl'));
+});

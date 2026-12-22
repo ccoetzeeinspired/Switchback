@@ -39,7 +39,7 @@ test('PC demo binds locally and opens one Apex viewer only after the renderer ha
  const {sockets,launches,ready}=start(['--demo','--hd']);
  assert.equal(sockets[1].options.host,'127.0.0.1');
  assert.equal(launches.length,1);
- assert.equal(launches[0][0],path.resolve(dir,'../Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/Pass.exe'));
+ assert.equal(launches[0][0],path.resolve(dir,'../Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/PassClear.exe'));
  assert.ok(launches[0].includes('-PassData='+path.resolve(dir,'../Apex90/Saved')));
  assert.ok(!launches[0].includes('-ClassicRider'));
  ready();ready();
