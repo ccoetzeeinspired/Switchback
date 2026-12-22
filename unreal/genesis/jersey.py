@@ -98,6 +98,9 @@ def build_jersey(source, rig, unit):
         weights.append(values)
 
     def patch(side, colour, nu, nv, sample, closed=False):
+        if 'runtime' in args:
+            nu=max(2,nu//2) if nu>6 else nu
+            nv=max(2,nv//2) if nv>6 else nv
         first = len(points)
         stride = nu if closed else nu+1
         for j in range(nv+1):

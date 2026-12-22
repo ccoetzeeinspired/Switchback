@@ -33,6 +33,9 @@ def helmet(head):
         return o
 
     def patch(name, fn, rows, cols, material, thickness=0, bevel=0):
+        if 'runtime' in args and rows>=12:
+            rows=max(6,rows//3)
+            cols=max(4,cols//3)
         vertices = [fn(i / rows, j / cols) for i in range(rows+1) for j in range(cols+1)]
         w = cols+1
         faces = [(k,k+1,k+w+1,k+w) for i in range(rows) for j in range(cols) for k in (i*w+j,)]

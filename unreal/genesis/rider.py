@@ -215,6 +215,7 @@ def segment(n,a,b,u,v):
 origin=(joint('upperleg01.L')+joint('upperleg01.R'))/2
 standing='climb' in args or human
 def rise(k):
+ if 'runtime' in args:return float('up' in args)
  return ease((k-10)/20)*ease((70-k)/20)
 if human:module('effort')
 if 'expression' in args:module('expression')
@@ -243,7 +244,7 @@ for frame in range(1,82 if human else 22):
  swing=(.19+.81*lift)*drive if transfer_active else 0
  pelvis=pose('pelvis',origin,hip,Quaternion((0,0,1),-.024*swing)@rotate(30-4*lift))
  waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(51+8*lift))
- if 'expression' in args:breath=.55*respiration(frame-1)
+ if 'expression' in args:breath=0 if 'runtime' in args else .55*respiration(frame-1)
  rib=joint('spine01')
  inclination=rotate(60+8*lift+1.3*sin(phase)-.9*breath)
  # Shoulder line rolls opposite the bars with a small lead on the driving side.
@@ -254,7 +255,7 @@ for frame in range(1,82 if human else 22):
  if human:
   # Settle the head between the shoulders while retaining the road sightline.
   q=rotate(7+sin(2*phase)-3*lift+1.6*breath)
-  glance=ease((frame-44)/9)*ease((68-frame)/11)
+  glance=0 if 'runtime' in args else ease((frame-44)/9)*ease((68-frame)/11)
   q=Quaternion((0,0,1),-.22*glance)@q
  mount=neck(base)
  if human:mount+=V((-.014,0,-.017))
@@ -299,8 +300,9 @@ if human:
  for extra in ['jersey','face']:
   module(extra)
  if 'expression' in args:animate_expression()
- if 'texture' in args:module('tailor')
+ if 'texture' in args and 'runtime' not in args:module('tailor')
  if transfer_active:module('anatomy')
+ if 'runtime' in args:exec(compile((src.parent/'apex'/'export.py').read_text(),'export.py','exec'),globals())
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:

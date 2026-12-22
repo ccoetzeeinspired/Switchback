@@ -2,23 +2,33 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Apex 9.0 · The Genesis rider in Unreal
+
+![The new player riding the Cape Peninsula](docs/apex90.jpg)
+
+The [Apex desktop preview](unreal/apex/README.md) brings the Blender rider into the live Unreal ride. The player's cranks follow the incoming cadence. The renderer blends between seated and standing motion using road grade and cadence. Bikes, wheel choices, kit colours and the existing race modes remain available.
+
+[Ride guide](unreal/apex/Ride%20guide.txt) · [Build and verification](unreal/apex/README.md) · [Peloton companion](unreal/peloton/README.md)
+
+Try the PC demo in chase or side view. Use the classic rider shortcut for the earlier model. The Android companion still runs the workout and Bluetooth controls. The new desktop player uses a fixed body shape and a simplified race kit. The full-resolution portraits below are offline Blender studies.
+
 ## Genesis 7.5 · Weight transfer
 
 ![Rear three-quarter view of the rider climbing](docs/genesis75.jpg)
 
-The [offline Blender study](unreal/genesis/README.md) follows a rider out of the saddle. Switch between the previous and current motion and turn on **Joints** to compare elbow bend and shoulder movement while the hands stay on the bars. The live ride build remains Peloton 6.8.
+The [offline Blender study](unreal/genesis/README.md) follows a rider out of the saddle. Switch between the previous and current motion and turn on **Joints** to compare elbow bend and shoulder movement while the hands stay on the bars.
 
 ## Genesis 7.4 · Second skin
 
 ![Shoulder folds and twin seams on the climbing rider](docs/genesis74.jpg)
 
-The [Blender studio](unreal/genesis/README.md) adds individual hair strands, more variation in the skin and folds that change with each arm's reach. Compare it with 7.3 by dragging a divider across matching close-ups or the climbing animation. This is an offline study. Peloton 6.8 remains the live ride build.
+The [Blender studio](unreal/genesis/README.md) adds individual hair strands, more variation in the skin and folds that change with each arm's reach. Compare it with 7.3 by dragging a divider across matching close-ups or the climbing animation. This is an offline study.
 
 ## Genesis 7.3 · Between breaths
 
 ![Apex rider concentrating during a standing effort](docs/genesis73.jpg)
 
-A [Blender portrait study](unreal/genesis/README.md) follows the rider through a blink, a standing effort and a glance to the side. The offline player shows the five animation curves alongside the shot. Select **Eyes lead** and advance one frame at a time to see the head follow the gaze. The live ride build remains Peloton 6.8.
+A [Blender portrait study](unreal/genesis/README.md) follows the rider through a blink, a standing effort and a glance to the side. The offline player shows the five animation curves alongside the shot. Select **Eyes lead** and advance one frame at a time to see the head follow the gaze.
 
 ## Genesis 7.2.1 · The athlete
 
@@ -28,7 +38,7 @@ The [Blender athlete study](unreal/genesis/README.md) follows a seated rider ris
 
 ![Detailed glove fit, rear jersey pockets and reflective accents](docs/genesis72-kit.jpg)
 
-This is an offline asset study. Peloton 6.8 remains the live ride build.
+This is an offline asset study.
 
 ## Genesis 7.1 · Motion study
 
@@ -44,7 +54,7 @@ Explore the first Genesis bicycle in a standalone showroom with five finishes an
 
 ![Veyra drivetrain, cassette, chain and derailleurs](docs/genesis-drive.jpg)
 
-[Studio build, credits and limitations](unreal/genesis/README.md) · [Viewing guide](unreal/genesis/Studio%20guide.txt). The live ride app remains Peloton 6.8.
+[Studio build, credits and limitations](unreal/genesis/README.md) · [Viewing guide](unreal/genesis/Studio%20guide.txt).
 
 ## Peloton 6.8 preview · Race Lab
 

@@ -1,0 +1,43 @@
+SWITCHBACK   /   APEX 9.0
+
+PC demo
+Close any other Switchback host. Open 1 - PC Demo and keep the console open.
+Your browser opens automatically when Unreal is ready. Choose Ride and
+select a route. Wait for the live picture and choose Start Unreal demo.
+Use the garage and kit controls as usual. No trainer is needed for a demo.
+
+Choose chase, side or orbit to see the new athlete. First person hides your
+own rider. Higher cadence or a steep climb brings the rider out of the
+saddle. The desktop model uses one body size and a fixed grip on the hoods.
+Rivals use the earlier lightweight models.
+
+If the browser does not open, press D then Enter in the console. Alternatively
+open Manual pairing - PC viewer and enter the address and code shown by the
+host under the Unreal PC link. Only one viewer can connect at a time.
+If you see the standalone demo option, wait for the stream or reconnect.
+
+End the ride and press Q then Enter in the console. Give the renderer about
+15 seconds to close before launching another host. Try Classic rider - PC Demo
+to compare against the earlier rider. Eco runs at 720p. The default is 1080p.
+
+Phone
+Open 2 - Phone host instead of the PC demo. On the same trusted home network,
+use the existing Peloton 6.8 Android companion and its Unreal PC link with
+the displayed address and pairing code. Keep pairing codes private.
+The phone runs the training logic and Bluetooth connection. This PC
+supplies the Unreal picture. The host uses ports 10197 through 10199.
+
+These shortcuts use the local Switchback project and Node.js. The original
+Peloton 6.8 folder is separate. This is a personal development build.
+
+Map credits
+Umbrail road (c) OpenStreetMap contributors, ODbL.
+https://www.openstreetmap.org/copyright
+Relief produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and
+(c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA. All rights reserved.
+(c) ESA WorldCover project 2021. Contains modified Copernicus Sentinel
+data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models
+MakeHuman body mesh, targets, joints and weights are CC0.
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md

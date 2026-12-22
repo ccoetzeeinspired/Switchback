@@ -1,6 +1,6 @@
 # Genesis 7.5 · Studio 06
 
-A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
+A Blender study for the next generation of Switchback athletes and bicycles. The [Apex 9.0 desktop preview](../apex/README.md) uses a reduced version of the rider with the [Peloton companion](../peloton/README.md).
 
 The **Veyra Strata** is an original road bike built in metres. It includes a shaped carbon frame, two 52 mm rims, 24 spokes per wheel, disc brakes, a 12-sprocket cassette, paired chainrings, a linked chain, cockpit, saddle and bottles. The static GLB feeds a local Three.js viewer. Select a camera and paint colour, or drag and zoom freely.
 

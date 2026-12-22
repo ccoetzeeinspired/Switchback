@@ -147,6 +147,7 @@ if __name__=='__main__':
   if 'human' in args:
    assert 'rider' in args and 'motion' not in args,'Use rider human sequence for the continuous effort'
   if 'rider' in args:load('rider')
+  if 'runtime' in args:sys.exit(0)
   for o in bpy.data.objects:
    o.select_set(False)
   if 'rider' in args:
