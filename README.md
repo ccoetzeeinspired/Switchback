@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Peloton 6.8 preview · Race Lab
+
+Eight rivals form four teams. Watch breakaway riders trade turns, teams chase opposing moves and lead-out riders spend their reserves for a sprinter. Open Race Radio during a ride to follow efforts and gaps.
+
+![Race Lab paired simulations and overhead replay](docs/peloton68.png)
+
+**Run both races** compares the same opening section against teams and independent rivals. Hold your power, bike and weather fixed, then jump to an attack or sprint train to see what changed.
+
+[Race Lab and build instructions](unreal/peloton/README.md) · [Ride guide](unreal/peloton/Ride%20guide.txt)
+
 ## Tempest 6.7 preview · Storm lab
 
 Ride through a shower, watch the road dry and see the next rain band coming. Choose a storm number to repeat the same conditions on your own GPX. Crosswinds shift the shelter behind each rider, while gusts and wet roads affect the time trial, pacing plan and live race.

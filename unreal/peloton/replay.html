@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback · Cape Town sprint</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#f5f4ec;color:#113c39;max-width:1580px;margin:auto;padding:3vw}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bdd0c8;padding-bottom:20px}header b{font-size:22px;letter-spacing:-1px}
+em{font-style:normal;color:#eb6222}small{font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(32px,4vw,62px);letter-spacing:-.055em;line-height:1.1;margin:26px 0}
+main{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(340px,1fr);gap:18px;align-items:start}
+article{background:#0b3532;color:#f4fff7;border-radius:20px;overflow:hidden}
+video{width:100%;display:block;background:black;aspect-ratio:16 / 9}
+section{padding:18px;font-variant-numeric:tabular-nums}section b{color:#ffaa76}
+aside{background:white;padding:18px;border-radius:20px}
+table{width:100%;font-size:14px;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{border-bottom:1px solid #e2e8e1;padding:7px 0}td:last-child{text-align:right}
+td span{display:block;font-size:11px;color:#57716b}
+tr.me{background:#ffe1c8}i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+button{background:#e1e9df;color:inherit;border:none;border-radius:12px;padding:10px 14px;margin:4px 3px 0 0;font:600 14px system-ui;cursor:pointer}
+button:hover,button.on{background:#ff9560}button span{font-variant-numeric:tabular-nums;margin-right:7px;opacity:.7}
+h2{font-size:19px;margin:0 0 10px}nav{margin:23px 0}p{font-size:14px}
+@media(max-width:950px){main{display:block}aside{margin-top:18px}}
+</style>
+<header><b><em>▲</em> Switchback</b><small>Peloton 6.8 &nbsp; / &nbsp; race replay</small></header>
+<h1>Cape Town <em>sprint.</em></h1>
+<main><div><article><video controls playsinline preload="auto" src="Sprint.mp4"></video>
+<section><b id="distance"></b><strong id="power"></strong><span id="draft"></span></section></article>
+<nav><h2>Jump to a move</h2><div id="moves"></div></nav></div>
+<aside><h2>Race order</h2><table><tbody></tbody></table>
+<p>Gaps show distance behind the leader. Finishers show race time. The video begins after the start, so the race clock runs slightly ahead.</p></aside></main>
+<script src="race-data.js"></script>
+<script>
+const video=document.querySelector('video'),el=id=>document.getElementById(id);
+function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
+const labels={attack:'attacks',leadout:'leads out',relay:'takes a turn',pursuit:'pursues',train:'forms a train',chase:'chases',sprint:'sprints',finish:'finishes'};
+const events=replay.events.filter(e=>e.type!=='finish'||e===replay.events.find(x=>x.type==='finish'));
+const controls=events.map(e=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<span>'+clock(e.time)+'</span>'+e.name+' '+(labels[e.type]||e.type);
+ btn.onclick=()=>{video.currentTime=e.time;video.play().catch(()=>{})};
+ el('moves').append(btn);return btn;
+});
+function draw(){
+ const t=video.currentTime;
+ const s=replay.samples.findLast(x=>x.t<=t+.01)||replay.samples[0];
+ const list=[...s.field,{name:'You',team:'Independent',action:'Demo',d:s.d,color:0xf17436,finish:s.d>=replay.length-.5?s.t+replay.offset:null}];
+ list.sort((a,b)=>b.d-a.d||(a.finish??Infinity)-(b.finish??Infinity));
+ el('distance').textContent=Math.max(0,Math.round(replay.length-s.d))+' m to go';
+ el('power').textContent=Math.round(s.w)+' W · '+Math.round(s.kph)+' km/h';
+ el('draft').textContent=Math.round(s.draft*100)+'% shelter';
+ document.querySelector('tbody').innerHTML=list.map((b,i)=>'<tr class="'+(b.name==='You'?'me':'')+'"><td>'+(i+1)+'</td><td><i style="background:#'+b.color.toString(16).padStart(6,'0')+'"></i>'+b.name+'<span>'+b.team+'</span></td><td>'+b.action+'</td><td>'+(b.finish!=null?clock(b.finish):i?Math.round(list[0].d-b.d)+' m':'Lead')+'</td></tr>').join('');
+ const active=events.findLastIndex(e=>e.time<=t+.01);
+ controls.forEach((btn,i)=>btn.classList.toggle('on',i===active));
+}
+video.ontimeupdate=video.onseeked=draw;draw();
+</script></html>
