@@ -1,0 +1,62 @@
+SWITCHBACK  /  TEMPEST 6.7
+Storm lab
+
+1 - Storm lab opens the lab on this PC. No trainer or host required.
+Start on Compass Circuit, a fictional 5.29 km loop. Under Storm & pacing
+try 20 km/h from E. Scrub the map to see where the wind changes sides.
+Choose Plan effort, switch to W, then plan again. The targets are solo
+estimates. Equal average power can still feel very different.
+
+Set storm 1 at 70% intensity. Open Rain forecast and click a shower to
+jump the graph to that point. The orange trace is road wetness. It stays
+high a little after the rain clears. New storm changes the pattern.
+Share the same storm number, intensity, wind and course for repeat runs.
+Weather follows distance, so stopping your ride also pauses the storm.
+
+Choose the frame, wheels and bars separately. Save up to three builds.
+The three digits in Equipped identify the frame, wheels and bars in order.
+Enter them under Use a build code in the garage on another device.
+
+Try a 10 km test or import your own GPX. Set your watts, weight, headwind
+and position. Rank all 27 builds and click Equip. The solo estimates omit
+braking and drafting. Splits compare you to the quickest other bike in the
+shortlist. The wind tunnel sliders affect the tunnel comparison only.
+All aerodynamic values are simulated. See the project README for the model.
+
+The preset films show 123 on Umbrail, 212 on Skylark and 321 on Fernwood.
+The drawing and the live Unreal ride show your actual choice.
+
+To share the lab, send Switchback Storm Lab.html. The standalone file
+includes still images, local GPX import and the model. It has no ride
+history or pairing code. To share just the bike, use Save bike card.
+
+Ride
+Use one host at a time. Tempest shares the 6.5 PC renderer.
+Open Host on a trusted network. When Unreal connects press D then Enter.
+Open Ride. Choose Try Compass Circuit or select a route. Equip a build.
+Under Storm & pacing enable Directional, then Rain & gusts. Choose Plan
+effort before starting. The on-screen countdown shows the next weather
+change within 600 m. Shelter estimates how much drag drafting saves you.
+The wind affects virtual speed. The plan is a guide only. Neither changes
+trainer commands. Switch off Directional to use the profile headwind.
+Wait for the live picture and choose Start Unreal demo. Demo with this bike opens a separate
+viewer with the build code. Enter the host address and pairing code there
+if you use this option. Only one viewer can connect at a time.
+
+On Android, install Switchback-Atlas67.apk. It has a separate profile
+and log. Keep the previous installation for its history. Use the PC link
+on the same home network and check profile, power and trainer settings.
+
+Build terrain from this route requests the surrounding area from the
+paired PC. New areas may download hundreds of MB of public tiles.
+The selected pack replaces the previous custom region. GPX elevation
+still controls the road. Scenery is illustrative. For simulation only.
+
+Map credits
+Umbrail road © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Relief produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA. All rights reserved.
+© ESA WorldCover project 2021. Contains modified Copernicus Sentinel
+data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models

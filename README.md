@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Tempest 6.7 preview · Storm lab
+
+Ride through a shower, watch the road dry and see the next rain band coming. Choose a storm number to repeat the same conditions on your own GPX. Crosswinds shift the shelter behind each rider, while gusts and wet roads affect the time trial, pacing plan and live race.
+
+<img src="docs/tempest67.png" width="390" alt="Compass Circuit with three rain bands, gusts, wetness and wind direction">
+
+On Compass Circuit, try storm 1 at 70% intensity with 20 km/h wind from the east. At 200 W the default setup takes **22.6 seconds longer** than in steady wind on dry roads. The pacing plan recovers 6.7 seconds at the same average power in this simulation.
+
+[Storm model and build](unreal/tempest/README.md) · [Ride guide](unreal/tempest/Ride%20guide.txt)
+
 ## Breeze 6.6 preview · Wind lab
 
 Set a wind direction and follow it around a GPX route. The exposure map shows where a headwind becomes a crosswind or a tailwind. Compare 27 bike builds in the same conditions, then plan your effort at a chosen average power. In a live ride, each rival feels the wind at their own place on the course.
