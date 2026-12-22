@@ -1,4 +1,4 @@
-# Genesis · Studio 01
+# Genesis 7.1 · Studio 02
 
 A Blender study for the next generation of Switchback athletes and bicycles. The PC and Android ride runtime remains [Peloton 6.8](../peloton/README.md).
 
@@ -7,6 +7,12 @@ The **Veyra Strata** is an original road bike built in metres. It includes a sha
 The **Apex rider** uses MakeHuman geometry and skin weights consolidated into 17 independently posed deformation bones. A two-link solve places knees and elbows between moving hips, fixed grips and pedal-driven ankles. One seated revolution occupies frames 1–20 at 30 fps and closes at frame 21. The cranks, pedal platforms, chain, jockey wheels, cassette and wheels share a 52/13 gear. This is a visual rig. It does not calculate muscle force or simulate chain dynamics.
 
 The kit uses rest-space material masks on the body mesh. Fingers and accessories use a fixed fit. Further work includes grips, cloth, hair, skin, standing transitions, joint hierarchy, optimisation and integration with cadence packets. No real-time performance is inferred from the offline renders.
+
+## Motion study
+
+The shoe camera follows the right pedal spindle at 90 rpm. Each foot now blends into the last over the lower shin and rotates with its own platform. The standing scene uses 72 rpm, a forward hip position and a rolling frame pivot on the tyre contact line. Its hand and foot targets follow the bicycle. These are two discrete loops with authored pitch curves.
+
+The Blender validator measures the evaluated mesh in pedal coordinates at 100, 120 and 145 mm above each spindle. It checks both sides on all 21 poses, including closure, platform contact, grips and wheel phase. The minimum width check guards against the original ankle collapse. It does not guarantee collision-free movement between samples.
 
 ## Reproduce locally
 
@@ -17,14 +23,16 @@ Run from the project root on Windows with Node dependencies installed. The porta
 ./unreal/genesis/assets.ps1
 $bl="$env:LOCALAPPDATA\SwitchbackSDK\blender-4.5.15-windows-x64\blender.exe"
 & $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- profile detail three hq
-& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider motion full portrait back hq
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider study motion ankle full hq
+& $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/studio.py -- rider climb study motion portrait back hq
 & $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/validate.py
 & $bl -b --factory-startup --python-exit-code 1 -P unreal/genesis/export.py
 node unreal/genesis/viewer.cjs
 ./unreal/genesis/film.ps1
+node unreal/genesis/motion.cjs
 ```
 
-Use FFmpeg with libass and libx264 for the silent 12-second film. Pass its path using -FFmpeg if needed. Chrome is used for viewer tests. Omit motion and hq for faster still previews. Use cpu to force software rendering. The GLB and the self-contained HTML contain the bicycle only.
+Use FFmpeg with libass and libx264 for the silent 13-second film. Pass its path using -FFmpeg if needed. Chrome is used for viewer tests. Omit motion and hq for faster still previews. Use cpu to force software rendering. The GLB and Strata showroom contain the bicycle only. Motion study.html in out/genesis/motion embeds the three rendered image sequences. For the optional Compare view, run compare.py in Blender before building the HTML with the original Studio 01 Rider.blend in out/genesis. The original scene can be built from commit 5d0c9ad.
 
 ## Sources
 

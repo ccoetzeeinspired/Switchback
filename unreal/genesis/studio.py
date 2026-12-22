@@ -134,6 +134,7 @@ if __name__=='__main__':
  front=camera('01 Profile',(.14,-4.2,1.02),(.03,0,.546),76)
  detail=camera('02 Transmission',(-.85,-1.33,.64),(-.24,-.05,.31),74)
  three=camera('03 Veyra',(1.57,-3.5,1.21),(0,0,.55),71)
+ ankle=camera('07 Shoe fit',(.205,-1.04,.468),(.067,-.107,.347),86)
  full=camera('04 Motion',(.43,-4.45,1.14),(.03,0,.86),57)
  portrait=camera('05 Approach',(2.55,-3.44,1.42),(.02,0,.825),50)
  back=camera('06 Chase',(-2.81,-2.95,1.42),(.03,0,.84),49)
@@ -144,7 +145,17 @@ if __name__=='__main__':
   if 'rider' in args:load('rider')
   for o in bpy.data.objects:
    o.select_set(False)
-  scene.camera=full if 'rider' in args else three
+  if 'rider' in args:
+   out=out/('climb' if 'climb' in args else 'motion');out.mkdir(exist_ok=True)
+  if 'rider' in args:
+   for frame in range(1,22):
+    phase=tau*(frame-1)/20
+    ankle.location=(.035+.17*cos(phase),-1.04,.468-.17*sin(phase))
+    ankle.keyframe_insert(data_path='location',frame=frame)
+   for curve in ankle.animation_data.action.fcurves:
+    curve.modifiers.new('CYCLES')
+   if 'climb' in args:full.data.lens=52;portrait.data.lens=46
+  scene.camera=portrait if 'climb' in args else full if 'rider' in args else three
   scene.frame_set(1)
   for area in bpy.context.screen.areas:
    if area.type=='VIEW_3D':
@@ -159,7 +170,9 @@ if __name__=='__main__':
    scene.render.motion_blur_shutter=.33
    scene.render.resolution_x=1440;scene.render.resolution_y=900
    scene.cycles.samples=7
-   for title,cam in [('side',full),('front',portrait),('crank',detail)]:
+   for title,cam in [('shoe',ankle),('side',full),('front',portrait),('crank',detail)]:
+    if 'study' in args and title not in (['front'] if 'climb' in args else ['shoe','side']):continue
+    scene.render.motion_blur_shutter=.16 if title=='shoe' else .33
     if 'hands' in args and title=='crank':continue
     scene.camera=cam
     if title=='side':cam.data.lens=52
@@ -168,7 +181,7 @@ if __name__=='__main__':
     bpy.ops.render.render(animation=True)
   scene.render.use_motion_blur=False
   full.data.lens=56;portrait.data.lens=49
-  for flag,cam in [('profile',front),('detail',detail),('three',three),('full',full),('portrait',portrait),('back',back)]:
+  for flag,cam in [('profile',front),('detail',detail),('three',three),('full',full),('portrait',portrait),('back',back),('ankle',ankle)]:
    if flag in args:
     scene.frame_set({'portrait':6,'back':11}.get(flag,1))
     render(cam,flag,2200 if 'hq' in args else 1120,1460 if 'hq' in args else 740,36 if 'hq' in args else 8)

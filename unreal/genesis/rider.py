@@ -66,6 +66,12 @@ for i,p in enumerate(vertices[:13380]):
 # A second mask isolates the head from sleeve coordinates.
 headattr=body.data.attributes.new('Collar','FLOAT','POINT')
 for i,v in enumerate(vertices[:13380]):headattr.data[i].value=v.z/scale
+# Map the knit around the shin in rest space so the ribs never swim.
+weave=body.data.attributes.new('Sock course','FLOAT_VECTOR','POINT')
+for i,v in enumerate(vertices[:13380]):
+ if v.z<-.5:
+  off=v-joint('foot.L' if v.y>0 else 'foot.R')
+  weave.data[i].vector=(off.x+.007,off.y-math.copysign(.10*off.z,v.y),off.z)
 body.data.materials[0]=kit
 tree=kit.node_tree
 ink=tree.nodes.new('ShaderNodeAttribute');ink.attribute_name='Pattern'
@@ -80,6 +86,23 @@ tree.links.new(collar.outputs['Fac'],edge.inputs[0])
 blend=tree.nodes.new('ShaderNodeMixRGB');blend.inputs[2].default_value=skin.diffuse_color
 tree.links.new(edge.outputs[0],blend.inputs[0]);tree.links.new(ramp.outputs[0],blend.inputs[1])
 tree.links.new(blend.outputs[0],tree.nodes.get('Principled BSDF').inputs['Base Color'])
+def math_node(op,a,b=None):
+ n=tree.nodes.new('ShaderNodeMath');n.operation=op
+ for i,x in enumerate([a,b]):
+  if x is None:continue
+  if isinstance(x,(float,int)):n.inputs[i].default_value=x
+  else:tree.links.new(x,n.inputs[i])
+ return n.outputs[0]
+course=tree.nodes.new('ShaderNodeAttribute');course.attribute_name='Sock course'
+xy=tree.nodes.new('ShaderNodeSeparateXYZ')
+tree.links.new(course.outputs['Vector'],xy.inputs[0])
+angle=math_node('ARCTAN2',xy.outputs[1],xy.outputs[0])
+ribs=math_node('SINE',math_node('MULTIPLY',angle,84))
+micro=tree.nodes.new('ShaderNodeBump')
+micro.inputs['Strength'].default_value=.25;micro.inputs['Distance'].default_value=.00013
+tree.links.new(math_node('MULTIPLY',ribs,math_node('LESS_THAN',collar.outputs['Fac'],-5.28)),micro.inputs['Height'])
+tree.links.new(tree.nodes.get('Bump').outputs[0],micro.inputs['Normal'])
+tree.links.new(micro.outputs[0],tree.nodes.get('Principled BSDF').inputs['Normal'])
 # Match Solid viewport swatches to the render shader. All variants
 # share the same continuous pattern when rendered in Cycles.
 swatches=[kit,skin,navy,white,orange,glove]
@@ -91,16 +114,36 @@ for poly in body.data.polygons:
  level=sum(pattern.data[i].value for i in poly.vertices)/len(poly.vertices)
  col=skin.diffuse_color if poly.center.z>6.44*scale else c.evaluate(level)
  poly.material_index=min(range(6),key=lambda k:sum((swatches[k].diffuse_color[i]-col[i])**2 for i in range(3)))
-# Conceal feet in the rigid shoe shells and taper the fingertips around hoods.
+# Fit the sock to the last without collapsing the malleoli. Work in
+# rest-space millimetres, blending into the original calf over 110 mm.
+def ease(x):
+ x=min(1,max(0,x))
+ return x*x*(3-2*x)
+def ankle_fit(v,index):
+ side='.L' if v.y>0 else '.R'
+ origin=joint('foot'+side)
+ x,y,z=(v-origin)*1000
+ t=ease((z+14)/115)
+ # Retain heel depth and the forefoot inside the tapered shell.
+ fore=ease((x-30)/92)
+ depth=ease((-z-6)/33)
+ lastx=-4+(x*.69 if x<0 else x*(.54+.16*fore))
+ lasty=(y+(5 if side=='.R' else -5))*.69
+ lastz=z*.80-fore*max(0,36+z*.35)-depth*1.5
+ fitted=V((lastx,lasty,lastz))*.001
+ # Concentrate the bend above the ankle. Heel and toe follow the cleat.
+ foot='foot'+side;shin='lowerleg'+side
+ bend=ease((z+8)/84)
+ groups[foot][index]=1-bend
+ groups[shin][index]=bend
+ return (origin+fitted).lerp(v,t)
+
 thumb=defaultdict(float)
 for name,weights in w.items():
  if name.startswith('finger1-'):
   for index,val in weights:thumb[index]+=val
 for i,v in enumerate(body.data.vertices):
- if v.co.z<-.74:
-  side=1 if v.co.y>0 else -1
-  origin=joint('foot.L' if side>0 else 'foot.R')
-  v.co=origin+(v.co-origin)*.36
+ if v.co.z<-.673:v.co=ankle_fit(v.co,i)
  if v.co.z>.1 and abs(v.co.y)>.50:
   origin=joint('wrist.L' if v.co.y>0 else 'wrist.R')
   side='.L' if v.co.y>0 else '.R'
@@ -161,31 +204,55 @@ def pose(n,a,b,q):
 def segment(n,a,b,u,v):
  return pose(n,a,u,(b-a).rotation_difference(v-u))
 origin=(joint('upperleg01.L')+joint('upperleg01.R'))/2
+standing='climb' in args
+if standing:
+ rocker=obj('Tyre contact axis')
+ for part in list(bpy.data.objects):
+  if part.parent is None and part!=rocker and part.type in ('EMPTY','MESH','CURVE') and part.name!='Cyclorama' and part not in (body,head):
+   part.parent=rocker
+ scene.render.fps=24
 for frame in range(1,22):
  phase=tau*(frame-1)/20
- for name,ratio in [('Cranks',1),('Pedal.R',-1),('Pedal.L',-1),('RearWheel',4),('FrontWheel',4)]:
+ for name,ratio in [('Cranks',1),('RearWheel',4),('FrontWheel',4)]:
   o=bpy.data.objects[name];o.rotation_euler.y=phase*ratio;key(o,'rotation_euler')
  hip=V((-.164,.006*sin(phase),1.099+.003*cos(2*phase)))
- pelvis=pose('pelvis',origin,hip,rotate(30))
- waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(51))
- rib=joint('spine01');chest=pose('chest',rib,lumbar(rib),rotate(60+1.3*sin(phase)))
+ roll=0
+ if standing:
+  # Inverse roll keeps the athlete balanced above the tyre contact line.
+  roll=-.057*cos(phase)
+  rocker.rotation_euler.x=roll;key(rocker,'rotation_euler')
+  hip=V((-.077+.007*cos(phase*2),-.020*cos(phase),1.157+.022*cos(phase*2)))
+ pelvis=pose('pelvis',origin,hip,rotate(26 if standing else 30))
+ waist=joint('spine03');lumbar=pose('lumbar',waist,pelvis(waist),rotate(59 if standing else 51))
+ rib=joint('spine01');chest=pose('chest',rib,lumbar(rib),rotate((68 if standing else 60)+1.3*sin(phase)))
  collar=joint('neck01');neck=pose('neck',collar,chest(collar),rotate(44))
  base=joint('head');q=rotate(12+1*sin(2*phase));face=pose('head',base,neck(base),q)
  head.location=face(V((.36,0,7.87))*scale);head.rotation_euler=q.to_euler()
  key(head,'location');key(head,'rotation_euler')
  for side,s in [(-1,'.R'),(1,'.L')]:
   a,b,c=[joint(n+s) for n in ['upperleg01','lowerleg01','foot']]
-  heel=V((-.055-side*.17*cos(phase)-.088,side*.109,.282+side*.17*sin(phase)+.092))
+  # Relative to the spindle, the platform, shoe and foot share pitch.
+  # A quieter heel on the power stroke rolls up through recovery.
+  stroke=phase+(pi if side>0 else 0)
+  pitch=6-6*cos(stroke)+4*sin(stroke)-1.5*sin(2*stroke)
+  if standing:pitch+=10+2*sin(stroke)
+  platform=bpy.data.objects['Pedal'+s]
+  platform.rotation_euler.y=math.radians(pitch)-phase
+  key(platform,'rotation_euler')
+  spindle=V((-.055-side*.17*cos(phase),side*.109,.282+side*.17*sin(phase)))
+  heel=spindle+rotate(pitch)@V((-.088,0,.092))
+  if standing:heel=Quaternion((1,0,0),roll)@heel
   h=pelvis(a)
   knee=solve(h,heel,(a-b).length,(b-c).length,(1,side*.055,0))
   segment('upperleg'+s,a,b,h,knee);segment('lowerleg'+s,b,c,knee,heel)
-  pose('foot'+s,c,heel,rotate(0))
+  pose('foot'+s,c,heel,Quaternion((1,0,0),roll)@rotate(pitch))
   shoulder,elbow,wrist=[joint(n+s) for n in ['upperarm01','lowerarm01','wrist']]
   sh=chest(shoulder);grip=V((.462,side*.212,.957))
+  if standing:grip=Quaternion((1,0,0),roll)@grip
   bend=solve(sh,grip,(elbow-shoulder).length,(wrist-elbow).length,(-1,side*.28,-1))
   segment('upperarm'+s,shoulder,elbow,sh,bend)
   segment('lowerarm'+s,elbow,wrist,bend,grip)
-  pose('hand'+s,wrist,grip,(joint('finger3-1'+s)-wrist).rotation_difference(V((.076,0,-.024))))
+  pose('hand'+s,wrist,grip,Quaternion((1,0,0),roll)@(joint('finger3-1'+s)-wrist).rotation_difference(V((.076,0,-.024))))
 for key in bpy.data.shape_keys:
  if key.animation_data and key.animation_data.action:
   for c in key.animation_data.action.fcurves:

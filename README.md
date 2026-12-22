@@ -2,6 +2,12 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis 7.1 · Motion study
+
+![Original ankle at left and updated sock and shoe fit at right](docs/genesis-ankle.jpg)
+
+Compare the original fit (left) with a continuous ankle profile (right). The new studio loops show a seated 90 rpm effort and a standing 72 rpm climb. Scrub a full crank revolution in the [motion study](unreal/genesis/README.md) to inspect shoe pitch and bike lean.
+
 ## Genesis studio preview · Veyra Strata
 
 ![Apex rider on an orange Veyra Strata in the Blender studio](docs/genesis-rider.jpg)
