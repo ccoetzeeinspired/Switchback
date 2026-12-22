@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Genesis studio preview · Veyra Strata
+
+![Apex rider on an orange Veyra Strata in the Blender studio](docs/genesis-rider.jpg)
+
+Explore the first Genesis bicycle in a standalone showroom with five finishes and six camera views. The editable Blender scene pairs a weighted human mesh with a 90 rpm seated motion study, an animated 52/13 drivetrain and level pedal platforms.
+
+![Veyra drivetrain, cassette, chain and derailleurs](docs/genesis-drive.jpg)
+
+[Studio build, credits and limitations](unreal/genesis/README.md) · [Viewing guide](unreal/genesis/Studio%20guide.txt). The live ride app remains Peloton 6.8.
+
 ## Peloton 6.8 preview · Race Lab
 
 Eight rivals form four teams. Watch breakaway riders trade turns, teams chase opposing moves and lead-out riders spend their reserves for a sprinter. Open Race Radio during a ride to follow efforts and gaps.

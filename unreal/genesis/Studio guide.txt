@@ -1,0 +1,26 @@
+SWITCHBACK   /   GENESIS     01
+Veyra Strata and Apex rider
+
+Start with 1 - Genesis.mp4. The three camera angles show a seated 90 rpm
+effort, a 52 × 13 transmission and a four-to-one wheel ratio. The film
+repeats one pedal cycle per angle. It has no audio.
+
+Open 2 - Strata.html in Chrome or Edge. Drag to orbit, pinch or scroll
+to zoom, and choose a view to return to the bike. The colour swatches
+apply to this preview only. This single file can be shared offline.
+
+Open 3 - Rider studio or 4 - Bike studio to launch Blender. Use Space
+to play the rider scene. Frames 1–20 form a loop at 30 fps. Press F12
+for a final render. The solid viewport simplifies fabric and reflections.
+Use Save As before experimenting. The source scenes are generated files.
+
+The GLB contains the static bicycle for asset inspection. It needs
+optimisation before use as a racing asset. The live PC host and Android
+app are still Peloton 6.8. These scenes have no trainer connection.
+
+Credits
+Rider based on MakeHuman mesh, body targets, joint locations and weights
+released as CC0 by the MakeHuman project. Original studio, bike, kit,
+accessories and cycling animation for Switchback.
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+Showroom uses Three.js under the MIT licence. See Three licence.txt.
