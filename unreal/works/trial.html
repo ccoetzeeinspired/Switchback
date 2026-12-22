@@ -1,0 +1,18 @@
+<div class="row"><small>Solo time trial</small><button class="import" type="button" onclick="by('gpxFile').click()">↑ Import GPX</button><input id="gpxFile" type="file" accept=".gpx" hidden></div>
+<select id="slope" aria-label="Course"><option value="0">10 km flat</option><option value="8">10 km climb · 8%</option><option value="-4">10 km descent · −4%</option><option value="summit">Skylark Pass</option><option value="forest">Fernwood Descent</option><option value="valley">Amber Valley</option><option value="custom" hidden>Imported GPX</option></select>
+<p id="gpxStatus" role="status"></p>
+<div class="elevation"><div class="row"><b id="courseName"></b><span id="profileStats"></span></div>
+<svg viewBox="0 0 500 80" role="img" aria-label="Elevation along route"><polygon id="fill" fill="#ff93433b"/><polyline id="ridge" stroke="#ffa15e" stroke-width="2.5" fill="none"/></svg></div>
+<div class="tuning">
+<label>Power <b><span id="powerValue"></span> W</b><input type="range" min="30" max="650" value="200" id="power"></label>
+<label>Rider <b><span id="kgValue"></span> kg</b><input type="range" min="35" max="160" value="75" id="kg"></label>
+<label>Headwind <b><span id="windValue"></span> km/h</b><input type="range" min="-20" max="40" value="0" id="wind"></label>
+</div>
+<p>175 cm rider · 9 kg base bike · local GPX processing</p>
+<button class="import" id="scan" type="button">Rank all 27 builds →</button>
+<style>
+.import{padding:10px 16px;background:#ff8949;color:#092e27;border-radius:12px;border:none;font-weight:700}
+#slope{width:100%;margin-top:12px}.elevation{background:#103b35;color:white;font-size:13px;padding:12px 12px 0;border-radius:14px}
+.elevation svg{width:100%;display:block}.tuning{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tuning label{display:grid;font-size:13px}.tuning input{min-width:0;width:100%;margin:6px 0;accent-color:#eb6c30}
+</style>

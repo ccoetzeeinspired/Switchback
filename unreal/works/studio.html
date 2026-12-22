@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback · Works 6.5 / Bike lab</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6ee;color:#103b35;font:16px/1.45 'Segoe UI',sans-serif;margin:auto;width:min(1160px,94%)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #c6d4cf}b.logo{font-size:22px;letter-spacing:-1px}
+a{color:inherit;font-weight:650}a.action{background:#ff834a;border-radius:30px;padding:10px 22px;text-decoration:none}
+h1{font-size:clamp(38px,5vw,64px);letter-spacing:-.06em;margin:12px 0}h1 i{color:#ed6526}
+small{letter-spacing:1.5px;text-transform:uppercase;font-weight:bold}
+button,summary,select{cursor:pointer}button,select{font:inherit}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+select{background:white;color:#103b35;padding:8px 14px;border-radius:10px;border:1px solid #b5ccbf}
+main{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+article{background:white;padding:20px;border-radius:20px;margin-bottom:20px;min-width:0}
+video{width:100%;display:block;border-radius:14px;background:#0d302b;aspect-ratio:16/9;margin:14px 0}
+p{font-size:14px}#results td,#results th{text-align:right;padding:7px;font-size:14px;border-bottom:1px solid #d7e5db}
+#results th:first-child{text-align:left}#results .on{background:#e1f1e7}
+footer{font-size:13px;padding:16px 0 30px}/*GARAGE*/
+#forgeGarage .fgArt svg{max-height:240px}#forgeGarage{margin:0;border:0;padding:0}
+#forgeGarage .fgStatus strong{font-size:22px}#forgeGarage .fgStatus p{font-size:14px}
+#forgeGarage #windLab{margin:18px 0}#bikeTrial,#trialResult{display:none}
+@media(max-width:760px){main{display:block}article{padding:12px}header{padding:14px 0}}
+#gaps td,#gaps th{padding:6px 0;text-align:right;border-bottom:1px solid #d4e7de;font-size:14px}#gaps :first-child{text-align:left}</style>
+<header><b class="logo"><span style="color:#fc7235">▲</span> Switchback</b><nav><small>Works 6.5</small><a id="worksDemo" class="action" href="../works-client/assets/index.html">Demo with this bike →</a></nav></header>
+<div class="row"><h1>Race <i>workshop.</i></h1><label>Riding position <select id="position"><option>Hoods</option><option>Drops</option><option>Aero</option><option>Upright</option></select></label></div>
+<main><article id="launch"><button type="button" class="import" id="card">Save bike card ? PNG</button><p>Share a build code without sharing a GPX or rider data.</p></article>
+<div><article><div class="row"><small>Unreal · ride film</small><b id="title"></b></div>
+<video controls playsinline muted loop></video><p>Films show one preset per frame. Custom parts appear in the illustration and in live Unreal rides.</p></article>
+<article><!--trial-->
+<table id="results"><thead><tr><th>Bike</th><th>Time</th><th>km/h</th><th>Gap</th></tr></thead><tbody></tbody></table>
+<p>Changing position affects drag in both tests. The time trial includes acceleration, gravity and rolling resistance. The wind tunnel isolates aerodynamic drag.</p></article>
+<article><small>Where time changes</small><p id="gapTitle"></p><table id="gaps"><thead><tr><th>Through</th><th>This split</th><th>Overall</th></tr></thead><tbody id="sectors"></tbody></table></article>
+<article><small>Build your world</small><p>Open Host and press D then Enter. Under Ride, load your GPX, expand <b>Build terrain from this route</b> and choose <b>Build on PC</b>. Keep the PC online for new tiles. Select your bike in the ride garage.</p></article></div></main>
+<footer>Virtual designs and estimates. Umbrail road © OpenStreetMap contributors, ODbL · Copernicus DEM · ESA WorldCover. Other tracks fictional.</footer>
+<script>
+const inRide=false,rider={height:175,weight:75,bike:9,position:'Hoods',headwind:0,ftp:286};
+let route={name:'Trial',len:10000,heights:[0,0]};
+const by=id=>document.getElementById(id);
+function preview(){
+ const i=window.forgeBike(),id=['umbrail','summit','forest'][i];
+ const video=document.querySelector('video');
+ if(video.dataset.bike!==id){
+  video.dataset.bike=id;video.poster=id+'.jpg';video.src=id+'.mp4';
+  by('title').textContent=['Pass Umbrail','Skylark Pass','Fernwood Descent'][i];
+ }
+ routeView();
+ const list=['Veyra','Altivo','Rill'].map((brand,k)=>({brand,k:k*13}));
+ if(!list.some(b=>b.k===window.forgeBuild()))list.push({brand:'Custom',k:window.forgeBuild()});
+ const times=list.map(({brand,k})=>({brand,k,run:Pacing.simulate(route,{...rider,forgeModel:k},Number(by("power").value))})).map(b=>({...b,t:b.run?.seconds})).filter(x=>Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
+ splits(times);
+ document.querySelector('#results tbody').innerHTML=times.map(({brand,k,t})=>'<tr class="'+(k===window.forgeBuild()?'on':'')+'"><th>'+brand+'</th><td>'+Math.floor(t/60)+'m '+Math.floor(t%60)+'s</td><td>'+(route.len*3.6/t).toFixed(2)+'</td><td>+'+(t-times[0].t).toFixed(1)+' s</td></tr>').join('')||'<tr><td colspan="4">No finisher. Raise the power setting.</td></tr>';
+}
+/*SCRIPTS*/
+by('windLab').open=true;
+</script>

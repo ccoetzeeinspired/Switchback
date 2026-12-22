@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Works 6.5 preview · Race workshop
+
+![A custom Veyra frame with Aria wheels and Moor handlebars, build code 123](docs/works65.png)
+
+Mix three frames, three wheelsets and three handlebars. **Find the fastest build** compares all 27 on the current route at a fixed power. Save three favourites, or share a three-digit code with a friend. Each digit selects one component in the order shown in the garage.
+
+The desktop workshop imports GPX files locally. Adjust wind, power, rider mass and position to compare predicted times and see where each bike gains ground. Export a PNG with the bike and its code. The standalone HTML edition includes the simulation and stills and runs without a trainer or the Unreal host.
+
+[Build the workshop](unreal/works/README.md) · [Ride guide and credits](unreal/works/Ride%20guide.txt)
+
 ## Forge 6.4 preview · Bike lab
 
 ![Veyra Slipstream with deep rims and dropped seatstays on the Umbrail descent](docs/forge64.jpg)

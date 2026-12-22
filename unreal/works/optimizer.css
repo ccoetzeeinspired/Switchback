@@ -1,0 +1,8 @@
+#worksFit{padding:8px 0}
+#worksFit summary{font-weight:bold;cursor:pointer}
+#worksFit .wfRow{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #dae5dd;padding:8px;font-size:13px}
+#worksFit .wfRow button{padding:8px 12px;background:#12463d;color:white;font-weight:600;min-height:42px}
+#worksFit .wfRow button:disabled{color:#123d33;background:#c4e3ce}
+#worksFit .wfActive{background:#e9f5eb}
+#worksFit #wfOutput{max-height:340px;overflow:auto}
+#worksFit input{width:75px;padding:8px;border-radius:8px;background:#ebefea;color:#103b35;border:0;font:inherit}

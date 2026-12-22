@@ -1,0 +1,45 @@
+SWITCHBACK  /  WORKS 6.5
+Race workshop
+
+1 - Race workshop opens the lab on this PC. No trainer or host required.
+Choose the frame, wheels and bars separately. Save up to three builds.
+The three digits in Equipped identify the frame, wheels and bars in order.
+Enter them under Use a build code in the garage on another device.
+
+Try a 10 km test or import your own GPX. Set your watts, weight, headwind
+and position. Rank all 27 builds and click Equip. The solo estimates omit
+braking and drafting. Splits compare you to the quickest other bike in the
+shortlist. The wind tunnel sliders affect the tunnel comparison only.
+All aerodynamic values are simulated. See the project README for the model.
+
+The preset films show 123 on Umbrail, 212 on Skylark and 321 on Fernwood.
+The drawing and the live Unreal ride show your actual choice.
+
+To share the lab, send Switchback Workshop.html. The standalone file
+includes still images, local GPX import and the model. It has no ride
+history or pairing code. To share just the bike, use Save bike card.
+
+Ride
+Open Host on a trusted network. When Unreal connects press D then Enter.
+Open Ride. Select a route and equip a build. Wait for the live picture
+and choose Start Unreal demo. Demo with this bike opens a separate
+viewer with the build code. Enter the host address and pairing code there
+if you use this option. Only one viewer can connect at a time.
+
+On Android, install Switchback-Atlas65.apk. It has a separate profile
+and log. Keep the previous installation for its history. Use the PC link
+on the same home network and check profile, power and trainer settings.
+
+Build terrain from this route requests the surrounding area from the
+paired PC. New areas may download hundreds of MB of public tiles.
+The selected pack replaces the previous custom region. GPX elevation
+still controls the road. Scenery is illustrative. For simulation only.
+
+Map credits
+Umbrail road © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Relief produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by
+the European Union and ESA. All rights reserved.
+© ESA WorldCover project 2021. Contains modified Copernicus Sentinel
+data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
+Palm and Italian stone pine by Mint, CC0. https://mint.gg/free-3d-tree-models
