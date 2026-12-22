@@ -3,7 +3,7 @@ param([switch]$Clear)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..\..").Path
 $files=@()
-foreach($build in 'PassRelease','PassAtlas','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62'){
+foreach($build in 'PassRelease','PassAtlas','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62','Atlas63'){
  $dir=$root
  foreach($part in 'out',$build,'Intermediate','Build','Win64','x64'){
   $dir=Join-Path $dir $part

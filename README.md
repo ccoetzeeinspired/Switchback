@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Odyssey 6.3 preview · World Roads
+
+![The bunch descending Via Pass Umbrail in the Swiss Alps](docs/umbrail63.jpg)
+
+Ride a GPX outside Cape Town. The Windows renderer follows its bends and elevation, uses surrounding heights from a matching offline terrain pack, and generates hills when coverage is missing. Three fictional tracks exercise hairpins, rolling hills and a forest descent. Riders look into turns and steer through them.
+
+The optional Swiss example follows 7.06 km of Via Pass Umbrail. Its road comes from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. The elevation profile uses smoothed Copernicus DEM surface heights. Roadside details are illustrative. The example requires locally generated map files.
+
+[Build World Roads](unreal/odyssey/README.md) · [Ride guide and credits](unreal/odyssey/Ride%20guide.txt)
+
 ## Vélum 6.2 preview · Sea Point sprint
 
 ![Eight rivals riding towards the crowd on the Sea Point promenade in Switchback](docs/velum62.jpg)

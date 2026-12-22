@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Roads · Switchback Odyssey 6.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f9f4e7;background:#082624;font:16px/1.5 "Segoe UI",sans-serif;--orange:#ff8749;--muted:#b0c9c3;--edge:#385350}
+main,header,footer{width:min(94%,1250px);margin:auto}
+header,footer,.brand,.spread,.stats,button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0}.brand{font-weight:800;font-size:22px;letter-spacing:-1px;gap:7px}
+svg{display:block}a{color:inherit;text-underline-offset:4px}
+small,.meta,footer{font:700 12px/1.4 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:2px}
+small,footer,p{color:var(--muted)}
+button{cursor:pointer;background:none;color:inherit;border:0;text-align:left;font:inherit}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:24px;background:#103834}
+video{display:block;width:100%;height:clamp(410px,43vw,550px);object-fit:cover}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5%;background:linear-gradient(95deg,#011e1df7,#041c1cac 30%,transparent 77%)}
+.playing video{height:auto;max-height:78vh;object-fit:contain;aspect-ratio:16/9;background:#000}
+.playing .cover{display:none}
+.meta{color:#ffac76}
+h1{font:italic 1000 clamp(60px,7vw,92px)/.94 "Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.065em;margin:20px 0}
+h1 span{display:block;color:var(--orange)}
+.stats{gap:25px;margin-bottom:28px}
+.stats strong{display:block;font-size:21px;font-weight:650}
+.stats small{font-size:10px}
+#play{font-weight:bold;background:var(--orange);border-radius:40px;padding:14px 25px;color:#06211e}
+#play:hover{background:#ffad78}
+.routes,.guide{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.routes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.route{border-radius:16px;padding:10px;border:1px solid var(--edge);justify-content:flex-start;transition:background .2s}
+.route:hover{background:#174644}
+.route[aria-pressed=true]{border-color:var(--orange);background:#153f39}
+.route[aria-pressed=true] small{color:#ffab79}
+.route img{width:32%;height:80px;object-fit:cover;border-radius:10px}
+.route strong{display:block;font-size:clamp(16px,1.5vw,21px);letter-spacing:-.035em}
+.route small{font-size:10px}
+section{margin:42px 0}
+h2{font-size:32px;letter-spacing:-1px;margin:0}
+h3{font-size:18px;margin:8px 0}
+.guide article{padding:16px 16px 0 0;border-top:1px solid var(--edge)}
+p{margin:0}b{color:#f9f4e7}
+footer{border-top:1px solid var(--edge);padding:24px 0;font-size:10px}
+@media(max-width:850px){
+ .routes{grid-template-columns:1fr;gap:8px}.route img{height:56px;width:100px}.route{padding:7px}
+ .guide{grid-template-columns:1fr}.brand{font-size:19px}.brand small{display:none}
+ h2{font-size:25px}.spread{flex-wrap:wrap}
+}
+@media(max-width:540px){
+ header{padding:14px 0}main,header,footer{width:92%}
+ .hero{border-radius:16px}.cover{justify-content:flex-end;background:linear-gradient(0deg,#031c1bf5,#041c1c80 50%,transparent 86%);padding:20px}
+ h1{font-size:clamp(36px,10.4vw,54px);margin:10px 0}
+ .meta{font-size:10px;letter-spacing:1.4px}
+ .stats{gap:17px;margin-bottom:15px}.stats strong{font-size:17px}
+ .route img{width:27%}footer{align-items:flex-start;flex-direction:column}
+}
+</style>
+<header>
+ <div class="brand"><svg width="36" height="22" viewBox="0 0 36 22" aria-hidden="true"><path fill="#ff8749" d="M0 21 13 1l5 7-9 13ZM13 21 24 5l12 16Z"/></svg>Switchback <small>／ Odyssey 6.3</small></div>
+ <a href="#ride">Ride these roads ↓</a>
+</header>
+<main>
+ <div class="hero">
+  <video playsinline preload="none" poster="umbrail.jpg" src="umbrail.mp4"></video>
+  <div class="cover">
+   <div class="meta">World Roads &nbsp; / &nbsp; <span id="chapter"></span></div>
+   <h1 aria-live="polite"></h1>
+   <div class="stats">
+    <div><small>Route</small><strong id="length"></strong></div>
+    <div><small>Ascent</small><strong id="up"></strong></div>
+    <div><small>Descent</small><strong id="down"></strong></div>
+   </div>
+   <button id="play"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0 14 8 1 16Z" fill="currentColor"/></svg>Play film</button>
+  </div>
+ </div>
+ <p id="notice" role="alert"></p>
+ <nav class="routes" aria-label="Choose a film"></nav>
+ <section id="ride">
+  <div class="spread"><h2>Ride these roads</h2><a href="../odyssey-client/assets/index.html">Open PC demo ↗</a></div>
+  <div class="guide">
+   <article><small>01 / Render</small><h3>Start the host</h3><p>Open <b>Host</b> in the Odyssey desktop folder. Wait for Unreal to connect and leave the window open. You can watch the films above without a host.</p></article>
+   <article><small>02 / Connect</small><h3>Choose a screen</h3><p>In Host, type <b>D</b> and press Enter for a PC demo. To use Android instead, join the same trusted network and enter the host address and code in the PC link.</p></article>
+   <article><small>03 / Ride</small><h3>Load a course</h3><p>In <b>Ride</b>, choose <b>Via Pass Umbrail → Load descent</b> or pick a fictional GPX and select <b>Load ride</b>. Wait for the live picture. For a simulated session, choose <b>Start Unreal demo</b>.</p></article>
+  </div>
+ </section>
+</main>
+<footer><span>Switchback / Odyssey 6.3</span><span>Umbrail road © OpenStreetMap contributors (ODbL) · Copernicus DEM · Other courses fictional</span></footer>
+<script>
+const films=[
+ ['umbrail','Pass Umbrail','Swiss Alps',7.06,0,600],
+ ['summit','Skylark Pass','Hairpins',2.8,184,0],
+ ['valley','Amber Valley','Rolling hills',4.1,35,34],
+ ['forest','Fernwood Descent','Woodland',3.25,1,105]
+];
+const $=s=>document.querySelector(s),video=$('video'),hero=$('.hero');
+function select(i){
+ const [file,name,theme,km,up,down]=films[i];
+ video.pause();
+ video.controls=false;
+ hero.classList.remove('playing');
+ video.poster=file+'.jpg';
+ video.src=file+'.mp4';
+ video.setAttribute('aria-label',name+' ride film');
+ $('#notice').textContent='';
+ $('#chapter').textContent='0'+(i+1)+' · '+theme;
+ const [first,second]=name.split(' ');
+ $('h1').innerHTML=first+' <span>'+second+'</span>';
+ $('#length').textContent=km+' km';
+ $('#up').textContent=up+' m';
+ $('#down').textContent=down+' m';
+ document.querySelectorAll('.route').forEach((button,k)=>button.setAttribute('aria-pressed',i===k));
+}
+films.forEach(([file,name,theme],i)=>{
+ const button=document.createElement('button');
+ button.className='route';
+ button.innerHTML='<img alt="" src="'+file+'.jpg"><div><small>0'+(i+1)+' / '+theme+'</small><strong>'+name+'</strong></div>';
+ button.onclick=()=>{select(i);if(hero.getBoundingClientRect().top<0)hero.scrollIntoView({block:'start'})};
+ $('.routes').append(button);
+});
+select(0);
+$('#play').onclick=async()=>{
+ try{
+  video.controls=true;
+  hero.classList.add('playing');
+  await video.play();
+  video.focus({preventScroll:true});
+ }catch(error){
+  if(error.name==='AbortError')return;
+  hero.classList.remove('playing');
+  video.controls=false;
+  $('#notice').textContent='Film unavailable. Keep the MP4 files beside this page.';
+ }
+};
+</script>
+</html>
