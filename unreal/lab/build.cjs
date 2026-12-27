@@ -15,7 +15,7 @@ async function profile(){
 }
 async function build(){
  const cape=process.argv.includes('--cape')?await profile():null
- const scripts=['../precision/dynamics.js','../precision/meter.js','../precision/response.js','model.js','replay.js','suite.js','ui.js']
+ const scripts=['../precision/dynamics.js','../precision/meter.js','../precision/response.js','model.js','replay.js','validation.js','suite.js','ui.js']
  const html=read('index.html').replace('/*STYLE*/',()=>read('style.css')).replace('/*SCRIPT*/',()=>
   'const localProfile='+JSON.stringify(cape)+';\n'+scripts.map(read).join('\n;\n'))
  const dest=path.resolve(process.argv[2]==='--output'?process.argv[3]:'Switchback Lab.html')

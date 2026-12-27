@@ -119,7 +119,7 @@ const Lab = (() => {
   const o={...defaults,...settings},meter=new Meter(),check=new Check(70,100,150),rows=[]
   let seed=o.seed>>>0
   const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296)
-  let traceIndex=0
+  let traceIndex=0,commandIndex=-1
   let omega=o.rpm*Math.PI/30
   let target=null,ack=Infinity,load=70,applied=70,last=0,paused=false,received=70,j=0,integrated=0
   meter.resume(0,70,o.rpm,0)
@@ -127,7 +127,8 @@ const Lab = (() => {
    const t=ms/1000
    if(route.trace&&t>route.trace.at(-1).t)break
    while(route.trace?.[traceIndex+1]?.t<=t)traceIndex++
-   const cmd=route.trace?route.trace[traceIndex].target:check.levels[Math.floor(t/20)]
+   while(route.commands?.[commandIndex+1]?.t<=t)commandIndex++
+   const cmd=route.commands?(route.commands[commandIndex]?.target??null):route.trace?route.trace[traceIndex].target:check.levels[Math.floor(t/20)]
    if(cmd!==target&&!paused){target=cmd;check.request(ms,cmd);ack=ms+o.lag}
    if(ms>=ack){applied=target;check.confirm(ms,target);meter.command(ms,target);ack=Infinity}
    const reference=(o.rpm+2*Math.sin(t*.8))*Math.PI/30
@@ -149,7 +150,7 @@ const Lab = (() => {
     last=ms;meter.push(ms,received,rpm);check.sample(ms,received,Math.round(rpm+rand()-.5))
    }
    if(!paused)meter.advance(ms+50,(dt,p)=>integrated+=dt*p)
-   if(ms%250===0)rows.push({t,actual:route.trace&&t-route.trace[traceIndex].t<1.5?route.trace[traceIndex].p:null,p:paused?null:received,truth:p,target:cmd,rpm,packet,torque:p*30/Math.PI/rpm,paused:+paused})
+   if(ms%250===0)rows.push({t,actual:route.trace&&t>=route.trace[traceIndex].t&&t-route.trace[traceIndex].t<1.5?route.trace[traceIndex].p:null,p:paused?null:received,truth:p,target:cmd,rpm,packet,torque:p*30/Math.PI/rpm,paused:+paused})
   }
   const seconds=Math.round((meter.seconds+meter.duration)*1000)/1000
   const elapsed=route.trace?Math.min(100,Math.floor(route.trace.at(-1).t*20+1)/20):100

@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id)
-const courses={...Lab.presets},cape=localProfile&&Replay.profile(localProfile)
+const courses={...Lab.presets,example:Validation.example()},cape=localProfile&&Replay.profile(localProfile)
 if(cape)courses.cape=cape
 for(const [key,r]of Object.entries(courses))$('course').add(new Option(r.name,key))
 const fields={
@@ -19,7 +19,7 @@ function setup(){
  o={...Lab.defaults,alt:route.alt??0}
  base=null;index=0;$('pin').textContent='Pin baseline'
  $('title').textContent=route.name
- $('note').textContent=route.trace?'Replaying recorded targets for up to 100 s.':route.erg?'Five 20 s blocks at 70 and 100 W. Sampled at 4 Hz.':route.measured?'Recorded power drives the model. Compare the dashed speed trace.':route.coast?'Freewheel with zero crank power.':route.power?'15 seconds at 1,000 W between easy efforts.':route.len?(route.len/1000).toFixed(2)+' km · Constant effort with automatic shifting.':'Six hours at a steady effort.'
+ $('note').textContent=route.synthetic?'Synthetic reference with known drag and speed noise. Try Test CdA below the graph.':route.trace?'Replaying recorded targets for up to 100 s.':route.erg?'Five 20 s blocks at 70 and 100 W. Sampled at 4 Hz.':route.measured?'Recorded power drives the model. Compare the dashed speed trace.':route.coast?'Freewheel with zero crank power.':route.power?'15 seconds at 1,000 W between easy efforts.':route.len?(route.len/1000).toFixed(2)+' km · Constant effort with automatic shifting.':'Six hours at a steady effort.'
  $('inputs').replaceChildren()
  for(const [group,list]of Object.entries(fields)){
   if(!!route.erg!==(group==='Virtual trainer'))continue
@@ -43,6 +43,7 @@ function setup(){
  }
  units=route.erg?{p:'Reported · W',target:'Target · W',truth:'Brake · W',torque:'Brake torque · Nm',rpm:'Cadence · rpm',paused:'Signal pause'}:
  {v:'Speed · km/h',p:'Crank · W',g:'Gradient · %',z:'Elevation · m',rpm:'Cadence · rpm',command:'Trainer grade · %',force:'Road force · N',drag:'Air drag · N',acc:'Acceleration · m/s²',torque:'Crank torque · Nm',chain:'Chain · m/s',roll:'Gear · m/rev',eta:'Efficiency · %',w:'W′ left · kJ',braking:'Brakes · N',rho:'Density · kg/m³',yaw:'Yaw · °'}
+ if(route.measured||route.trace)units.error='Prediction error · '+(route.erg?'W':'km/h')
  $('metric').replaceChildren()
  for(const [key,name]of Object.entries(units))$('metric').add(new Option(name,key))
  metric=$('metric').value;calculate()
@@ -54,14 +55,46 @@ function calculate(){
  [['Distance',fmt(s.d/1000,2)+' km'],[s.complete?'Duration':'Incomplete',clock(s.t)],['Mean speed',fmt(s.avg)+' km/h'],['Climbing',fmt(s.gain,0)+' m']])
  const info=route.erg?[['Max gap',s.meter.maxGap+' ms'],['Brake work',fmt(s.kj,2)+' kJ'],['Logged',fmt(s.logged,2)+' kJ'],['Bias',fmt(s.meter.bias)+' W'],['Settled steps',s.response.steps.filter(x=>x.settled!=null).length+' / '+s.response.steps.length]]:
  [['Avg power',fmt(s.watts)+' W'],['Work',fmt(s.kj)+' kJ'],['Est. kcal',fmt(s.kcal,0)],['Shifts',s.changes],['Rolling Crr',fmt(s.crr,5)]]
+ $('validation').hidden=!(route.trace||route.measured)
  if(route.trace||route.measured){
-  const key=route.erg?'p':'v',pairs=s.rows.filter(r=>Number.isFinite(r.actual)&&Number.isFinite(r[key]))
-  info[4]=['Replay MAE',fmt(pairs.reduce((a,r)=>a+Math.abs(r[key]-r.actual),0)/pairs.length)+(route.erg?' W':' km/h')]
+  Validation.errors(s,route)
+  const summary=Validation.stats(s.rows)
+  info[4]=['Replay MAE',fmt(summary.mae,2)+(route.erg?' W':' km/h')]
+  validationPanel(summary)
  }
  $('details').innerHTML=cards(info);audit()
  $('time').max=s.rows.length-1
  index=Math.min(index||Math.floor(s.rows.length*.33),s.rows.length-1)
  draw()
+}
+function validationPanel(summary){
+ const panel=$('validation'),unit=route.erg?'W':'km/h'
+ const tableRow=(label,a)=>'<tr><td>'+label+'</td><td>'+a.n+' / '+a.total+'</td>'+
+  ['bias','mae','rmse','p95'].map(k=>'<td>'+fmt(a[k],2)+'</td>').join('')+'</tr>'
+ const bins=route.erg?[['Target > 80 W',r=>r.target>80],['Target ≤ 80 W',r=>r.target<=80]]:
+  [['Climb',r=>r.g>2],['Level',r=>Math.abs(r.g)<=2],['Descent',r=>r.g< -2]]
+ panel.innerHTML='<div class="bar"><h2>Prediction error · '+unit+'</h2>'+
+  (route.measured?'<button id="fit">Test CdA →</button>':'')+'</div>'+
+  '<p>Positive bias means the simulation reads high. MAE is mean absolute error. P95 covers 95% of absolute errors.</p>'+
+  '<table><tr><th>Section</th><th>Matched</th><th>Bias</th><th>MAE</th><th>RMSE</th><th>P95</th></tr>'+
+  tableRow('Whole trace',summary)+bins.map(([name,fn])=>tableRow(name,Validation.stats(run.rows.filter(fn)))).join('')+'</table>'+
+  '<p>'+(route.erg?'Scoring uses fresh simulated packets and recorded values less than 1.5 seconds old.':
+   'Starting speed excluded. Fit uses the first '+clock(Validation.split(route))+' and checks the remaining ride. Wind, braking and rolling losses can mimic drag.')+'</p><div id="fitResult"></div>'
+ if(!route.measured)return
+ $('fit').onclick=()=>{
+  const f=Validation.fit(route,o),box=$('fitResult')
+  if(f.reason){box.textContent=f.reason;return}
+  box.innerHTML='<b>Candidate CdA '+fmt(f.best.cda,2)+' m² · '+(f.improved?'lower test error':'no clear improvement')+'</b>'+
+   '<p>Fit MAE '+fmt(f.current.mae,2)+' → '+fmt(f.best.mae,2)+' km/h ('+f.best.n+' samples). Later MAE '+fmt(f.before.mae,2)+' → '+fmt(f.after.mae,2)+' km/h ('+f.after.n+' samples). '+
+   (route.synthetic?'Synthetic data generated with CdA 0.37 m². ':'')+'This is a model comparison only.</p>'+
+   (f.improved?'<button id="applyFit">Compare with current run</button>':'')
+  if(f.improved)$('applyFit').onclick=()=>{
+   base=run;$('pin').textContent='Clear baseline'
+   o.cda=f.best.cda;$('f-cda').value=o.cda
+   metric=$('metric').value='error';calculate()
+   $('chart').scrollIntoView({block:'center'})
+  }
+ }
 }
 function audit(){
  const s=run
@@ -95,10 +128,17 @@ function draw(){
  $('legend').innerHTML='<span style="color:#ff985c">● Run</span>'+(base?'   <span style="color:#76d5c6">● Baseline</span>':'')+(route.erg&&metric==='p'?'   ┄ Target':'')+(actual?'   ┄ Recorded':'')
  let low=Infinity,high=-Infinity
  for(const [rs,k] of series)for(const r of rs)if(Number.isFinite(r[k])){low=Math.min(low,r[k]);high=Math.max(high,r[k])}
+ if(!Number.isFinite(low)){low=-1;high=1}
+ if(metric==='error'){high=Math.max(.1,Math.abs(low),Math.abs(high));low=-high}
  const pad=Math.max(.01,(high-low)*.1)
  low-=pad;high+=pad
  if(['v','p','w','rpm','braking'].includes(metric))low=Math.max(0,low)
  const x=t=>54+(W-78)*t/end,y=v=>20+(high-v)/(high-low)*(H-52)
+ if(metric==='error'&&route.measured){
+  const split=x(Validation.split(route))
+  ctx.fillStyle='#76d5c616';ctx.fillRect(split,14,W-24-split,H-44)
+  ctx.fillStyle='#b1ccc2';ctx.fillText('TEST',split+4,26)
+ }
  ctx.font='12px Segoe UI';ctx.fillStyle='#b1ccc2'
  for(let i=0;i<=4;i++){
   const v=low+(high-low)*i/4

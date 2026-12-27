@@ -15,6 +15,12 @@ async function check(){
    await p.selectOption('#course',val)
    assert.ok(await p.evaluate(()=>run.rows.length>0))
   }
+  await p.selectOption('#course','example')
+  await p.click('#fit')
+  assert.match(await p.innerText('#fitResult'),/0.37/)
+  await p.click('#applyFit')
+  assert.equal(await p.inputValue('#metric'),'error')
+  assert.equal(await p.inputValue('#f-cda'),'0.37')
   const csv=await p.evaluate(()=>Lab.trainer({}).csv)
   for(const [name,data] of [['erg.csv',csv],['road.csv','seconds,power_w,grade_pct,speed_mps\n0,170,0,7\n1,200,1,8'],['test.gpx','<gpx><trk><trkseg><trkpt lat="0" lon="0"><ele>1</ele></trkpt><trkpt lat=".01" lon="0"><ele>41</ele></trkpt></trkseg></trk></gpx>']]){
    await p.setInputFiles('#file',{name,mimeType:'text/plain',buffer:Buffer.from(data)})

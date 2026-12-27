@@ -37,24 +37,35 @@ const Replay=(()=>{
   const erg=keys.includes('elapsed_ms')
   const fields=erg?['elapsed_ms','ble_w','target_w']:['seconds','power_w','grade_pct','speed_mps']
   if(!fields.every(x=>keys.includes(x)))throw Error('Use a Switchback response CSV or seconds,power_w,grade_pct,speed_mps.')
-  const table=[]
+  const table=[],commands=[]
+  const hasRequest=erg&&keys.includes('request_ms')
   for(const line of lines){
    const cells=line.split(','),nums=fields.map(k=>cells[keys.indexOf(k)]?.trim())
    const [raw,p,g,s]=nums.map(Number),t=raw/(erg?1000:1),prev=table.at(-1)
    if(nums.some(x=>!x||!Number.isFinite(+x))||p<0||p>3000||t<0||t>43200||
     (erg?g<0||g>500:Math.abs(g)>50||s<0||s>60)||prev&&(t<=prev.t||!erg&&t-prev.t>2.5))
     throw Error('Check timestamps, gaps and numeric fields. Maximum 12 hours.')
+   if(erg){
+    const rawRequest=cells[keys.indexOf('request_ms')]?.trim()
+    const request=hasRequest?Number(rawRequest)/1000:t
+    if(hasRequest&&(!rawRequest||!Number.isFinite(request)||request<0||request>t||request<commands.at(-1)?.t))
+     throw Error('Invalid ERG request time.')
+    if(!prev||prev.g!==g)commands.push({t:request,target:g})
+   }
    table.push({t,p,g,s})
   }
   if(table.length<2||table[0].t>(erg?5:1))throw Error('Trace must start near zero and contain multiple samples.')
-  if(erg)return {name:'Recorded ERG',erg:true,trace:table.map(({t,p,g})=>({t,p,target:g}))}
+  if(erg)return {name:'Recorded ERG',erg:true,commands,trace:table.map(({t,p,g})=>({t,p,target:g}))}
+  // Start the replay at the first observation. Never credit an earlier sample.
+  const offset=table[0].t
+  for(const row of table)row.t-=offset
   const at=t=>{
    let i=0,j=table.length
    while(i+1<j){const k=(i+j)>>1;if(table[k].t<=t)i=k;else j=k}
    return table[i]
   }
   return {name:'Recorded ride',measured:true,start:table[0].s*3.6,duration:table.at(-1).t+1,
-   power:t=>at(t).p,grade:(_,t)=>at(t).g,actual:t=>at(t).s*3.6}
+   power:t=>at(t).p,grade:(_,t)=>at(t).g,actual:t=>t-at(t).t<1?at(t).s*3.6:null}
  }
  return {profile,gpx,csv}
 })()

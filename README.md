@@ -2,7 +2,9 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-## Precision Lab 7.0
+## Precision Lab 7.1
+
+Try **Drag test · synthetic** to fit aerodynamic drag on the opening section of a ride and check speed predictions on the remaining section.
 
 [Build the offline desktop lab](unreal/lab/README.md) to compare gearing and road loads, replay GPX and power data, and test the trainer logic across 2,000 simulated ERG sessions. The lab is experimental. The live Android and Unreal release stays on Precision 6.11.
 
