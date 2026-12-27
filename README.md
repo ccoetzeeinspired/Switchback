@@ -2,6 +2,10 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Precision Lab 7.0
+
+[Build the offline desktop lab](unreal/lab/README.md) to compare gearing and road loads, replay GPX and power data, and test the trainer logic across 2,000 simulated ERG sessions. The lab is experimental. The live Android and Unreal release stays on Precision 6.11.
+
 ## Precision 6.11 · Trainer response for Apex
 
 Measure reported ERG response over five 20-second blocks. The [test guide](unreal/precision/README.md) explains confirmation time, settling, overshoot, cadence checks and exporting the Bluetooth trace from Log.

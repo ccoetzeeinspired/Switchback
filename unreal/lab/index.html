@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchback · Precision Lab 7.0</title><style>/*STYLE*/</style>
+<header><b><svg width="34" height="22" viewBox="0 0 34 22"><path d="M0 21 13 1 18 8 10 21 M13 21 22 7 33 21" fill="#ff7138"/></svg>Switchback</b><span>PRECISION LAB &nbsp; / &nbsp; 7.0</span><em>● &nbsp; Offline simulation</em></header>
+<main><aside>
+<label for="course">Test scenario</label><select id="course"></select>
+<button id="upload">↑ &nbsp; Import GPX or CSV</button><input type="file" id="file" accept=".csv,.gpx" hidden>
+<p id="note"></p><div id="inputs"></div><button id="reset">Restore defaults</button></aside>
+<article><section class="top"><h1 id="title"></h1><button id="pin">Pin baseline</button><button id="export">Export CSV ↓</button></section>
+<div id="summary"></div>
+<section class="plot"><div class="bar"><select id="metric" aria-label="Chart metric"></select><span id="legend"></span><strong id="cursor"></strong></div>
+<canvas id="chart" tabindex="0" aria-label="Simulation chart. Use arrow keys to scrub."></canvas>
+<input id="time" type="range" min="0" value="0" aria-label="Inspect sample">
+<div id="readings"></div></section>
+<div id="details"></div><section class="panel" id="audit"></section>
+<section class="panel"><div class="bar"><h2>Regression suite</h2><button id="run">Run 2,000 trials →</button></div>
+<div id="results">Default settings · road physics, 100 riders, ERG response and packet loss</div></section>
+<details class="panel"><summary>Model assumptions &amp; sources</summary>
+<p>Engineering estimates only. Road runs prescribe crank power and choose gears near your preferred cadence. The orange trace follows the selected metric. A pinned run shares the time axis until it ends. Road speed uses gravity, rolling losses, wind, drivetrain losses and rotating mass. The trainer grade is a parallel preview of Switchback’s 24-step controller. It does not change virtual speed.</p>
+<p>Elevation uses a 30 m window. GPX bends estimate corner speed from heading changes. The built-in Cape profile has elevation only. Wind is relative to the bicycle. Tyre pressure, chainline losses, pack shelter, cadence response, 23% metabolic efficiency and the ERG flywheel are illustrative assumptions. W′ describes a finite budget above critical power. It cannot predict long-term fatigue.</p>
+<p>CSV replay accepts seconds,power_w,grade_pct,speed_mps at one-second intervals or a Precision response export (first 100 seconds). Time gaps over 2.5 s in road data are rejected. ERG replay uses recorded targets with simulated latency. The dashed line shows recorded values. Simulated recovery after a gap is automatic in this lab only.</p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/28121252/">Road power model</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7552657/">Critical power</a> · <a href="https://www.bicyclerollingresistance.com/specials/crr-load-test">Tyre drum data</a> · <a href="https://www.gribble.org/cycling/power_v_speed.html">Power reference</a></p></details>
+</article></main><script>/*SCRIPT*/</script></html>
