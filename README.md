@@ -2,6 +2,10 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Precision 6.9 · Android companion for Apex
+
+The [precision build and comparison ride](unreal/precision/README.md) cover time-weighted Bluetooth power and cadence, ERG tracking, signal gaps and the choice of hub or crank power for simulated speed. The Windows host remains Apex 9.0.
+
 ## Apex 9.0 · The Genesis rider in Unreal
 
 ![The new player riding the Cape Peninsula](docs/apex90.jpg)
