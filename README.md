@@ -2,7 +2,9 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-## Precision 6.9 · Android companion for Apex
+## Precision 6.10 · Dynamics for Apex
+
+Try the new 300 m Terrain comparison under Ride → Quick test. Classic keeps the existing response. Dynamics models cadence-dependent gear changes and translates wind, shelter and surface effects into gradual trainer load changes. The [comparison guide](unreal/precision/README.md) explains assumptions and limits.
 
 The [precision build and comparison ride](unreal/precision/README.md) cover time-weighted Bluetooth power and cadence, ERG tracking, signal gaps and the choice of hub or crank power for simulated speed. The Windows host remains Apex 9.0.
 

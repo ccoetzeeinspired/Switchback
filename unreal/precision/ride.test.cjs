@@ -58,6 +58,47 @@ test('Android client replay: power burst, ERG, pause, signal loss, save, export 
   assert.equal(terrain.power,200);
   assert.ok(terrain.dist>0&&Math.abs(terrain.ascent-terrain.dist*.07)<1e-6);
   assert.match(terrain.csv,/,1,,3.5$/);
+  const trials=await p.evaluate(()=>{
+   window.simTime+=1000;
+   rider.difficulty=50;rider.headwind=30;
+   function trial(on){
+    reading(185,85,4,simTime);
+    terrainCheck(on);
+    if(!running||!free()||$("controls").hidden)throw Error('Comparison failed to start');
+    const requests=[];
+    let prior;
+    for(let j=0;running&&j<400;j++){
+     if(lastGoal!==prior){
+      prior=lastGoal;requests.push(prior-2000);confirmed(prior,45);
+     }
+     simTime+=250;reading(185,85,4,simTime);tick();
+    }
+    if(running)throw Error('Comparison did not finish');
+    return {requests,s:historyList[0],response:$("roadResponse").value,csv:csvRows(records)};
+   }
+   const classic=trial(false),dynamic=trial(true);
+   $("roadResponse").value="dynamic";$("roadResponse").onchange({target:$("roadResponse")});
+   setStyle(true);reading(160,80,4,simTime);startRide();
+   const started=dynamics.enabled;
+   for(let i=0;i<24;i++){simTime+=250;reading(160,80,4,simTime);tick()}
+   shift(1);simTime+=300;tick();
+   const effect=dynamics.current.environment, shifts=dynamics.shifts;
+   finish(true);
+   quick(50);
+   const erg=[dynamics.enabled,lastGoal];finish(true);
+   return {classic,dynamic,started,effect,shifts,erg};
+  });
+  assert.deepEqual(trials.classic.requests,[0,-150,150]);
+  assert.ok(trials.dynamic.requests.includes(-150)&&trials.dynamic.requests.includes(150));
+  assert.equal(trials.dynamic.response,'classic');
+  assert.equal(trials.dynamic.s.ascent,3);
+  assert.match(trials.dynamic.csv,/gear_delta_pct,environment_delta_pct/);
+  assert.ok(trials.dynamic.csv.split('\r\n').every(r=>r.split(',').length===20));
+  assert.ok(trials.classic.csv.split('\r\n').every(r=>r.split(',').length===12));
+  assert.equal(trials.dynamic.s.precision.dynamics.p95,50);
+  assert.equal(trials.dynamic.s.precision.dynamics.enabled,true);
+  assert.equal(trials.started,true);assert.ok(trials.effect>0);
+  assert.equal(trials.shifts,1);assert.deepEqual(trials.erg,[false,70]);
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

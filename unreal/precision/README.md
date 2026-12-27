@@ -1,12 +1,30 @@
-# Precision 6.9 · Android companion for Apex
+# Precision 6.10 · Dynamics for Apex
 
-Install Switchback-Precision.apk over Peloton 6.8. The package ID remains local.switchback.atlas68 and the version code advances to 69. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade.
+Install Switchback-Dynamics.apk over Peloton 6.8 or Precision 6.9. The package ID remains local.switchback.atlas68 and the version code advances to 70. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+
+## Terrain comparison
+
+Pair the trainer. Under Ride → Quick test, scroll past the fixed ERG tests to Terrain comparison. Ride Classic and Ride Dynamics each start a 300 m ride in calm air. Each leg is 100 m. Both use the same flat, −3% and +3% sequence with shifting enabled. Compare at the same cadence in gear 12, then repeat with a shift on the flat. Neither test changes your preferences. Terrain has no wattage cap. End the ride if the load feels wrong.
+
+For a regular route choose Rider → Position & resistance → Terrain response → Dynamics, then select Terrain in Ride. ERG, assessments, demos and the original quick tests keep the previous controls. The Dynamics setting applies to the next real Terrain ride.
+
+## What changes
+
+The Dynamics speed solver balances wheel work against changes in kinetic energy and road resistance using midpoint speed at steps up to 50 ms. It retains the original acceleration and speed limits, which can discard energy at the limits. The existing rider mass, equipment, rolling resistance, wind, draft and posture settings supply the forces.
+
+The experimental trainer controller requests an equivalent gradient through FTMS. The KICKR still applies its own simulation. Gear 12 uses the scaled hill unchanged in still air on the reference tyres. The model estimates a 5.5 m rollout per crank turn at neutral and a 6.5% ratio step. It uses cadence up to 115 rpm. The rolling and positive climbing torque terms scale with the ratio and aerodynamic torque with its cube, with soft compression in the outer gears. These are model assumptions, not measured gear ratios or electronic gear commands.
+
+Only the difference from calm air and baseline rolling resistance is added for wind, draft, equipment and wet roads. This correction is limited to ±1.5 percentage points. Hill feel scales road grade alone. The final request is bounded to −6% through +8%. The first request is within −1% to +0.6%. Changes are spaced at least 250 ms apart and limited to +1.8 or −3.2 percentage points per second, at most +0.6 or −1 per update. These limits apply to app requests. Trainer response depends on hardware and Bluetooth.
+
+The ride log shows command count, mean and approximate 95th percentile of Android command confirmation latency, including queue retries and callback processing. This excludes handlebar input delay and mechanical settling. Dynamics adds shift count and time spent requesting slopes beyond the limits. The comparison is simulated and awaits physical testing.
+
+Dynamics CSV exports add end-of-bin controller snapshots for gear, relative ratio, scaled hill, gear and environmental corrections, bounded target, ramped request and clipping flag. The accepted column separately requires a stable acknowledgement throughout the interval. An empty accepted value during a transition is expected.
 
 ## First comparison ride
 
 1. Check Rider weight, bike plus kit weight, posture, FTP and terrain difficulty. Keep the previous crank estimate for your baseline. Choose solo, calm and the same equipment between runs.
 2. Ride a comfortable constant ERG interval for at least a minute at a steady cadence. End and save. Open Log and expand Trainer accuracy & signal. Look for gaps and delayed updates before interpreting the average signed and absolute differences. Positive bias means reported watts exceeded the accepted target. The comparison excludes the first five seconds after a changed target, zero cadence and power held beyond 1.5 seconds. At least ten eligible seconds are required.
-3. Repeat a familiar Terrain segment in gear 12. A 7% road at 50% difficulty requests a 3.5% slope. Gear 13 adds 0.34 percentage points. Full road grade still drives the virtual physics. The trainer request is limited to -6% through +8%. Terrain has no wattage cap. Wind and drafting affect virtual motion. The FTMS simulation command retains its existing zero wind and fixed coefficients.
+3. In Classic, repeat a familiar Terrain segment in gear 12. A 7% road at 50% difficulty requests a 3.5% slope. Gear 13 adds 0.34 percentage points. Full road grade still drives the virtual physics. The FTMS simulation command retains its existing zero wind and fixed coefficients.
 4. To compare power assumptions, select Rider → Position & resistance → Power basis for virtual speed. Hub uses Bluetooth watts directly at the wheel. Crank multiplies those watts by 0.965. The setting takes effect next trainer ride. It does not calibrate the trainer. The two options leave ERG, terrain commands, recorded power, course estimates, demos and AI unchanged. Both choices are modelling assumptions.
 
 The ERG report measures tracking using the same trainer for command and feedback. Independent wattage accuracy requires a separate calibrated reference meter. A separate cadence sensor takes priority when fresh. The optional Wi-Fi readout remains display only. Packet rate uses Bluetooth power arrival times. The age shown includes Android delivery delay. There is no increase to the trainer broadcast frequency.
