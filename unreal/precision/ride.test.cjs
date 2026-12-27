@@ -99,6 +99,39 @@ test('Android client replay: power burst, ERG, pause, signal loss, save, export 
   assert.equal(trials.dynamic.s.precision.dynamics.enabled,true);
   assert.equal(trials.started,true);assert.ok(trials.effect>0);
   assert.equal(trials.shifts,1);assert.deepEqual(trials.erg,[false,70]);
+  const response=await p.evaluate(async()=>{
+   const old=historyList.find(r=>r.precision?.dynamics?.enabled&&r.name.includes('comparison'));
+   const bundle=await makeBundle(old), parsed=parseBundle(bundle);
+   const invalid=JSON.parse(bundle);invalid.rows[0][12]=100;
+   let rejected=false;try{parseBundle(JSON.stringify(invalid))}catch{rejected=true}
+   performance.now=()=>window.simTime;
+   rider.cap=90;reading(70,85,4,simTime);startResponse();
+   if(running)throw Error('cap ignored');
+   rider.cap=150;startResponse();
+   const levels=[];
+   for(let n=0;running&&n<401;n++){
+    if(levels.at(-1)!==lastGoal){levels.push(lastGoal);confirmed(lastGoal,50)}
+    simTime+=250;
+    const powerNow=levels.length>1&&n%80<5?levels.at(-2):lastGoal;
+    reading(powerNow,85,4,simTime);tick();
+   }
+   const s=historyList[0],data=await samples('get','response-'+s.started);
+   const trace=data.split('\r\n');
+   return {levels,complete:s.complete,seconds:s.sec,steps:s.precision.response.steps,trace:trace.length,
+    rejected,columns:parsed.rows[0].length,last:commands.at(-1)};
+  });
+  assert.deepEqual(response.levels,[70,100,70,100,70]);
+  assert.equal(response.seconds,100);assert.equal(response.complete,true);
+  assert.equal(response.trace,401);assert.equal(response.last,'reset');
+  assert.equal(response.steps.length,4);
+  for(const s of response.steps)assert.equal(s.settled,1500);
+  assert.equal(response.columns,20);assert.equal(response.rejected,true);
+  await p.reload();
+  await p.evaluate(()=>{tab(2);window.Bike.saveActivity=s=>window.savedTrace=s});
+  const item=p.getByText('Export response CSV',{exact:true}).first();
+  await item.evaluate(e=>e.closest('details').open=true);
+  await item.click({timeout:3000});
+  await p.waitForFunction(()=>window.savedTrace?.startsWith('elapsed_ms,block,target_w,request_ms,'),null,{timeout:3000});
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

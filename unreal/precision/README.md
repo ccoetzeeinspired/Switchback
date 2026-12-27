@@ -1,6 +1,16 @@
-# Precision 6.10 · Dynamics for Apex
+# Precision 6.11 · ERG response and Dynamics for Apex
 
-Install Switchback-Dynamics.apk over Peloton 6.8 or Precision 6.9. The package ID remains local.switchback.atlas68 and the version code advances to 70. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+Install Switchback-Response.apk over Peloton 6.8 or Precision 6.9–6.10. The package ID remains local.switchback.atlas68 and the version code advances to 71. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+
+## Measure ERG response
+
+After warming up, pair the trainer, pedal steadily and open Ride → ERG response. Choose two comfortable targets 20–40 W apart, starting at 50 W or more and within both your ERG cap and 150 W. The default sequence is 70, 100, 70, 100 and 70 W. Each block lasts 20 seconds. Keep the same physical gear and cadence. The test uses fixed targets, ends automatically and saves to Log. It leaves FTP, calibration and Terrain preferences untouched.
+
+Expand ERG response in the saved ride. Each transition starts at the app request. Confirmation measures the time until the app sees acceptance. Settling time is the start of the first three-second run of readings within ±5 W or ±5% of target, whichever is larger, during the first 15 seconds. Overshoot is the largest excursion beyond target in the direction of change. Late bias is mean reported power minus target over seconds 10–15. Means for rising and falling responses require two settled transitions in that direction.
+
+The analysis checks the previous five seconds for stable power, rejects missing or delayed confirmations and checks for sample gaps above 1.5 seconds. Cadence must stay at least 40 rpm and within 7 rpm of its pre-step mean. Low reporting rates limit timing resolution. Pedalling, trainer smoothing and the Bluetooth path all affect the outcome. This measures reported response, not absolute power accuracy or a physical calibration.
+
+Export response CSV in Log gives the individual Bluetooth power readings with cadence and request and confirmation times relative to the first request. It excludes readings arriving behind the recorded timeline, and keeps up to 5,000 readings. It lives locally beside the ride and is removed with it. Ordinary CSV and portable ride exports contain the per-second data only. The importer accepts the 12- and 20-column telemetry formats as well as older recordings.
 
 ## Terrain comparison
 

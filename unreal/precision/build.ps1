@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\..\.."
 node unreal/precision/prepare.cjs
 if($LASTEXITCODE){throw 'Staging failed'}
-node --test unreal/precision/dynamics.test.cjs unreal/precision/meter.test.cjs unreal/precision/ride.test.cjs
+node --test unreal/precision/response.test.cjs unreal/precision/dynamics.test.cjs unreal/precision/meter.test.cjs unreal/precision/ride.test.cjs
 if($LASTEXITCODE){throw 'Replay failed'}
 $tool="$env:LOCALAPPDATA\SwitchbackSDK"
 $env:JAVA_HOME=(Get-ChildItem $tool -Directory -Filter 'jdk-17*')[0].FullName
@@ -27,4 +27,4 @@ if(Test-Path $prior){
  if((Get-CompanionSigner $prior) -ne (Get-CompanionSigner "$dir/Switchback-Precision.apk")){throw 'Unexpected signing key'}
  Write-Output 'Same signer as companion 6.8'
 }
-Copy-Item "$dir/Switchback-Precision.apk" '../Switchback-Dynamics.apk' -Force
+Copy-Item "$dir/Switchback-Precision.apk" '../Switchback-Response.apk' -Force

@@ -2,7 +2,9 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
-## Precision 6.10 · Dynamics for Apex
+## Precision 6.11 · Trainer response for Apex
+
+Measure reported ERG response over five 20-second blocks. The [test guide](unreal/precision/README.md) explains confirmation time, settling, overshoot, cadence checks and exporting the Bluetooth trace from Log.
 
 Try the new 300 m Terrain comparison under Ride → Quick test. Classic keeps the existing response. Dynamics models cadence-dependent gear changes and translates wind, shelter and surface effects into gradual trainer load changes. The [comparison guide](unreal/precision/README.md) explains assumptions and limits.
 
