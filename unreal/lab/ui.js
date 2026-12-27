@@ -21,6 +21,8 @@ function setup(){
  $('title').textContent=route.name
  $('note').textContent=route.synthetic?'Synthetic reference with known drag and speed noise. Try Test CdA below the graph.':route.trace?'Replaying recorded targets for up to 100 s.':route.erg?'Five 20 s blocks at 70 and 100 W. Sampled at 4 Hz.':route.measured?'Recorded power drives the model. Compare the dashed speed trace.':route.coast?'Freewheel with zero crank power.':route.power?'15 seconds at 1,000 W between easy efforts.':route.len?(route.len/1000).toFixed(2)+' km · Constant effort with automatic shifting.':'Six hours at a steady effort.'
  $('inputs').replaceChildren()
+ $('pin').hidden=$('reset').hidden=!!route.field
+ if(route.field)return reviewField()
  for(const [group,list]of Object.entries(fields)){
   if(!!route.erg!==(group==='Virtual trainer'))continue
   const el=document.createElement('details')
@@ -47,6 +49,30 @@ function setup(){
  $('metric').replaceChildren()
  for(const [key,name]of Object.entries(units))$('metric').add(new Option(name,key))
  metric=$('metric').value;calculate()
+}
+function reviewField(){
+ const s=run=route,last=s.rows.at(-1)
+ $('note').textContent='Recorded KICKR values on the active ride clock. Blank heart rate means no recent reading. Virtual speed comes from Switchback.'
+ $('validation').hidden=true
+ $('summary').innerHTML=cards([['Distance',fmt(last.d/1000,2)+' km'],['Active time',clock(s.t)],['Mean power',fmt(s.avg)+' W'],['Mean HR',fmt(s.hr,0)+' bpm']])
+ $('details').innerHTML=cards([['HR coverage',fmt(s.coverage,0)+'%'],['Work',fmt(s.work)+' kJ'],['Ack P95',fmt(s.p95,0)+' ms'],['Power packets',s.packets],['Shifts',s.shifts]])
+ units={p:'Power · W',hr:'Heart rate · bpm',rpm:'Cadence · rpm',v:'Virtual speed · km/h',g:'Road grade · %',gain:'Climbing · m',gear:'Gear',ble:'Power packets / bin',age:'Reading age · ms'}
+ if(s.rows.some(r=>r.fps!=null)){units.fps='PC stream · fps';units.rtt='PC round trip · ms'}
+ if(s.terrain)units.grade='Accepted grade · %'
+ else units.erg='Accepted ERG · W'
+ $('metric').replaceChildren()
+ for(const [key,label]of Object.entries(units))$('metric').add(new Option(label,key))
+ metric='p';index=s.marks[0]??0;$('time').max=s.rows.length-1
+ $('audit').innerHTML='<h2>Ride notes</h2><p>'+(s.complete?'Route completed.':'Saved before the finish.')+(s.partial?' Some diagnostic events are unavailable.':'')+' '+s.marks.length+' marks · '+s.pauses.length+' pauses. Ack measures command confirmation, not load response.</p>'
+ for(const [name,list] of [['Mark',s.marks],['Pause',s.pauses]]){
+  for(const i of list.slice(0,100)){
+   const button=document.createElement('button')
+   button.textContent=name+' '+clock(i)
+   button.onclick=()=>{index=i;draw();$('chart').scrollIntoView({block:'center'})}
+   $('inputs').append(button)
+  }
+ }
+ draw()
 }
 function calculate(){
  run=route.erg?Lab.trainer(route,o):Lab.ride(route,o)
@@ -125,7 +151,7 @@ function draw(){
  if(route.erg&&metric==='p')series.unshift([run.rows,'target','#e8ed9c',true])
  const actual=(route.trace&&metric==='p')||(route.measured&&metric==='v')
  if(actual)series.unshift([run.rows,'actual','#fff',true])
- $('legend').innerHTML='<span style="color:#ff985c">● Run</span>'+(base?'   <span style="color:#76d5c6">● Baseline</span>':'')+(route.erg&&metric==='p'?'   ┄ Target':'')+(actual?'   ┄ Recorded':'')
+ $('legend').innerHTML=route.field?'Recorded':'<span style="color:#ff985c">● Run</span>'+(base?'   <span style="color:#76d5c6">● Baseline</span>':'')+(route.erg&&metric==='p'?'   ┄ Target':'')+(actual?'   ┄ Recorded':'')
  let low=Infinity,high=-Infinity
  for(const [rs,k] of series)for(const r of rs)if(Number.isFinite(r[k])){low=Math.min(low,r[k]);high=Math.max(high,r[k])}
  if(!Number.isFinite(low)){low=-1;high=1}
@@ -159,7 +185,7 @@ function draw(){
  if(Number.isFinite(row[metric])){ctx.fillStyle='white';ctx.beginPath();ctx.arc(x(row.t),y(row[metric]),4,0,Math.PI*2);ctx.fill()}
  const other=base?.rows[index]?.[metric]
  $('cursor').textContent=clock(row.t)+'  ·  '+fmt(row[metric],2)+(Number.isFinite(other)?'  /  '+fmt(other,2):'')
- $('readings').innerHTML=cards(route.erg?[['Target',row.target+' W'],['Reported',fmt(row.p,0)+' W'],['Brake',fmt(row.truth)+' W'],['Cadence',fmt(row.rpm)+' rpm'],['Signal',row.paused?'Paused':row.packet==null?'Held':'Live']]:
+ $('readings').innerHTML=cards(route.field?[['Distance',fmt(row.d/1000,2)+' km'],['Heart rate',fmt(row.hr,0)+' bpm'],['Power',row.p+' W'],['Cadence',row.rpm+' rpm'],['Grade',fmt(row.g)+'%']]:route.erg?[['Target',row.target+' W'],['Reported',fmt(row.p,0)+' W'],['Brake',fmt(row.truth)+' W'],['Cadence',fmt(row.rpm)+' rpm'],['Signal',row.paused?'Paused':row.packet==null?'Held':'Live']]:
  [['Progress',fmt(row.d/1000,2)+' km'],['Gradient',fmt(row.g)+'%'],['Gear',row.front+' × '+row.rear],['Cadence',fmt(row.rpm,0)+' rpm'],['W′ left',fmt(row.w)+' kJ']])
 }
 $('course').onchange=$('reset').onclick=setup
@@ -176,9 +202,9 @@ $('upload').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  try{
-  if(f.size>12e6)throw Error('Choose a file under 12 MB.')
+  if(f.size>20e6)throw Error('Choose a file under 20 MB.')
   const text=await f.text()
-  courses.custom=f.name.toLowerCase().endsWith('.gpx')?Replay.gpx(text):Replay.csv(text)
+  courses.custom=f.name.toLowerCase().endsWith('.json')?fieldRide(text):f.name.toLowerCase().endsWith('.gpx')?Replay.gpx(text):Replay.csv(text)
   $('course').querySelector('[value=custom]')?.remove()
   $('course').add(new Option(courses.custom.name,'custom',true,true));setup()
  }catch(err){alert(err.message)}

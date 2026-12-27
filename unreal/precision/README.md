@@ -1,6 +1,20 @@
-# Precision 7.2 · Road physics for Apex
+# Precision 7.3 · Ride diagnostics for Apex
 
-Install Switchback-Road.apk over Peloton 6.8 or Precision 6.9–6.11. The package ID remains local.switchback.atlas68 and the version code advances to 72. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+Install Switchback-Field.apk over Peloton 6.8 or Precision 6.9–7.2. The package ID remains local.switchback.atlas68 and the version code advances to 73. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+
+## Capture a ride
+
+1. Open **2 - Phone host** in Switchback Apex 9.0 for Unreal video. Keep the host open. Connect the phone over the same local network as usual.
+2. Pair the KICKR, then choose **Sensors → Heart rate**. Select the strap. Check live watts and bpm before starting. Heart rate is optional and never controls resistance.
+3. Select your route and normal riding mode. Keep **Record ride diagnostics locally** checked. This records real trainer sessions only. The setting persists. Turn it off to keep ordinary ride logging without the additional trace.
+4. **Mark moment** places a timestamp in the trace. Use it if something feels off. **Save & end** works at any point. Wait for **Saving ride…** to change to **Export ride diagnostics** in the log. Stop & discard pauses first and needs a second confirmation within six seconds.
+5. Export to Downloads and open the .trace.json file with **Import ride, GPX or CSV** in the desktop lab. The ordinary CSV, TCX and portable ride file remain separate.
+
+The file includes rider settings, power, cadence, heart rate if paired, virtual distance, gradient, gear, commands, acknowledgments, interruptions, markers and available stream measurements. It omits GPS coordinates, pairing codes, device names and rider name. It contains personal data. Keep it private. There is no automatic diagnostic upload.
+
+The first two event fields are milliseconds since recording started and the current active simulation clock. The latter advances on ride ticks. BLE delivery age estimates the difference between notification arrival and handling. Negative BLE fields indicate missing values. Auxiliary channels 0, 1 and 2 are heart rate, cadence and power. The terrain command encodes 2000 plus hundredths of a percent. ERG uses watts. Acknowledgment delay measures command confirmation, not mechanical response. Stream round trips are smoothed. Reported speed is virtual. A single trainer cannot independently establish power accuracy.
+
+The recorder flushes events in small chunks. Ride recovery checkpoints occur at five active seconds, then every 30 seconds and on pause with completed samples. Reopening after interruption restores the last committed checkpoint to the log. Uncommitted samples can be lost. The event budget is 11 million JSON characters. A failed or limited trace is flagged on export. The one-second log continues separately. Removing a ride removes its diagnostic chunks.
 
 ## Free ride physics
 

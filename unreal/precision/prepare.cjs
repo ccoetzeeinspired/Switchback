@@ -4,7 +4,7 @@ process.chdir(path.resolve(__dirname,'../..'));
 const from='out/peloton-client/',dir='out/precision-client/';
 const read=f=>fs.readFileSync(f,'utf8').replace(/\r/g,'');
 fs.cpSync(from+'assets',dir+'assets',{recursive:true});
-for(const file of ['meter.js','dynamics.js','response.js','check-ui.js'])fs.copyFileSync(path.join(__dirname,file),dir+'assets/'+file);
+for(const file of ['meter.js','dynamics.js','response.js','check-ui.js','capture.js'])fs.copyFileSync(path.join(__dirname,file),dir+'assets/'+file);
 function patch(file,changes){
  let s=read(from+file);
  for(const [a,b] of changes){
@@ -13,7 +13,7 @@ function patch(file,changes){
  }
  fs.writeFileSync(dir+file,s);
 }
-patch('AndroidManifest.xml',[['versionCode="68"','versionCode="72"'],['6.8.0-preview1','7.2.0-precision']]);
+patch('AndroidManifest.xml',[['versionCode="68"','versionCode="73"'],['6.8.0-preview1','7.3.0-precision']]);
 patch('Ride.java',[
  ['boolean csv = xml.startsWith("seconds,distance_m,power_w,");','boolean csv = xml.startsWith("seconds,distance_m,power_w,") || xml.startsWith("elapsed_ms,block,target_w,request_ms,");'],
  ['  void send(int op) {','  long controlStart;\n  void send(int op) {\n    controlStart = SystemClock.elapsedRealtime();'],
@@ -41,7 +41,7 @@ patch('assets/index.html',[
   '<p>Pair the KICKR first. Ride 100 m flat, 100 m at −3% and 100 m at +3% in calm air. Both buttons start Terrain with shifting enabled and no wattage cap. Use gear 12 for a neutral comparison. Your saved mode stays unchanged.</p>',
   '<div class="row"><button onclick="terrainCheck(false)">Ride Classic</button><button onclick="terrainCheck(true)">Ride Dynamics</button></div>'
  ].join('\n')],
- ['Peloton 6.8 · Preview','Precision 7.2'],
+ ['Peloton 6.8 · Preview','Precision 7.3'],
  ['<script src="app.js">','<script src="meter.js"></script>\n  <script src="dynamics.js"></script>\n  <script src="response.js"></script>\n  <script src="check-ui.js"></script>\n  <script src="app.js">'],
  ['Power cap applies to ERG only.\n        </p>', 'Power cap applies to ERG only.\n        </p>\n        <label>Power basis for virtual speed<select id="powerBasis"><option value="crank">Crank estimate · 3.5% loss (previous)</option><option value="hub">Direct drive · use reported watts at hub</option></select></label><p>Only affects virtual speed on a trainer. Recorded watts and resistance commands stay unchanged.</p>\n        <label>Free ride physics<select id="roadModel"><option value="demo">Precision · demo only</option><option value="on">Precision · demo and trainer</option><option value="off">Previous model</option></select></label><div class="row"><label>Route air · °C<input type="number" id="airTemp" min="-20" max="50" value="18"></label><label>Humidity · %<input type="number" id="airHumidity" min="0" max="100" value="55"></label></div><p>Precision uses momentum and route elevation for virtual speed. Temperature and humidity describe the route. Applies to solo routes and pace partners with Classic controls. Reaching a hill sooner can change when resistance adjusts.</p><label>Terrain response<select id="roadResponse"><option value="classic">Classic · fixed gear steps</option><option value="dynamic">Dynamics · cadence, wind and draft</option></select></label><p>Experimental Terrain mode. Starts near level and ramps. Begin in an easy gear. Hill feel scales climbs and descents. Wind and gearing still apply at 0%. No wattage cap. ERG and assessments use classic controls.</p>']
 ]);
@@ -208,4 +208,5 @@ patch('assets/release.js',[
 ]);
 fs.appendFileSync(dir+'assets/app.js','\n$("powerBasis").value=localStorage.powerBasis==="hub"?"hub":"crank";$("powerBasis").onchange=e=>localStorage.powerBasis=e.target.value;\n$("roadResponse").value=localStorage.roadResponse==="dynamic"?"dynamic":"classic";$("roadResponse").onchange=e=>localStorage.roadResponse=e.target.value;\n');
 fs.appendFileSync(dir+'assets/app.js','\n'+read(__dirname+'/air.js'));
+require('./capture-patch.cjs')(dir);
 fs.writeFileSync(dir+'apk.ps1',read('out/PelotonRuntime/apk.ps1').replaceAll('peloton-client','precision-client').replaceAll('Switchback-Atlas68','Switchback-Precision').replace(/Copy-Item .*/, ''));

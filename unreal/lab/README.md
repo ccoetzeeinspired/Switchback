@@ -1,4 +1,4 @@
-# Precision Lab 7.1
+# Precision Lab 7.3
 
 Run `node unreal/lab/build.cjs` from the project root. Open **Switchback Lab.html** locally. The standalone page contains the model and the same RideMeter, RideDynamics and ResponseCheck sources used by Precision. It makes no Bluetooth, PC link or network requests. Source links open externally on demand. No Android or Unreal rebuild is required.
 
@@ -6,6 +6,10 @@ Run `node unreal/lab/build.cjs` from the project root. Open **Switchback Lab.htm
 2. Try **Rolling pass**. Switch the metric to trainer grade, crank torque or rollout. Grade scale affects the parallel controller preview. Speed follows the physical route.
 3. Compare **ERG steps** with different latency, brake response and flywheel inertia. **Signal interruptions** forces three four-second blackouts. Inspect the response table for rejected steps.
 4. **Run 2,000 trials** uses fixed settings independent of the current editor. Each 100-second simulated session varies signal quality, lag, response, inertia, saturation and drift. Passing checks bounds, pause handling and finite output. No test measures real trainer accuracy.
+
+## Review a trainer ride
+
+Import the **Export ride diagnostics** .trace.json file from Precision 7.3. The recorded timeline opens without rerunning physics. Use the metric selector to inspect watts, heart rate, cadence, grade, virtual speed, accepted commands, packet counts and available PC stream statistics. Mark and pause buttons jump to the corresponding active second. A pause removes wall time from this chart. Original timestamps remain in the exported JSON. HR coverage measures time with a recent valid reading.
 
 ## Test predictions
 

@@ -17,6 +17,7 @@ local.properties
 .DS_Store
 /Switchback.html
 *.ride.json
+*.trace.json
 __pycache__/
 *.tif
 *.partial

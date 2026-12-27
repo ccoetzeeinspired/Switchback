@@ -36,6 +36,7 @@ test('Android client replay: power burst, ERG, pause, signal loss, save, export 
   assert.equal(data.summary.precision.mae,0);assert.ok(data.summary.precision.steady>=14);
   assert.equal(data.commands.at(-1),'reset');
   assert.equal(data.csv.split('\r\n').length,22);assert.match(data.tcx,/<Watts>150<\/Watts>/);
+  await p.evaluate(()=>savingRides.get(historyList[0].started))
   await p.reload();assert.equal(await p.evaluate(()=>historyList[0].avg),74);
   const terrain=await p.evaluate(()=>{
    performance.now=()=>window.simTime;
