@@ -11,10 +11,7 @@ const Lab = (() => {
   '11–34':[11,12,13,14,15,17,19,21,24,27,30,34],
   '10–36':[10,11,12,13,15,17,19,21,24,28,32,36]}
  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
- function density(z,t,h){
-  const vap=611.2*Math.exp(17.67*t/(243.5+t))*h/100
-  return (101325*(1-2.25577e-5*z)**5.25588-.378*vap)/(287.05*(273.15+t))
- }
+ const {density,speed}=typeof require==='function'?require('../precision/physics'):RoadPhysics
  function tyres(o){
   const load=(o.kg+o.bike)/85, q=o.psi/75*(o.width/28)**1.5/load
   return .00402*load**.12*o.surface*(.8+.2/q+.35*Math.max(0,q-1)**2*o.surface)
@@ -47,14 +44,6 @@ const Lab = (() => {
  }
  function energy(w,p,cp,cap,dt){
   return p>=cp?Math.max(0,w-(p-cp)*dt):cap-(cap-w)*Math.exp((p-cp)*dt/cap)
- }
- function speed(v,p,m,road,h){
-  let mid=v
-  for(let i=0;i<3;i++){
-   const coast=v-road.force(mid)*h/(2*m)
-   mid=(coast+Math.sqrt(coast*coast+2*p*h/m))*.5
-  }
-  return Math.max(0,Math.min(v+2.5*h,2*mid-v))
  }
  const presets={
   ridge:{name:'Rolling pass',len:8000,grade:d=>4*Math.sin(d/550)+2*Math.sin(d/240),bends:[[3050,28],[6050,36]]},

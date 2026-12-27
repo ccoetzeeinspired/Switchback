@@ -132,6 +132,47 @@ test('Android client replay: power burst, ERG, pause, signal loss, save, export 
   await item.evaluate(e=>e.closest('details').open=true);
   await item.click({timeout:3000});
   await p.waitForFunction(()=>window.savedTrace?.startsWith('elapsed_ms,block,target_w,request_ms,'),null,{timeout:3000});
+  const demo=await p.evaluate(()=>{
+   performance.now=()=>window.simTime
+   window.horizonStartAllowed=()=>true
+   config.opposition='off';config.pacer=true
+   route=makeRoute('Demo','Coast',1000,[0,50])
+   startRide()
+   for(let i=0;i<40;i++){simTime+=250;tick()}
+   const data={active:!!roadAir,dist,ascent,real,velocity}
+   finish(true)
+   return data
+  })
+  assert.equal(demo.real,false);assert.equal(demo.active,true)
+  assert.ok(demo.dist>0&&demo.velocity>0&&Math.abs(demo.ascent-demo.dist*.05)<1e-6)
+  const runs=await p.evaluate(()=>{
+   performance.now=()=>window.simTime
+   window.horizonStartAllowed=()=>true
+   paired();setStyle(true);config.opposition='off';config.pacer=false
+   $('roadResponse').value='classic'
+   function run(mode,alt){
+    $('roadModel').value=mode
+    route=makeRoute('Air test','Coast',5000,[alt,alt])
+    reading(200,85,4,simTime)
+    startRide()
+    const start=commands.length-1
+    for(let i=0;i<240;i++){simTime+=250;reading(200,85,4,simTime);tick()}
+    const result={active:!!roadAir,dist,energy,elapsed,requests:commands.slice(start),rho:roadMove?.rho}
+    finish(true)
+    return result
+   }
+   const previous=run('demo',0),sea=run('on',0),high=run('on',2000)
+   $('roadResponse').value='dynamic'
+   const dynamicsRun=run('on',0)
+   return {previous,sea,high,dynamicsRun}
+  })
+  assert.equal(runs.previous.active,false)
+  assert.equal(runs.dynamicsRun.active,false)
+  assert.ok(runs.sea.active&&runs.sea.rho>runs.high.rho&&runs.high.dist>runs.sea.dist)
+  for(const run of [runs.previous,runs.sea,runs.high]){
+   assert.equal(run.elapsed,60);assert.equal(run.energy,12000)
+   assert.deepEqual(run.requests,runs.previous.requests)
+  }
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });

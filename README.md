@@ -2,11 +2,15 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Precision 7.2 · Road physics
+
+[Free ride physics](unreal/precision/README.md) brings momentum, elevation-dependent air density and weather settings to solo routes and pace partners. Try it in a demo or opt in for trainer rides under Rider. The Apex 9.0 host stays the same.
+
 ## Precision Lab 7.1
 
 Try **Drag test · synthetic** to fit aerodynamic drag on the opening section of a ride and check speed predictions on the remaining section.
 
-[Build the offline desktop lab](unreal/lab/README.md) to compare gearing and road loads, replay GPX and power data, and test the trainer logic across 2,000 simulated ERG sessions. The lab is experimental. The live Android and Unreal release stays on Precision 6.11.
+[Build the offline desktop lab](unreal/lab/README.md) to compare gearing and road loads, replay GPX and power data, and test the trainer logic across 2,000 simulated ERG sessions. The lab is experimental.
 
 ## Precision 6.11 · Trainer response for Apex
 

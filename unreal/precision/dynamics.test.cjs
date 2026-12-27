@@ -61,6 +61,26 @@ test('Mechanical work balances kinetic energy, rolling losses, gravity and aero 
   assert.ok(Math.abs(.5*86.25*(v*v-49)-work)<.02);
  }
 });
+test('Precision road integrates distance and speed across different frame rates',{skip:!staged},()=>{
+ const track={len:2000,heights:[0,1000,2000]}
+ const r={...rider,roadAir:{temp:18,rh:55}}
+ const step=(v,p,g,dt,d)=>engine.roadStep(v,p,g,dt,r,0,track,d)
+ // A 1 kW launch stays at the 2 m/s² acceleration limit for the first second.
+ const a=step(0,1000,0,1,0)
+ assert.ok(Math.abs(a.distance-1)<1e-8)
+ assert.ok(step(8,200,0,1,500).rho<step(8,200,0,1,0).rho)
+ assert.equal(step(0,0,8,1,0).distance,0)
+ assert.ok(step(0,0,-8,1,0).distance>0)
+ function simulate(dt){
+  let v=7,d=0
+  for(let i=0;i<Math.round(60/dt);i++){
+   const next=step(v,i*dt<30?280:0,0,dt,d)
+   v=next.v;d+=next.distance
+  }
+  return d
+ }
+ assert.ok(Math.abs(simulate(.1)-simulate(.01))<.1)
+})
 test('Coast-down, gradient equilibrium, stationarity and timestep convergence',{skip:!staged},()=>{
  for(const g of [0,3,7,12]){
   let v=0;

@@ -15,6 +15,27 @@ function forces(r,g,track,d) {
     }
     return {mass,extraRolling,resistance,calm,drag};
   }
+  function roadStep(v,p,g,dt,r,drafting,track,d) {
+    const opts=r.roadAir,road=forces(r,g,track,d)
+    const heights=track?.heights
+    let z=0
+    if(heights?.length>1&&track.len>0){
+      const x=limit(d/track.len,0,1)*(heights.length-1)
+      const i=Math.min(heights.length-2,Math.floor(x))
+      z=heights[i]+(heights[i+1]-heights[i])*(x-i)
+    }
+    const rho=RoadPhysics.density(limit(Number.isFinite(z)?z:0,-500,8500),opts.temp,opts.rh)
+    const load={force:u=>road.resistance+road.drag(u,drafting)*rho/1.225}
+    const watts=(r.hubPower?1:.965)*Math.max(0,p)
+    const n=Math.max(1,Math.ceil(dt/.05)),h=dt/n
+    let distance=0
+    for(let i=0;i<n;i++){
+      const next=limit(RoadPhysics.speed(v,watts,road.mass+1.25,load,h,2),Math.max(0,v-4*h),32)
+      distance+=(v+next)*.5*h
+      v=next
+    }
+    return {v,distance,rho}
+  }
   function dynamicSpeed(v,p,g,dt,r,drafting=0,track=null,d=0) {
     const road=forces(r,g,track,d),m=road.mass+1.25;
     const watts=(r.hubPower?1:.965)*Math.max(0,p);

@@ -22,9 +22,9 @@ function Get-CompanionSigner([string]$apk){
  if($LASTEXITCODE -or !$cert){throw 'Signing check failed'}
  return $cert.Line
 }
-$prior='../Switchback Peloton 6.8/Switchback-Atlas68.apk'
+$prior='../Switchback-Response.apk'
 if(Test-Path $prior){
  if((Get-CompanionSigner $prior) -ne (Get-CompanionSigner "$dir/Switchback-Precision.apk")){throw 'Unexpected signing key'}
- Write-Output 'Same signer as companion 6.8'
+ Write-Output 'Same signer as Precision 6.11'
 }
-Copy-Item "$dir/Switchback-Precision.apk" '../Switchback-Response.apk' -Force
+Copy-Item "$dir/Switchback-Precision.apk" '../Switchback-Road.apk' -Force

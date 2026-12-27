@@ -13,7 +13,7 @@ function patch(file,changes){
  }
  fs.writeFileSync(dir+file,s);
 }
-patch('AndroidManifest.xml',[['versionCode="68"','versionCode="71"'],['6.8.0-preview1','6.11.0-precision']]);
+patch('AndroidManifest.xml',[['versionCode="68"','versionCode="72"'],['6.8.0-preview1','7.2.0-precision']]);
 patch('Ride.java',[
  ['boolean csv = xml.startsWith("seconds,distance_m,power_w,");','boolean csv = xml.startsWith("seconds,distance_m,power_w,") || xml.startsWith("elapsed_ms,block,target_w,request_ms,");'],
  ['  void send(int op) {','  long controlStart;\n  void send(int op) {\n    controlStart = SystemClock.elapsedRealtime();'],
@@ -41,16 +41,21 @@ patch('assets/index.html',[
   '<p>Pair the KICKR first. Ride 100 m flat, 100 m at −3% and 100 m at +3% in calm air. Both buttons start Terrain with shifting enabled and no wattage cap. Use gear 12 for a neutral comparison. Your saved mode stays unchanged.</p>',
   '<div class="row"><button onclick="terrainCheck(false)">Ride Classic</button><button onclick="terrainCheck(true)">Ride Dynamics</button></div>'
  ].join('\n')],
- ['Peloton 6.8 · Preview','Precision 6.11'],
+ ['Peloton 6.8 · Preview','Precision 7.2'],
  ['<script src="app.js">','<script src="meter.js"></script>\n  <script src="dynamics.js"></script>\n  <script src="response.js"></script>\n  <script src="check-ui.js"></script>\n  <script src="app.js">'],
- ['Power cap applies to ERG only.\n        </p>', 'Power cap applies to ERG only.\n        </p>\n        <label>Precision 6.11 · Power basis for virtual speed<select id="powerBasis"><option value="crank">Crank estimate · 3.5% loss (previous)</option><option value="hub">Direct drive · use reported watts at hub</option></select></label><p>Only affects virtual speed on a trainer. Recorded watts and resistance commands stay unchanged.</p>\n        <label>Terrain response<select id="roadResponse"><option value="classic">Classic · fixed gear steps</option><option value="dynamic">Dynamics · cadence, wind and draft</option></select></label><p>Experimental Terrain mode. Starts near level and ramps. Begin in an easy gear. Hill feel scales climbs and descents. Wind and gearing still apply at 0%. No wattage cap. ERG and assessments use classic controls.</p>']
+ ['Power cap applies to ERG only.\n        </p>', 'Power cap applies to ERG only.\n        </p>\n        <label>Power basis for virtual speed<select id="powerBasis"><option value="crank">Crank estimate · 3.5% loss (previous)</option><option value="hub">Direct drive · use reported watts at hub</option></select></label><p>Only affects virtual speed on a trainer. Recorded watts and resistance commands stay unchanged.</p>\n        <label>Free ride physics<select id="roadModel"><option value="demo">Precision · demo only</option><option value="on">Precision · demo and trainer</option><option value="off">Previous model</option></select></label><div class="row"><label>Route air · °C<input type="number" id="airTemp" min="-20" max="50" value="18"></label><label>Humidity · %<input type="number" id="airHumidity" min="0" max="100" value="55"></label></div><p>Precision uses momentum and route elevation for virtual speed. Temperature and humidity describe the route. Applies to solo routes and pace partners with Classic controls. Reaching a hill sooner can change when resistance adjusts.</p><label>Terrain response<select id="roadResponse"><option value="classic">Classic · fixed gear steps</option><option value="dynamic">Dynamics · cadence, wind and draft</option></select></label><p>Experimental Terrain mode. Starts near level and ramps. Begin in an easy gear. Hill feel scales climbs and descents. Wind and gearing still apply at 0%. No wattage cap. ERG and assessments use classic controls.</p>']
 ]);
 patch('assets/link.js',[["badge.textContent='PELOTON  /","badge.textContent='PRECISION  /"]]);
 patch('assets/engine.js',[
+ ['  function grade(a, d) {',read(__dirname+'/physics.js').split('if(typeof module')[0]+'\n  function grade(a, d) {'],
  ['  function speed(v, p, g, dt, r, drafting = 0, track=null, d=0) {',read(__dirname+'/road.js')+'\n  function speed(v, p, g, dt, r, drafting = 0, track=null, d=0) {\n    if(r.calmTest){r={...r,headwind:0};track=null;}\n    if(r.dynamicRide)return dynamicSpeed(v,p,g,dt,r,drafting,track,d);'],
- ['    draft,\n    speed,','    draft,\n    forces,\n    speed,'],
+ ['    draft,\n    speed,','    draft,\n    forces,\n    roadStep,\n    speed,'],
  ['0.965 * Math.max(0, p)','(r.hubPower ? 1 : 0.965) * Math.max(0, p)']]);
 patch('assets/app.js',[
+ ['  startExtras();','  roadMove=null;roadAir=null;\n  startExtras();\n  roadAir=rideAir();'],
+ ['    dist += velocity * dt;', '    dist += roadMove?.distance ?? velocity * dt;'],
+ ['  $("details").textContent = guidance(a, progress);','  $("details").textContent = guidance(a, progress)+(roadAir?" · Precision road":"");'],
+ ['    record(dt, grade);','    if(roadAir)ascent+=positiveGain(a,before,dist);\n    record(dt, grade);'],
  ['  running = false;\n  passSession = 0;', '  running = false;\n  testRoute?.response?.interrupt();\n  passSession = 0;'],
  ['  toolbar();\n  recordStart();','  recordStart();\n  toolbar();'],
  ['    progress = clamp((view ? elapsed : dist) / a.len, 0, 1),','    progress = a.response?elapsed/100:clamp((view ? elapsed : dist) / a.len, 0, 1),'],
@@ -71,7 +76,7 @@ patch('assets/app.js',[
  ['$("controls").hidden = !!testRoute;', '$("controls").hidden = !!testRoute && testRoute.comparison==null;'],
  ['  running = true;', '  dynamics.reset();\n  if(real)lastGoal=acknowledged=null;\n  running = true;'],
  ['now - lastData > 4500) {\n      pauseRide();', 'now - lastData > 2500 || meter.gap) {\n      pauseRide();'],
- ['function confirmed(w) {','let meter,hubPower=false,dynamics=new RideDynamics();\nfunction confirmed(w,delay) {\n  if(running && real){dynamics.accepted(delay);testRoute?.response?.confirm(performance.now(),w);}\n  if (running && real && w===lastGoal) meter.command(performance.now(),w);'],
+ ['function confirmed(w) {','let roadAir=null,roadMove=null,meter,hubPower=false,dynamics=new RideDynamics();\nfunction confirmed(w,delay) {\n  if(running && real){dynamics.accepted(delay);testRoute?.response?.confirm(performance.now(),w);}\n  if (running && real && w===lastGoal) meter.command(performance.now(),w);'],
  ['function reading(w, r, hz) {',[
   'function reading(w, r, hz, stamp) {',
   '  const age=stamp==null?0:Math.max(0,native.trainerClock()-stamp);',
@@ -110,7 +115,7 @@ patch('assets/app.js',[
   '      power=w;elapsed=t;',
   '      const before=dist, v0=velocity;',
   '      motion(step,grade);',
-  '      dist+=(v0+velocity)*.5*step;',
+  '      dist+=roadMove?.distance ?? (v0+velocity)*.5*step;',
   '      if(!view)dist=Math.min(dist,a.len);',
   '      energy+=step*w;zoneTimes[zone(w)]+=step;peak=Math.max(peak,w);',
   '      if(!view)ascent+=positiveGain(a,before,dist);',
@@ -133,6 +138,7 @@ patch('assets/clicks.js',[
  ['running && !testRoute && !document.hidden','running && (!testRoute||testRoute.comparison!=null) && !document.hidden']
 ]);
 patch('assets/studio.js',[
+ ['  ascent += Math.max(0, (velocity * dt * grade) / 100);','  if(!roadAir)ascent += Math.max(0, (velocity * dt * grade) / 100);'],
  ['complete: view ? elapsed >= a.len','complete: a.response?elapsed>=100-1e-8:view ? elapsed >= a.len'],
  ['  const s = enrich(snapshot());','  const s = enrich(snapshot());\n  if(testRoute?.response)samples("put","response-"+started,testRoute.response.csv()).catch(()=>statusMsg("Response trace unavailable."));'],
  ['      samples("delete", r.started)', '      if(r.precision?.response)samples("delete","response-"+r.started).catch(()=>{});\n      samples("delete", r.started)'],
@@ -151,7 +157,7 @@ patch('assets/studio.js',[
  ].join('\n')],
  ['  peak = Math.max(peak, power);','  if(!real){\n  peak = Math.max(peak, power);'],
  ['  let rpmDiff = rpmNow()', '  }\n  let rpmDiff = rpmNow()'],
- ['    sec: elapsed,','    precision:real?{...meter.report(),hubPower,dynamics:dynamics.report(),response:testRoute?.response?.report()}:undefined,\n    sec: elapsed,'],
+ ['    sec: elapsed,','    precision:real?{...meter.report(),hubPower,roadAir,dynamics:dynamics.report(),response:testRoute?.response?.report()}:undefined,\n    sec: elapsed,'],
  ['iso(s) +','iso(r.precision?Math.min(s+1,r.sec):s) +']
 ]);
 patch('assets/transfer.js',[
@@ -164,6 +170,20 @@ patch('assets/transfer.js',[
  ].join('\n')]
 ]);
 patch('assets/release.js',[
+ ['    paceSpeed = Engine.speed(paceSpeed, config.paceW, g, dt, {',[
+  '    if(roadAir){',
+  '      const pace=Engine.roadStep(paceSpeed,config.paceW,g,dt,{...rider,weight:74,bike:9,height:178,roadAir},0,route,odometer);',
+  '      paceSpeed=pace.v;odometer+=pace.distance;',
+  '    }else{',
+  '    paceSpeed = Engine.speed(paceSpeed, config.paceW, g, dt, {'
+ ].join('\n')],
+ ['    odometer += paceSpeed * dt;', '    odometer += paceSpeed * dt;\n    }'],
+ ['  velocity = Engine.speed(',[
+  '  if(roadAir){',
+  '    roadMove=Engine.roadStep(velocity,power,Engine.grade(route,dist),dt,{...ForgeRider(rider),hubPower,roadAir},drafting,route,dist);',
+  '    velocity=roadMove.v;',
+  '  }else velocity = Engine.speed('
+ ].join('\n')],
  ['function csvRows(rows) {','function csvRows(rows) {\n  const extra=rows.some(row=>row.length>=12),dynamic=rows.some(row=>row.length===20);'],
  ['ascent_m,heart_bpm,meter_w";','ascent_m,heart_bpm,meter_w"+(extra?",duration_s,accepted_erg_w,accepted_grade_pct":"")+(dynamic?",gear,gear_ratio_relative,hill_pct,gear_delta_pct,environment_delta_pct,desired_pct,requested_pct,slope_limited":"");'],
  ['Array.from({ length: 9 }, (_, i) => (Number.isFinite(r[i])','Array.from({ length: dynamic?20:extra?12:9 }, (_, i) => (Number.isFinite(r[i])'],
@@ -178,6 +198,7 @@ patch('assets/release.js',[
   '    add("p",info,"Bluetooth · "+p.packets+" power readings · longest gap "+p.maxGap+" ms · "+p.late+" delayed updates");',
   '    add("p",info,p.holds+" s using power older than 1.5 s · "+p.pauses+" telemetry pauses");',
   '    add("p",info,"Virtual speed uses "+(p.hubPower?"hub watts":"a 3.5% drivetrain loss")+". Saved watts use Bluetooth, including zeroes.");',
+  '    if(p.roadAir)add("p",info,"Precision road · route elevation · "+p.roadAir.temp+" °C · "+p.roadAir.rh+"% humidity");',
   '    const u=p.dynamics;',
   '    if(u?.count)add("p",info,u.count+" control confirmations · mean "+u.mean+" ms · 95th percentile ≤ "+u.p95+" ms (command to Bluetooth confirmation, not physical response)");',
   '    if(u?.enabled)add("p",info,"Dynamics · "+u.shifts+" shifts · "+u.clipped+" s at the requested slope limits");',
@@ -186,4 +207,5 @@ patch('assets/release.js',[
  ].join('\n')]
 ]);
 fs.appendFileSync(dir+'assets/app.js','\n$("powerBasis").value=localStorage.powerBasis==="hub"?"hub":"crank";$("powerBasis").onchange=e=>localStorage.powerBasis=e.target.value;\n$("roadResponse").value=localStorage.roadResponse==="dynamic"?"dynamic":"classic";$("roadResponse").onchange=e=>localStorage.roadResponse=e.target.value;\n');
+fs.appendFileSync(dir+'assets/app.js','\n'+read(__dirname+'/air.js'));
 fs.writeFileSync(dir+'apk.ps1',read('out/PelotonRuntime/apk.ps1').replaceAll('peloton-client','precision-client').replaceAll('Switchback-Atlas68','Switchback-Precision').replace(/Copy-Item .*/, ''));

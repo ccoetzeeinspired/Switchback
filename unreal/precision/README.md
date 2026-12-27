@@ -1,6 +1,14 @@
-# Precision 6.11 · ERG response and Dynamics for Apex
+# Precision 7.2 · Road physics for Apex
 
-Install Switchback-Response.apk over Peloton 6.8 or Precision 6.9–6.10. The package ID remains local.switchback.atlas68 and the version code advances to 71. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+Install Switchback-Road.apk over Peloton 6.8 or Precision 6.9–6.11. The package ID remains local.switchback.atlas68 and the version code advances to 72. Keep the installed app and its local history. The same Apex 9.0 phone host supplies the video. Android normally blocks an in-place downgrade. Classic remains the default and can be reselected inside this build.
+
+## Free ride physics
+
+Under Rider, choose Free ride physics. Precision runs by default on eligible demos. Select **Precision · demo and trainer** to opt in for paired free rides. **Previous model** disables it. Settings take effect at the next ride. Look for **Precision road** in the live guidance line. Paired rides also show the temperature and humidity in Log under Trainer accuracy & signal.
+
+The rider and pace partner share the lab's air density and midpoint integration functions. The ride retains its bike, posture, rolling losses, wind, shelter, drivetrain power basis and speed limits. Distance integrates average speed across steps of at most 50 ms. Elevation comes from the route height profile, including synthetic routes. Enter representative outdoor temperature and humidity. The model assumes constant weather and estimates pressure from elevation. An incorrect elevation datum will bias air density.
+
+Workouts, assessments, quick tests, races and active Dynamics controls keep their previous motion models. Existing ERG and slope calculations are unchanged. A new speed changes when the rider reaches each part of the route. The planning estimate still uses the earlier model. Lab drag fits are never applied automatically. Trainer verification is pending.
 
 ## Measure ERG response
 
