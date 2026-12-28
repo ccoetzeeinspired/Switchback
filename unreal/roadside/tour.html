@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Switchback · The Cape Peninsula</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a1716;color:#f6f4eb;font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+main{width:min(94vw,131vh,1792px);margin:24px auto}
+header,footer,.readout,.keys{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(20px,2.2vw,29px);letter-spacing:-.04em;line-height:1.25}
+svg{fill:#ff8045;width:39px;margin-right:12px;vertical-align:middle}
+button{cursor:pointer;font:inherit;color:inherit;font-weight:600;background:#193331;border:1px solid #37504b;border-radius:28px;padding:9px 17px;min-height:44px;line-height:1.1}
+button:hover{background:#2a4845}
+:focus-visible{outline:2px solid #ff8754;outline-offset:3px}
+figure{position:relative;aspect-ratio:16/9;width:100%;margin:16px 0;border-radius:17px;overflow:hidden;background:#192927}
+#scene{width:100%;height:100%;object-fit:cover}
+figcaption{position:absolute;inset:auto 0 0;padding:8% 3% 2.5%;background:linear-gradient(transparent,#061514d9)}
+#edition,.subtitle{font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#b3c5bc}
+#edition{color:#ffac7e}
+#dist{font-size:clamp(25px,4vw,56px);font-weight:660;line-height:1.14;letter-spacing:-.04em}
+#slope{font-size:clamp(16px,1.8vw,24px);font-weight:600}
+nav{display:grid;gap:6px;grid-template-columns:repeat(14,minmax(0,1fr));margin:0 0 15px}
+nav button{border:0;border-radius:8px;padding:3px;min-width:0;font-size:13px;display:grid;gap:5px;justify-items:center;padding-bottom:7px}
+nav img{width:100%;border-radius:5px;aspect-ratio:1.46;object-fit:cover}
+[aria-pressed=true]{background:#ff8754!important;color:#071e1b}
+footer{font-size:13px;color:#b3c6c1}
+.keys{display:flex;gap:8px}
+#count{font-variant-numeric:tabular-nums}
+@media(max-width:850px){nav{grid-template-columns:repeat(7,1fr)} main{margin:12px auto}.subtitle{display:none}#edition{font-size:10px}}
+@media(max-width:520px){.keys button{padding:8px 16px}#edition{display:none}figure{border-radius:9px}.keys{margin-left:auto}nav{gap:3px}nav button{font-size:11px}}
+</style>
+<main>
+ <header>
+  <div><h1><svg viewBox="0 0 58 36" aria-hidden="true"><path d="M0 34 20 2 29 15 16 34ZM22 34 39 9 58 34Z"/></svg>Cape Town Cycle Tour</h1></div>
+  <div class="keys"><button id="prev" type="button">← Previous</button><span id="count"></span><button id="next" type="button">Next →</button></div>
+ </header>
+ <figure>
+  <img id="scene" alt="">
+  <figcaption aria-live="polite">
+   <div id="edition">Switchback &nbsp; / &nbsp; Roadside 10.2</div>
+   <div class="readout"><strong id="dist"></strong><span id="slope"></span></div>
+  </figcaption>
+ </figure>
+ <nav aria-label="Kilometre marks"></nav>
+ <footer><span>Unreal ride preview · 108.87 km · Simulated scenery and estimated elevations</span><span>Use ← and → to explore.</span></footer>
+</main>
+<script>
+const stops=/*STOPS*/[],el=id=>document.getElementById(id),nav=document.querySelector('nav')
+let current=0
+function show(i){
+ current=(i+stops.length)%stops.length
+ const {km,height,grade,frame}=stops[current]
+ el('count').textContent=(current+1)+' / '+stops.length
+ el('dist').textContent=km+' km'
+ el('slope').textContent=height+' m   ·   '+grade+'%'
+ el('scene').alt='Simulated rider view on the Cape route at '+km+' kilometres'
+ el('scene').src=frame
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(current===j)))
+}
+stops.forEach(({km,frame},i)=>{
+ const b=document.createElement('button'),image=document.createElement('img')
+ b.type='button';b.setAttribute('aria-label',km+' kilometres')
+ image.alt='';image.src=frame;b.append(image,km);b.onclick=()=>show(i)
+ nav.append(b)
+})
+el('prev').onclick=()=>show(current-1)
+el('next').onclick=()=>show(current+1)
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault();show(current+(e.key==='ArrowRight'?1:-1))
+  if(nav.contains(document.activeElement))nav.children[current].focus()
+ }
+})
+show(0)
+</script>
+</html>

@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.2 · Roadside
+
+![Stelvio with Tarmac on the left and Roadside on the right, above a low camera view along the sandstone at Chapman’s Peak](docs/roadside102.jpg)
+
+[Ride a short section](unreal/roadside/README.md) of your own GPX in the Windows demo. Choose a starting kilometre and check the exact section before riding. The new left and right verge cameras bring the road edge into view.
+
+Cape Town gets bevelled kerbs, drainage channels and scanned paving. Out of town, terrain and land cover guide the placement of vegetation, stone walls and barriers. On tight mountain hairpins the inside of the road narrows to keep neighbouring sections apart. The upper pair shows the same point on Stelvio in Tarmac and Roadside. The lower frame shows Chapman’s Peak at sunset.
+
+These are simulated scenes. The placement of individual plants and road features is illustrative. Local builds and personal tracks stay on the rider’s PC.
+
 ## Reality 10.1 · Tarmac
 
 ![The same Cape Town curve in Meridian and Tarmac, with a fork camera view of Chapman’s Peak below](docs/tarmac101.jpg)

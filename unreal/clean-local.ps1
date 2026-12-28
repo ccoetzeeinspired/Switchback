@@ -1,5 +1,5 @@
 # Preview by default. Only remove compiler outputs in known UE projects.
-param([switch]$Apply,[switch]$MeridianOnly,[switch]$TarmacOnly)
+param([switch]$Apply,[switch]$MeridianOnly,[switch]$TarmacOnly,[switch]$RoadsideOnly)
 $ErrorActionPreference='Stop'
 if(Get-Process Pass,PassClear,PassMeridian,UnrealEditor,cl,link,UnrealBuildTool -ErrorAction SilentlyContinue){throw 'Close renderers and finish builds first.'}
 $root=(Resolve-Path "$PSScriptRoot\..\out").Path
@@ -14,7 +14,8 @@ function Test-LocalOutput([string]$file){
  throw $file
 }
 $bytes=0
-foreach($project in 'PassRelease','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62','Atlas63','Atlas64','Atlas65','Apex90','Meridian','Tarmac'){
+foreach($project in 'PassRelease','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62','Atlas63','Atlas64','Atlas65','Apex90','Meridian','Tarmac','Roadside'){
+ if($RoadsideOnly -and $project -ne 'Roadside'){continue}
  if($TarmacOnly -and $project -ne 'Tarmac'){continue}
  if($MeridianOnly -and $project -ne 'Meridian'){continue}
  $dir="$root\$project"

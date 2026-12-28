@@ -5,8 +5,10 @@ const {out}=require('./stage.cjs')
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const has=s=>process.argv.includes('--'+s)
 const before=has('before')
-const dest=path.join(out,'TarmacReview')
-const folder=path.join(dest,before?'meridian':'tarmac')
+const roadside=has('roadside')
+const dest=path.join(out,roadside?'RoadsideReview':'TarmacReview')
+const pair=roadside?['tarmac','roadside']:['meridian','tarmac']
+const folder=path.join(dest,pair[before?0:1])
 const places=[
  // Id, start in metres, sun, camera, weather
  ['city',122,0,'eyes',0],
@@ -21,6 +23,11 @@ const shots=[
  ...places.slice(2),
  ['summit',11600,0,'contact',0]
 ]
+if(roadside){
+ shots.find(a=>a[0]==='fork').splice(1,3,80062,1,'bank')
+ shots.find(a=>a[0]==='water').splice(1,3,132,0,'verge')
+ shots.find(a=>a[0]==='summit').splice(1,3,11516,0,'verge')
+}
 async function choose(page,name){
  await page.evaluate(pass=>{
   if(inRide)finish(true)
@@ -127,12 +134,27 @@ async function run(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  await page.evaluate(()=>tab(0))
  await page.waitForTimeout(1300)
+ if(roadside&&has('tour')){
+  await choose(page,'city')
+  const stops=[]
+  for(const km of [0.12,6,12,20,30,40,50,60,70,80,88,95,102,108]){
+   await location(page,km*1000,0,'eyes',0)
+   await settle(page)
+   await grab(page,'km-'+km,folder)
+   const label=await page.evaluate(()=>$('survey').textContent)
+   const parts=label.split('·').map(s=>s.trim().split(/\s/)[0])
+   stops.push({km,height:Number(parts[1]),grade:parts[2].replace('%','')})
+   console.log('Tour',label)
+  }
+  fs.writeFileSync(path.join(folder,'positions.json'),JSON.stringify(stops))
+  return
+ }
  if(has('ui')){
-  await require('./ui-test.cjs')(page,folder,has('long'))
+  await require('./ui-test.cjs')(page,folder,has('long'),roadside)
   if(!has('sample'))return
  }
  for(const shot of shots){
-  if(before&&shot[3]==='contact')continue
+  if(before&&['contact','verge','bank'].includes(shot[3]))continue
   if(has('sample')&&!places.some(p=>p[0]===shot[0]))continue
   if(process.env.TARMAC_SHOTS&&!process.env.TARMAC_SHOTS.split(',').includes(shot[0]))continue
   await ride(page,shot)
@@ -140,7 +162,7 @@ async function run(page){
 }
 if(require.main===module){
  fs.mkdirSync(folder,{recursive:true})
- const args=before?[undefined,undefined]:[path.join(out,'TarmacRuntime'),path.join(out,'tarmac-client/assets/index.html')]
+ const args=before&&!roadside?[undefined,undefined]:[path.join(out,!before&&roadside?'RoadsideRuntime':'TarmacRuntime'),path.join(out,pair[before?0:1]+'-client/assets/index.html')]
  withHost(run,...args,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
 }
-module.exports={dest,shots,places}
+module.exports={dest,shots,places,roadside,pair}

@@ -1,0 +1,15 @@
+#tarmac #rsPick{border:1px solid #ffffff36;background:#081e1c45;border-radius:13px;padding:10px 15px;margin:12px 0;color:#e0eee9}
+#tarmac #rsPick[open]{border-color:#ff9154}
+#rsPick summary{cursor:pointer;font-size:15px;font-weight:600;line-height:1.55}
+#rsPick strong{display:block;margin-top:12px;overflow-wrap:anywhere;font-size:17px}
+#rsPick .rsStart{display:grid;grid-template-columns:minmax(100px,132px) 1fr;gap:18px;align-items:center;margin:10px 0 4px}
+#rsPick .rsStart label{display:grid;grid-column:auto;min-width:0;gap:6px;line-height:1.25}
+#rsPick input{width:100%;min-width:0;margin:0;height:42px;accent-color:#ff9154}
+#rsPick #rsKm{color:#103634;background:#f7f7ef;font-variant-numeric:tabular-nums}
+#rsPick #rsPosition{cursor:pointer;padding:0}
+#rsPick #rsReadout{font-weight:600;color:#eef8f4;line-height:1.42}
+#rsPick #rsReadout{letter-spacing:.02em}
+@media(max-width:540px){
+ #rsPick .rsStart{grid-template-columns:1fr;gap:9px}
+ #rsPick #rsPosition{height:30px}
+}

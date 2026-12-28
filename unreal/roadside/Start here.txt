@@ -1,0 +1,39 @@
+SWITCHBACK   /   REALITY 10.2   /   ROADSIDE
+
+Watch first
+
+Open Roadside.mp4 for a 34-second ride. The first four scenes pair Tarmac
+on the left with Roadside on the right. The final three show the low cameras.
+
+Open Compare.html and drag the split left or right. Try Hairpin for a look
+at the inside edge of the steep turn at 11.855 km on Stelvio.
+
+Open Cape Tour.html to explore 14 positions along the Cape Town Cycle Tour.
+Use the arrows or choose a thumbnail. Both viewers work offline.
+
+Ride on the PC
+
+1. Close any previous Switchback host with Q then Enter.
+2. Open 1 - PC demo and keep its terminal open. Allow time for Unreal
+   and the browser to connect. Wait for PC connected.
+3. On Ride, choose a road, a camera and weather. Press Start 500 m demo.
+   Try the right verge on Chapman's Peak or the left verge on Stelvio.
+4. For another road, load a GPX or select a route. Open Choose a start
+   on your route. Enter the kilometre or drag the slider. Check the actual
+   interval above the slider. The nearest elevation samples set the ends.
+5. End the demo in the viewer. Press Q then Enter in the host to close it.
+
+Ride with your Android phone
+
+Open 2 - Phone host instead. Keep your existing Switchback Android app.
+Use the PC address and pairing code shown in the terminal in the PC link
+panel on the same trusted Wi-Fi. Pair your KICKR and other sensors on the
+phone. Wait for the PC connection before starting your ride. The two new
+verge camera controls and the section picker are in the PC demo viewer.
+
+Use Eco - Phone host for a lighter stream if needed. Only one viewer can
+use the host at once. The shortcuts rely on the Switchback project on
+this PC. The movie and both HTML viewers can travel separately.
+
+These are rendered rides. The terrain and route data guide the scene.
+Plants, barriers, paving, buildings and weather are artistic reconstructions.

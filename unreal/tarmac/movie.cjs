@@ -1,7 +1,8 @@
 // Compose silent in-game captures. The two columns use identical central
 // crops and shot presets. No frame interpolation or added road detail.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
-const {dest}=require('./review.cjs')
+const {dest,roadside,pair:versions}=require('./review.cjs')
+const nameOfFilm=roadside?'Roadside.mp4':'Tarmac.mp4'
 const ff=process.env.FFMPEG||'ffmpeg'
 function go(...args){
  execFileSync(ff,['-hide_banner','-loglevel','error','-nostdin','-y',...args],{windowsHide:true,cwd:dest})
@@ -15,11 +16,16 @@ const cuts=[
  ['summit','Passo dello Stelvio','ITALY     /     FORK CAMERA',false],
  ['fork','Chapman’s Peak','SOUTH AFRICA     /     FORK CAMERA',false]
 ]
+if(roadside){
+ cuts[4][2]='RAIN     /     LEFT VERGE'
+ cuts[5][2]='ITALY     /     LEFT VERGE'
+ cuts[6][2]='SOUTH AFRICA     /     RIGHT VERGE'
+}
 // Pick the same real time range on both sides, trimming the ends of long
 // takes, e.g. when the PC was busy at a cut. Never stretch a ride to fit.
 const duration=id=>id==='water'?4:5
 function windowFor(id,pair){
- const inputs=(pair?['meridian','tarmac']:['tarmac']).map(f=>{
+ const inputs=(pair?versions:versions.slice(1)).map(f=>{
   const p=path.join(dest,f,id+'.rtp.json')
   if(!fs.existsSync(p)||!fs.existsSync(path.join(dest,f,id+'.mkv')))return []
   const a=JSON.parse(fs.readFileSync(p))
@@ -55,7 +61,7 @@ function titles(){
    const x=pair&&!left?1000:40
    box(x,40,308,61,'302613')
    box(x,40,6,61,left?'EFDDBB':'5487FF','00')
-   add(x+24,54,'\\fs29\\fsp1',left?'MERIDIAN   10.0':'TARMAC   10.1')
+   add(x+24,54,'\\fs29\\fsp1',roadside?(left?'TARMAC   10.1':'ROADSIDE   10.2'):(left?'MERIDIAN   10.0':'TARMAC   10.1'))
   }
   box(40,863,509,125,'302613','28',3.5)
   box(40,863,6,125,'5487FF','00',3.5)
@@ -77,9 +83,11 @@ function encode(){
   }
   const start=windowFor(id,pair)
   const normalized='trim=start='+start+',setpts=PTS-STARTPTS,fps=60,trim=end_frame='+duration(id)*60+',setsar=1'
-  const half=normalized+',crop=960:1080:480:0'
+  // Matched framing. Keep the outside detail in frame on each turn.
+  const x=roadside?({city:204,rain:284,peak:808,stelvio:118})[id]??480:480
+  const half=normalized+',crop=960:1080:'+x+':0'
   const compare='[0:v]'+half+'[old];[1:v]'+half+'[new];[old][new]hstack=2:shortest=1,drawbox=x=958:y=0:w=4:h=1080:c=white@0.7:t=fill'
-  const inputs=pair?[...src('meridian'),...src('tarmac')]:src('tarmac')
+  const inputs=pair?versions.flatMap(src):src(versions[1])
   // Burn titles into the final encode, with one small input pair in memory.
   go(...inputs,'-an','-filter_complex_threads','3','-filter_complex',(pair?compare:'[0:v]'+normalized)+
      ',setpts=PTS+'+prev+'/TB,ass=tarmac.ass,setpts=PTS-STARTPTS[out]','-map','[out]',
@@ -89,8 +97,8 @@ function encode(){
   segments.push("file '"+file+"'")
  }
  fs.writeFileSync(path.join(dest,'cut.txt'),segments.join('\n'))
- go('-f','concat','-safe','1','-i','cut.txt','-an','-c','copy','-movflags','+faststart','Tarmac.mp4')
- go('-v','error','-xerror','-i','Tarmac.mp4','-f','null','-')
+ go('-f','concat','-safe','1','-i','cut.txt','-an','-c','copy','-movflags','+faststart',nameOfFilm)
+ go('-v','error','-xerror','-i',nameOfFilm,'-f','null','-')
 }
 if(require.main===module){
  fs.writeFileSync(path.join(dest,'tarmac.ass'),titles())

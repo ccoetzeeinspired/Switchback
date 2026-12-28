@@ -1,8 +1,9 @@
 // Exercise the renderer with the full Cape Town GPX on disk. No phone or trainer required.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url')
-const tarmac=process.argv.includes('--tarmac')
-const {saved,runtime}=tarmac?require('../tarmac/runtime.cjs'):require('./stage.cjs')
+const target=process.argv.includes('--roadside')?'roadside':process.argv.includes('--tarmac')?'tarmac':'meridian'
+const build=target==='meridian'?require('./stage.cjs'):require('../'+target+'/runtime.cjs')
+const {saved,runtime}=build
 const out=path.resolve(runtime,'..')
 const track=require(path.join(runtime,'track.cjs')),motion=require(path.join(runtime,'motion.cjs'))
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
@@ -11,7 +12,7 @@ async function sweep(){
  let length
  try{
   const p=await b.newPage()
-  await p.goto(pathToFileURL(path.join(out,tarmac?'tarmac-client/assets/index.html':'meridian-client/assets/index.html')).href)
+  await p.goto(pathToFileURL(path.join(out,target+'-client/assets/index.html')).href)
   const a=await p.evaluate(()=>odysseyProfile(route,window.odRegions?.()||Atlas.regions))
   if(!a.cape||a.len<108000)throw Error('The private Cape GPX is required for this test')
   length=a.len
@@ -20,7 +21,7 @@ async function sweep(){
  const audit=process.argv.includes('--audit'),port=audit?10198:10197
  const log=path.join(saved,audit?'Clearance.log':'Sweep.log')
  fs.writeFileSync(log,'')
- const executable=tarmac?path.resolve(runtime,require('../tarmac/runtime.cjs').exe):path.join(out,'Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/PassMeridian.exe')
+ const executable=target!=='meridian'?path.resolve(runtime,build.exe):path.join(out,'Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/PassMeridian.exe')
  const ue=spawn(executable,[
   '-PassData='+saved,'-abslog='+log,'-unattended','-nosplash','-NoSound','-RenderOffscreen','-ForceRes',
   '-ResX=640','-ResY=360','-NoLiveCoding','-NoScreenMessages','-PassHosted',audit?'-AuditClearance':'-PassSweep','-FORCELOGFLUSH','-Eco'
@@ -36,11 +37,22 @@ async function sweep(){
    await sleep(1000)
    const lines=fs.readFileSync(log,'utf8').split('\n')
    if(lines.some(x=>x.includes('traversal complete: '+Math.ceil(length/128)+' sections'))){
+    if(target==='roadside'){
+     const counts=new Map()
+     for(const line of lines){
+      const m=line.match(/Roadside tile (\d+) placed (\d+) culled (\d+)/)
+      if(m)counts.set(+m[1],[+m[2],+m[3]])
+     }
+     if(!lines.some(s=>s.includes('Roadside field library 12/12')))throw Error('Incomplete model library')
+     for(let n=0;n<Math.ceil(length/128);n++)if(!counts.has(n))throw Error('Missing tile '+n)
+     const plants=[...counts.values()].map(a=>a[0])
+     console.log('Roadside tiles',counts.size,'min/max instances',Math.min(...plants),Math.max(...plants),'mean',Math.round(plants.reduce((a,b)=>a+b)/plants.length))
+    }
     console.log(lines.filter(x=>/Meridian ways|traversal complete/.test(x)).join('\n'))
     return
    }
    if(audit&&ue.exitCode===0){
-    require('node:child_process').execFileSync('python',[path.join(__dirname,'verify.py'),...(tarmac?['--tarmac']:[])],{stdio:'inherit'})
+    require('node:child_process').execFileSync('python',[path.join(__dirname,'verify.py'),'--'+target],{stdio:'inherit'})
     return
    }
    if(ue.exitCode!==null)throw Error('Renderer exited with '+ue.exitCode)

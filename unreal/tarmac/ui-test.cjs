@@ -1,7 +1,7 @@
 // Exercise the same controls as a rider. Long mode leaves all three
 // simulated rides running under the actual app clock up to the finish.
 const assert=require('node:assert/strict'),path=require('node:path')
-module.exports=async(page,dir,long=false)=>{
+module.exports=async(page,dir,long=false,roadside=false)=>{
  await page.waitForFunction(()=>!$('tarmac').hidden&&!$('pcVideo').hidden)
  await page.locator('#pcPanel').screenshot({path:path.join(dir,'selector.png')})
  await page.setViewportSize({width:390,height:840})
@@ -11,7 +11,7 @@ module.exports=async(page,dir,long=false)=>{
  await page.evaluate(()=>tab(1))
  assert.ok(await page.locator('#tarmac').isHidden())
  await page.evaluate(()=>tab(0))
- const shots=[['city','eyes','2'],['peak','contact','0'],['stelvio','wheel','0']]
+ const shots=roadside?[['city','verge','2'],['peak','bank','0'],['stelvio','verge','0']]:[['city','eyes','2'],['peak','contact','0'],['stelvio','wheel','0']]
  for(const [id,camera,rain]of shots){
   await page.click('#tm-'+id)
   await page.selectOption('#tmView',camera)
