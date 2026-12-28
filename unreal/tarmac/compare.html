@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=color-scheme content=dark>
+<title>Switchback · Road comparison</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;color:#f4f3e9;background:#101b1a;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+ main{margin:auto;width:min(95vw,144vh,1920px);padding:clamp(12px,3vh,48px) 0 16px}
+ header,nav,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ header{justify-content:space-between;margin:0 0 16px}
+ h1{margin:0;display:flex;align-items:center;gap:10px;font-size:clamp(19px,2vw,27px);letter-spacing:-.04em}
+ svg{width:38px;fill:#ff8249}
+ button{border:0;padding:10px 15px;border-radius:24px;background:#213631;color:inherit;cursor:pointer;font:600 14px "Segoe UI",sans-serif}
+ button:hover{background:#32514a}button[aria-pressed=true]{color:#152721;background:#faf2dd}
+ figure{margin:0;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:14px;background:#27332e;--p:38%}
+ figure:focus-within{outline:2px solid #ffa566;outline-offset:3px}
+ img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+ #before{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+ i{position:absolute;left:var(--p);top:0;bottom:0;width:2px;background:#fff;transform:translateX(-50%);box-shadow:0 0 5px #0006}
+ i:after{position:absolute;top:50%;content:'‹  ›';transform:translate(-50%,-50%);border-radius:50%;color:#12261f;font:bold 26px/44px "Segoe UI",sans-serif;text-align:center;width:44px;background:#ff9256;box-shadow:0 3px 12px #0003}
+ b{position:absolute;top:4%;padding:7px 12px;background:#0b201de3;font-size:clamp(11px,1.4vw,15px);border-radius:6px;letter-spacing:.03em}
+ #old{left:2%}#new{right:2%;color:#ffbb87}
+ input{opacity:0;cursor:ew-resize}
+ footer{justify-content:space-between;margin:13px 0 0;color:#bfcdc5;font-size:14px}
+ #desc{color:#fff0de;font-weight:600}
+ @media(max-width:700px){nav{gap:5px}button{font-size:12px;padding:8px 11px}footer{font-size:12px}}
+</style>
+<main>
+ <header><h1><svg viewBox="0 0 58 36" aria-hidden="true"><path d="M0 34 20 2 29 15 16 34ZM22 34 39 9 58 34Z"/></svg>Switchback &nbsp; / &nbsp; Tarmac</h1><nav aria-label="Capture"></nav></header>
+ <figure aria-label="Road comparison">
+  <img id=after alt="Tarmac road"><img id=before alt="Meridian road">
+  <b id=old>Meridian 10.0</b><b id=new>Tarmac 10.1</b><i aria-hidden=true></i>
+  <input type=range min=0 max=100 value=38 aria-label="Percentage of Meridian visible">
+ </figure>
+ <footer><span id=desc aria-live=polite></span><span>Drag across the road or use the arrow keys to compare.</span></footer>
+</main>
+<script>
+const frames=/*CAPTURES*/[]
+const get=id=>document.getElementById(id),range=document.querySelector('input')
+range.oninput=()=>{
+ document.querySelector('figure').style.setProperty('--p',range.value+'%')
+ get('old').hidden=range.value<23
+ get('new').hidden=range.value>77
+}
+for(const [label,description,oldFrame,newFrame] of frames){
+ const button=document.createElement('button')
+ button.textContent=label
+ button.onclick=()=>{
+  get('desc').textContent=description+'  ·  Unreal stream  ·  1080p'
+  get('before').src=oldFrame
+  get('after').src=newFrame
+  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(button===b))
+ }
+ document.querySelector('nav').append(button)
+}
+document.querySelector('button').click()
+</script>
+</html>

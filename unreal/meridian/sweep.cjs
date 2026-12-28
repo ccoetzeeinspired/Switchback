@@ -1,7 +1,9 @@
 // Exercise the renderer with the full Cape Town GPX on disk. No phone or trainer required.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url')
-const {saved,runtime}=require('./stage.cjs'),out=path.resolve(runtime,'..')
+const tarmac=process.argv.includes('--tarmac')
+const {saved,runtime}=tarmac?require('../tarmac/runtime.cjs'):require('./stage.cjs')
+const out=path.resolve(runtime,'..')
 const track=require(path.join(runtime,'track.cjs')),motion=require(path.join(runtime,'motion.cjs'))
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 async function sweep(){
@@ -9,7 +11,7 @@ async function sweep(){
  let length
  try{
   const p=await b.newPage()
-  await p.goto(pathToFileURL(path.join(out,'meridian-client/assets/index.html')).href)
+  await p.goto(pathToFileURL(path.join(out,tarmac?'tarmac-client/assets/index.html':'meridian-client/assets/index.html')).href)
   const a=await p.evaluate(()=>odysseyProfile(route,window.odRegions?.()||Atlas.regions))
   if(!a.cape||a.len<108000)throw Error('The private Cape GPX is required for this test')
   length=a.len
@@ -18,7 +20,8 @@ async function sweep(){
  const audit=process.argv.includes('--audit'),port=audit?10198:10197
  const log=path.join(saved,audit?'Clearance.log':'Sweep.log')
  fs.writeFileSync(log,'')
- const ue=spawn(path.join(out,'Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/PassMeridian.exe'),[
+ const executable=tarmac?path.resolve(runtime,require('../tarmac/runtime.cjs').exe):path.join(out,'Apex90/Saved/Atlas/Windows/Pass/Binaries/Win64/PassMeridian.exe')
+ const ue=spawn(executable,[
   '-PassData='+saved,'-abslog='+log,'-unattended','-nosplash','-NoSound','-RenderOffscreen','-ForceRes',
   '-ResX=640','-ResY=360','-NoLiveCoding','-NoScreenMessages','-PassHosted',audit?'-AuditClearance':'-PassSweep','-FORCELOGFLUSH','-Eco'
  ],{windowsHide:true,stdio:'ignore'})
@@ -37,7 +40,7 @@ async function sweep(){
     return
    }
    if(audit&&ue.exitCode===0){
-    require('node:child_process').execFileSync('python',[path.join(__dirname,'verify.py')],{stdio:'inherit'})
+    require('node:child_process').execFileSync('python',[path.join(__dirname,'verify.py'),...(tarmac?['--tarmac']:[])],{stdio:'inherit'})
     return
    }
    if(ue.exitCode!==null)throw Error('Renderer exited with '+ue.exitCode)

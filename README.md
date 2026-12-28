@@ -2,6 +2,14 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.1 · Tarmac
+
+![The same Cape Town curve in Meridian and Tarmac, with a fork camera view of Chapman’s Peak below](docs/tarmac101.jpg)
+
+[Try Tarmac](unreal/tarmac/README.md) on three short sections of Cape Town, Chapman’s Peak and Passo dello Stelvio. The Windows renderer blends scanned asphalt and gravel across the route, with worn paint, repairs, a crowned road profile and reflections in rain. The new fork camera sits 37 cm above the rider line. The Meridian Android companion still works with the new host.
+
+The top row compares Meridian on the left with Tarmac on the right. The surface details are illustrative. Personal GPX files, terrain downloads and packaged builds stay local.
+
 ## Meridian 10.0 · Four roads
 
 ![Switchback’s live Unreal stream at Chapman’s Peak, Pass Umbrail, Passo dello Stelvio and Col du Tourmalet](docs/meridian10.jpg)

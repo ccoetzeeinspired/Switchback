@@ -1,0 +1,99 @@
+// Compose silent in-game captures. The two columns use identical central
+// crops and shot presets. No frame interpolation or added road detail.
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
+const {dest}=require('./review.cjs')
+const ff=process.env.FFMPEG||'ffmpeg'
+function go(...args){
+ execFileSync(ff,['-hide_banner','-loglevel','error','-nostdin','-y',...args],{windowsHide:true,cwd:dest})
+}
+const cuts=[
+ ['city','Cape Town','DAYLIGHT     /     RIDER VIEW',true],
+ ['peak','Chapman’s Peak','GOLDEN HOUR     /     CHASE',true],
+ ['stelvio','Passo dello Stelvio','ASCENT     /     REAR WHEEL',true],
+ ['rain','Cape Town','RAIN     /     RIDER VIEW',true],
+ ['water','Cape Town','RAIN     /     FORK CAMERA',false],
+ ['summit','Passo dello Stelvio','ITALY     /     FORK CAMERA',false],
+ ['fork','Chapman’s Peak','SOUTH AFRICA     /     FORK CAMERA',false]
+]
+// Pick the same real time range on both sides, trimming the ends of long
+// takes, e.g. when the PC was busy at a cut. Never stretch a ride to fit.
+const duration=id=>id==='water'?4:5
+function windowFor(id,pair){
+ const inputs=(pair?['meridian','tarmac']:['tarmac']).map(f=>{
+  const p=path.join(dest,f,id+'.rtp.json')
+  if(!fs.existsSync(p)||!fs.existsSync(path.join(dest,f,id+'.mkv')))return []
+  const a=JSON.parse(fs.readFileSync(p))
+  return a.map(x=>((x[0]-a[0][0])>>>0)/90)
+ })
+ const length=duration(id)*1000
+ const stop=Math.min(6800,...inputs.map(a=>a.at(-1)||6800))
+ let cost=Infinity,start=0
+ if(stop<length)throw Error('Capture too short '+id)
+ for(let ms=0;ms+length<stop;ms+=50){
+  let score=0
+  for(const a of inputs)for(let i=1;i<a.length;i++){
+   const gap=Math.min(ms+length,a[i])-Math.max(ms,a[i-1])
+   score+=Math.max(0,gap-25)**2
+  }
+  if(score<cost){cost=score;start=ms}
+ }
+ return start/1000
+}
+function titles(){
+ const time=s=>'0:00:'+s.toFixed(2).padStart(5,'0')
+ let lines=[
+  '[Script Info]','ScriptType: v4.00+','PlayResX: 1920','PlayResY: 1080','ScaledBorderAndShadow: yes',
+  '[V4+ Styles]','Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+  'Style: Main,Segoe UI,43,&H00FFFFFF,&H00FFFFFF,&H88333930,&H99000000,-1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1',
+  '[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
+ ]
+ let t=0
+ for(const [id,name,desc,pair] of cuts){
+  const add=(x,y,fmt,str,seconds=duration(id)-.02)=>lines.push('Dialogue: 0,'+time(t)+','+time(t+seconds)+',Main,,0,0,0,,{\\fad(135,240)\\pos('+x+','+y+')'+fmt+'}'+str)
+  const box=(x,y,w,h,c='261F0A',alpha='22',d)=>add(x,y,'\\p1\\1c&H'+c+'&\\1a&H'+alpha+'&','m 0 0 l '+w+' 0 '+w+' '+h+' 0 '+h,d)
+  for(const left of (pair?[true,false]:[false])){
+   const x=pair&&!left?1000:40
+   box(x,40,308,61,'302613')
+   box(x,40,6,61,left?'EFDDBB':'5487FF','00')
+   add(x+24,54,'\\fs29\\fsp1',left?'MERIDIAN   10.0':'TARMAC   10.1')
+  }
+  box(40,863,509,125,'302613','28',3.5)
+  box(40,863,6,125,'5487FF','00',3.5)
+  add(68,883,'\\fs22\\fsp2\\1c&H98B9FF&',desc,3.5)
+  add(66,914,'\\fs45',name,3.5)
+  t+=duration(id)
+ }
+ return lines.join('\n')+'\n'
+}
+function encode(){
+ const segments=[]
+ let prev=0
+ for(const [id,,,pair]of cuts){
+  const file='cut-'+id+'.mp4'
+  const src=f=>{
+   const take=f+'/'+id
+   const ext=fs.existsSync(path.join(dest,take+'.mkv'))?'.mkv':'.webm'
+   return ['-threads','3','-i',take+ext]
+  }
+  const start=windowFor(id,pair)
+  const normalized='trim=start='+start+',setpts=PTS-STARTPTS,fps=60,trim=end_frame='+duration(id)*60+',setsar=1'
+  const half=normalized+',crop=960:1080:480:0'
+  const compare='[0:v]'+half+'[old];[1:v]'+half+'[new];[old][new]hstack=2:shortest=1,drawbox=x=958:y=0:w=4:h=1080:c=white@0.7:t=fill'
+  const inputs=pair?[...src('meridian'),...src('tarmac')]:src('tarmac')
+  // Burn titles into the final encode, with one small input pair in memory.
+  go(...inputs,'-an','-filter_complex_threads','3','-filter_complex',(pair?compare:'[0:v]'+normalized)+
+     ',setpts=PTS+'+prev+'/TB,ass=tarmac.ass,setpts=PTS-STARTPTS[out]','-map','[out]',
+     '-threads','3','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p',file)
+  prev+=duration(id)
+  console.log(id,'encoded',start)
+  segments.push("file '"+file+"'")
+ }
+ fs.writeFileSync(path.join(dest,'cut.txt'),segments.join('\n'))
+ go('-f','concat','-safe','1','-i','cut.txt','-an','-c','copy','-movflags','+faststart','Tarmac.mp4')
+ go('-v','error','-xerror','-i','Tarmac.mp4','-f','null','-')
+}
+if(require.main===module){
+ fs.writeFileSync(path.join(dest,'tarmac.ass'),titles())
+ encode()
+}
+module.exports={go,titles,cuts}

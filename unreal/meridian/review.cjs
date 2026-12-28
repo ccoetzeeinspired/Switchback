@@ -9,8 +9,8 @@ const dest=path.resolve(runtime,'../MeridianReview')
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
 const scrub=s=>String(s).replace(/#pass=[^\s]+/g,'#pass=***').replace(/\b\d{8}\b/g,'***')
 const arg=x=>process.argv.includes('--'+x)
-async function connect(host){
- const url=pathToFileURL(path.join(runtime,'../meridian-client/assets/index.html'))
+async function connect(host,client){
+ const url=pathToFileURL(client)
  let log=''
  host.stdout.on('data',b=>log+=b.toString())
  host.stderr.on('data',b=>console.error(scrub(b)))
@@ -24,16 +24,16 @@ async function connect(host){
  }
  throw Error('Renderer did not connect')
 }
-async function grab(page,tag){
+async function grab(page,tag,folder=dest){
  const snapshot=await page.evaluate(()=>{
   const c=document.createElement('canvas'),v=$('pcVideo')
   c.width=v.videoWidth;c.height=v.videoHeight
   c.getContext('2d').drawImage(v,0,0)
   return c.toDataURL('image/jpeg',.94).split(',')[1]
  })
- fs.writeFileSync(path.join(dest,tag+'.jpg'),Buffer.from(snapshot,'base64'))
+ fs.writeFileSync(path.join(folder,tag+'.jpg'),Buffer.from(snapshot,'base64'))
 }
-async function record(page,name,seconds){
+async function record(page,name,seconds,folder=dest){
  const stats=await page.evaluate(async seconds=>{
   const v=$('pcVideo'),stream=new MediaStream(v.srcObject.getVideoTracks())
   const pick=['video/webm;codecs=vp8','video/webm;codecs=vp9'].find(t=>MediaRecorder.isTypeSupported(t))
@@ -50,7 +50,7 @@ async function record(page,name,seconds){
   return {bytes:clip.size,fps:+(frames.length/seconds).toFixed(1),metres:Math.round(dist-d)}
  },seconds)
  assert.ok(stats.fps>0&&stats.bytes>100000)
- const fd=fs.openSync(path.join(dest,name+'.webm'),'w')
+ const fd=fs.openSync(path.join(folder,name+'.webm'),'w')
  try{
   for(let offset=0;offset<stats.bytes;offset+=1048576){
    const chunk=await page.evaluate(offset=>new Promise((r,j)=>{
@@ -62,22 +62,23 @@ async function record(page,name,seconds){
   }
  }finally{fs.closeSync(fd)}
  console.log(name,stats)
+ return stats
 }
-async function location(page,d,light,cam){
- await page.evaluate(({d,light,cam})=>{
+async function location(page,d,light,cam,weather=0){
+ await page.evaluate(({d,light,cam,weather})=>{
   if(inRide)finish(true)
   if(view)tab(0)
   if(connected||window.Bike)throw Error('Only a desktop demo may be captured')
   stopScout()
   if(d>0){Object.assign(scout,{pos:d,mode:'road',yaw:0});scoutDraw()}
   $('pcSun').value=String(light)
-  $('pcWeather').value='0'
+  $('pcWeather').value=String(weather)
   config.sound=false
   $('sbDirector').value='manual';$('sbDirector').dispatchEvent(new Event('change'))
   config.opposition=$('opposition').value='off'
   config.camera=$('camera').value=cam
   rider.cadence=88
- },{d,light,cam})
+ },{d,light,cam,weather})
  await page.waitForFunction(()=>passReady()&&!$('pcVideo').hidden&&$('mLayers').textContent.includes('Road map'),null,{timeout:14000})
  await page.waitForTimeout(1100)
 }
@@ -172,26 +173,31 @@ function encode(){
     '-c:v','libx264','-crf','19','-threads','5','-preset','fast','-pix_fmt','yuv420p','-movflags','+faststart','Meridian.mp4')
  go('-xerror','-i','Meridian.mp4','-f','null','-')
 }
-async function main(){
- if(arg('encode'))return encode()
- fs.mkdirSync(dest,{recursive:true})
- const host=spawn(process.execPath,[path.join(runtime,'host.cjs'),'--ride','--hd'],{windowsHide:true})
+async function withHost(visit,dir=runtime,client=path.join(runtime,'../meridian-client/assets/index.html'),mode='--hd',setupPage){
+ const host=spawn(process.execPath,[path.join(dir,'host.cjs'),'--ride',mode],{windowsHide:true})
  const shutdown=()=>{if(host.exitCode===null&&!host.stdin.destroyed)host.stdin.end('q\n')}
  host.stdin.on('error',()=>{})
  process.once('SIGINT',shutdown);process.once('SIGTERM',shutdown)
  let b
  try{
-  const address=await connect(host)
+  const address=await connect(host,client)
   b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
   const page=await b.newPage({viewport:{width:1920,height:1080}})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
+  if(setupPage)await setupPage(page)
   await page.goto(address)
-  try{await run(page)}catch(e){
+  try{await visit(page)}catch(e){
    console.error(scrub(await page.evaluate(()=>[$('pcStatus').textContent,$('mLayers').textContent,route.len,view,inRide,running,dist])))
    throw e
   }finally{if(errors.length)console.error(scrub(errors))}
   assert.deepEqual(errors,[])
  }finally{shutdown();if(b)await b.close()}
+}
+async function main(){
+ if(arg('encode'))return encode()
+ fs.mkdirSync(dest,{recursive:true})
+ await withHost(run)
  if(arg('movie'))encode()
 }
-main().catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
+module.exports={grab,record,location,withHost,scrub}
+if(require.main===module)main().catch(e=>{console.error(scrub(e.stack));process.exitCode=1})

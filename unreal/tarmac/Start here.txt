@@ -1,0 +1,33 @@
+SWITCHBACK   /   REALITY 10.1   /   TARMAC
+
+See the change
+Open Compare.html and drag across any of the four scenes. Both sides are
+frames from the local Unreal stream. Tarmac.mp4 shows the rides in motion.
+
+Try the new camera on PC
+1. Close any other Switchback host with Q then Enter.
+2. Open "1 - PC demo". Leave the host window open.
+3. On Ride, pick a road in the connected PC panel. Select Fork camera
+   and press Start 500 m demo. Try Chapman’s Peak first.
+4. Try Cape Town in Rain, then Stelvio in Clear. Camera or C changes view.
+5. Press Q then Enter in the host when finished.
+
+If automatic pairing times out, open "Manual pairing - PC viewer" and
+use the current host details. Wait for the PC connection before riding.
+
+Ride on the KICKR
+Use "2 - Phone host" and the same Meridian 10.0 Android app. Pair the
+phone with this host on your trusted home network. Choose your normal
+route and settings on the phone. The PC sends the new roads automatically.
+The existing Android camera list stays the same. The new fork camera and
+three short demo buttons are on the Windows viewer.
+For a lighter stream, use Eco - Phone host.
+
+Meridian 10.0 can still be launched separately. Use one host at a time.
+Leave the Switchback project folder in place. Only the MP4 and comparison
+HTML are standalone.
+
+These are simulated roads. Local geography and mapped road classes guide
+the scene. Scans supply the surface detail. Individual patches, lines,
+drains and standing water are illustrative. The trainer, resistance,
+power and saved ride metrics use the same logic as Meridian.
