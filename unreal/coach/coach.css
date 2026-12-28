@@ -1,0 +1,25 @@
+#coachPlan{scroll-margin-top:70px}
+#coachPlan .co-intro{font-size:18px;letter-spacing:-.4px;font-weight:700;margin:15px 0 4px}
+#coachPlan .co-row{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+#coachPlan .co-row label{display:grid;min-width:0;gap:4px;font-size:12px;text-transform:none;letter-spacing:.25px;margin:8px 0 0}
+#coachPlan .co-row :is(input,select){margin:0;min-width:0;width:100%;font-size:16px}
+#coachPlan .co-row input:disabled{opacity:1;background:#eaf0e7;color:#35605a}
+#coachPlan p,.co-review p{font-size:13px;line-height:1.48;margin:10px 0}
+#coachPlan button{width:100%;margin:6px 0;min-height:44px;height:auto}
+#coachPlan #coPlan{background:#123f38;color:white}
+#coachPlan .co-primary{background:#ff8045;color:#103a34}
+#coachPlan .co-hero{border-radius:14px;background:#103b35;color:#fff;margin:8px 0;overflow:hidden;padding-top:14px}
+#coachPlan .co-hero :is(small,b,div){display:block;padding:0 14px;color:inherit}
+#coachPlan .co-hero small{font-size:11px;letter-spacing:1px;color:#ffc19e}
+#coachPlan .co-hero b{font-size:22px;letter-spacing:-.5px;margin:3px 0}
+#coachPlan canvas{display:block;width:100%;height:auto;aspect-ratio:760/140;border-radius:0;background:none;margin-top:6px}
+#coachPlan .co-pin{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:650;padding:12px;border-radius:12px;background:#edf3e8}
+#coachPlan .co-pin input{min-height:0;min-width:20px;width:20px;height:20px;margin:0;accent-color:#0b5b50}
+#coFeedback:not(:empty){margin:8px 0;font-size:14px;font-weight:600}
+#coContinue:not(:empty){border-top:1px solid #d9e4d6;margin-top:12px}
+.co-line{display:flex;align-items:center;gap:5px;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;border-bottom:1px solid #d9e4d6;padding:8px 0}
+.co-line span{flex:1;text-align:right;white-space:nowrap}
+.co-line span:first-child{text-align:left}
+.co-line span:nth-child(2){flex:1.3}
+.co-line:first-of-type{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+@media(max-width:360px){.co-line{font-size:12px}.co-line:first-of-type{letter-spacing:0;font-size:10px}}

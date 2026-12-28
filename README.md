@@ -2,6 +2,18 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Meridian 10.0 · Four roads
+
+![Switchback’s live Unreal stream at Chapman’s Peak, Pass Umbrail, Passo dello Stelvio and Col du Tourmalet](docs/meridian10.jpg)
+
+The [Meridian preview](unreal/meridian/README.md) brings the Cape Town Cycle Tour, a Swiss descent and two mountain climbs into the same ride setup. On **Ride**, open **Mountain passes** for Stelvio or Tourmalet. Use **Explore the route** to jump to a high point or a change in the surrounding landscape.
+
+- **World** — Build local relief and satellite colour for an imported GPX. Add mapped streets and buildings where available. [Align a local video](unreal/footage/README.md) with a second GPX or mark positions by hand. Unfilmed gaps return to the active scenery.
+- **Simulation** — [Preview bends and road surfaces](unreal/roadlab/README.md) in a solo demo. Select the trainer option explicitly to try the new motion model on hardware. The KICKR still supplies recorded watts.
+- **Training** — [Plan by available time](unreal/coach/README.md), take optional pacing cues and continue a route after an early stop. Meridian Lab reads the same private diagnostics export as the field build.
+
+These are simulated roads with estimated elevations. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Terrain and colour use Copernicus DEM and [ESA WorldCover](https://esa-worldcover.org/en/data-access). The preview still needs a physical KICKR and Android field test.
+
 ## Precision 7.3 · Ride diagnostics
 
 [Capture a trainer ride](unreal/precision/README.md) and inspect it in [Precision Lab](unreal/lab/README.md). Mark a moment while riding, save early if needed and export one private diagnostics file from Log. The new recorder leaves trainer commands unchanged.

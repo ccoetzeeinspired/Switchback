@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url');
-const home=path.resolve(__dirname,'../../out/precision-client/assets/index.html');
+const home=path.resolve(__dirname,process.env.SWITCHBACK_TEST_CLIENT||'../../out/precision-client/assets/index.html');
 test('Android client replay: power burst, ERG, pause, signal loss, save, export and reload',{skip:!require('fs').existsSync(home)},async()=>{
  const browser=await require('playwright-core').chromium.launch({channel:'chrome'});
  try{

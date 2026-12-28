@@ -1,0 +1,26 @@
+#filmEditor{margin-top:12px;color:#103b35}
+#filmEditor [hidden],#filmEnds[hidden]{display:none!important}
+#filmEditor p{font-size:13px;line-height:1.4;margin:9px 0}
+#filmEditor textarea{padding:10px;font:14px/1.4 monospace;resize:vertical}
+#filmFit{background:#103b35;color:#eff7ea;border-radius:14px;padding:14px 14px 6px;margin-bottom:10px}
+#filmFit [role]{color:inherit}
+#filmFit[data-error]{background:#802f18}
+#filmFit .row,#filmMap .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+#filmFit #filmClips{color:#b7d3c6}
+#filmFit .filmRail{background:#376761;border-radius:5px;overflow:hidden;margin-top:9px}
+#filmFit canvas{width:100%;height:7px;display:block}
+#filmEditor select,#filmInspect,#filmPreview{width:100%;margin:6px 0}
+#filmPreview{display:block;max-height:270px;aspect-ratio:16/9;object-fit:contain;background:#152623;border-radius:10px}
+#filmMap .filmFields{display:grid;gap:8px;align-items:end;grid-template-columns:minmax(64px,1fr) 64px auto;margin:7px 0 10px}
+.filmFields label,#filmMap input{min-width:0;width:100%}
+#filmAuto{background:#eff3eb;border-radius:12px;margin:6px 0;padding:12px}
+#filmAuto #filmOffset{width:95px;margin:6px 0 6px 8px}
+#filmAuto summary{font-size:14px}
+#filmAuto button{background:#164940;color:white}
+#filmMark{background:#ff793e}
+#filmMap button{font-size:13px;padding:10px}
+#filmMap .row button{flex:1}
+#filmNote{overflow-wrap:anywhere}
+#world #video.filmOverlay{position:absolute;inset:0 auto auto 0;width:100%;aspect-ratio:16/9;pointer-events:none}
+#filmSource{display:block;font-size:11px;color:#e3f0e6;font-weight:600;line-height:1.25;margin:2px 0 5px}
+#filmSource b{color:#ffb078;font-size:inherit}

@@ -1,0 +1,67 @@
+SWITCHBACK    /    MERIDIAN 10.0
+
+FIRST LOOK
+Open 1 - PC Demo. Leave the window open. The browser opens when Unreal
+is ready. Select Ride and wait for the live picture. Press Q then Enter in
+the host window to close. Only one Switchback host can run at a time.
+The shortcuts use the shared Apex runtime. Keep that installation in place.
+
+FOUR ROADS
+Cape Town Cycle Tour     Select the full route, then Explore the route
+                         under its preview. Jump to the shore or high point.
+Via Pass Umbrail         Use Load descent on the Swiss card. Set Free ride
+                         to try the new solo bend physics.
+Passo dello Stelvio      Ride > Mountain passes > Passo dello Stelvio
+Col du Tourmalet         Ride > Mountain passes > Col du Tourmalet
+
+The two climbs are training simulations from connected OpenStreetMap
+roads, with filtered elevation estimates from Copernicus DEM. They are
+individual climbs. This is not an official race course or navigation tool.
+Choose a lower start or finish distance under Choose a section if desired.
+
+PHONE
+Switchback-Meridian.apk is an update to the same app as Switchback-Field.
+Export any valued rides before updating. Keep the app installed when
+applying an update. Rolling back to a lower Android version code may
+require removing the app and its local data.
+
+Open 2 - Phone host on the PC. Connect from Ride on the phone with the
+address and one-time session code shown in that window. Use trusted
+home Wi-Fi. Pair the KICKR and optional heart-rate sensor from the phone.
+Try Eco - Phone host if the stream struggles.
+
+FIRST TRAINER CHECK
+Keep Classic controls for the first comparison. Under Rider, Free ride
+physics, Corners + surface is demo only by default. The separate demo
+and trainer option enables it on a KICKR. Select Free ride, Terrain and
+a surface. The app estimates braking on bends from GPS. It never sends
+a braking command to the trainer. Terrain mode does not cap power.
+
+Open Ride coach > Plan by time. Try 15 or 30 minutes. Preview the route
+and enable pacing cues if you want them. You can finish early. Choose
+Save & end, then Log > Ride coach to review and resume another day.
+The coach uses recent recorded rides or an FTP-based starting estimate.
+It does not control resistance. Use Mark to flag anything that feels wrong.
+Log > Export ride diagnostics saves the private .trace.json for Meridian
+Lab.html. The chart shows the pacing guide when there is one. Bend
+buttons jump to modelled braking events. Save the diagnostics privately.
+
+BRING YOUR OWN WORLD
+Import a GPX in Ride. Build terrain from this route > Build on PC downloads
+regional terrain and attempts satellite colour. Optional mapped streets
+sends the map bounds to Overpass for small regions. The existing custom
+terrain slot is replaced. Larger or unsupported regions keep fallbacks.
+The terrain is reconstructed. Actual imagery supplies colour, with many
+details and all nearby traffic signals illustrated. Buildings, road widths,
+cliffs, bridges and tunnel geometry may differ from reality.
+
+Ride with video accepts your own local footage. Choose Landmarks and
+match a camera GPX with timestamps, or mark positions manually. In gaps,
+the ride returns to the active renderer. No race footage is included.
+
+Roads and buildings © OpenStreetMap contributors, ODbL
+https://www.openstreetmap.org/copyright
+Cape data via Geofabrik. Mountain extracts via Overpass and OpenStreetMap.
+Relief from Copernicus DEM. Colour and cover from ESA WorldCover 2021.
+Contains modified Copernicus Sentinel data (2021) processed by the ESA
+WorldCover consortium, CC BY 4.0. Full credits in Offline terrain packs.

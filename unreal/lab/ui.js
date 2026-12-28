@@ -63,8 +63,18 @@ function reviewField(){
  $('metric').replaceChildren()
  for(const [key,label]of Object.entries(units))$('metric').add(new Option(label,key))
  metric='p';index=s.marks[0]??0;$('time').max=s.rows.length-1
- $('audit').innerHTML='<h2>Ride notes</h2><p>'+(s.complete?'Route completed.':'Saved before the finish.')+(s.partial?' Some diagnostic events are unavailable.':'')+' '+s.marks.length+' marks · '+s.pauses.length+' pauses. Ack measures command confirmation, not load response.</p>'
- for(const [name,list] of [['Mark',s.marks],['Pause',s.pauses]]){
+ $('audit').innerHTML='<h2>Ride notes</h2><p>'+(s.complete?'Route completed.':'Saved before the finish.')+(s.partial?' Some diagnostic events are unavailable.':'')+' '+s.marks.length+' marks · '+s.pauses.length+' pauses. Ack measures command confirmation. Load response can take longer.</p>'
+ const v=s.review
+ if(v){
+  const info=[]
+  if(s.goal)info.push('Pacing guide '+s.goal+' W · '+fmt(100*v.inBand,0)+'% of active time in range')
+  if(v.paired)info.push('Late vs early heart rate '+(v.paired.delta>=0?'+':'')+fmt(v.paired.delta)+' bpm at similar power and cadence · '+v.paired.pairs+' matched minutes')
+  if(s.braked!=null)info.push('Virtual braking '+fmt(s.braked)+' s · '+fmt(s.dissipated,2)+' kJ dissipated in the simulation')
+  const part=v.terrain.map(o=>'<tr><td>'+o.label+'</td><td>'+clock(Math.round(o.t))+'</td><td>'+fmt(o.j/o.t,0)+' W</td><td>'+(o.turning?fmt(o.rev/o.turning,0)+' rpm':'—')+'</td></tr>').join('')
+  $('audit').insertAdjacentHTML('beforeend','<h2>Effort by terrain</h2><table><tr><th>Road</th><th>Time</th><th>Power</th><th>Pedalling</th></tr>'+part+'</table>'+info.map(line=>'<p>'+line+'</p>').join(''))
+ }
+ const biggest=s.braking.slice().sort((a,b)=>(b.approach-b.limit)-(a.approach-a.limit)).slice(0,10).map(x=>x.at).sort((a,b)=>a-b)
+ for(const [name,list] of [['Mark',s.marks],['Pause',s.pauses],['Bend',biggest]]){
   for(const i of list.slice(0,100)){
    const button=document.createElement('button')
    button.textContent=name+' '+clock(i)
@@ -147,11 +157,12 @@ function draw(){
  const row=run.rows[index],end=Math.max(run.t,base?.t||0)
  $('time').value=index
  const series=[[run.rows,metric,'#ff985c']]
+ if(route.field&&run.goal&&metric==='p')series.unshift([run.rows,'goal','#e8ed9c',true])
  if(base)series.unshift([base.rows,metric,'#76d5c6'])
  if(route.erg&&metric==='p')series.unshift([run.rows,'target','#e8ed9c',true])
  const actual=(route.trace&&metric==='p')||(route.measured&&metric==='v')
  if(actual)series.unshift([run.rows,'actual','#fff',true])
- $('legend').innerHTML=route.field?'Recorded':'<span style="color:#ff985c">● Run</span>'+(base?'   <span style="color:#76d5c6">● Baseline</span>':'')+(route.erg&&metric==='p'?'   ┄ Target':'')+(actual?'   ┄ Recorded':'')
+ $('legend').innerHTML=route.field?(run.goal&&metric==='p'?'Recorded  ·  ┄ Pacing guide':'Recorded'):'<span style="color:#ff985c">● Run</span>'+(base?'   <span style="color:#76d5c6">● Baseline</span>':'')+(route.erg&&metric==='p'?'   ┄ Target':'')+(actual?'   ┄ Recorded':'')
  let low=Infinity,high=-Infinity
  for(const [rs,k] of series)for(const r of rs)if(Number.isFinite(r[k])){low=Math.min(low,r[k]);high=Math.max(high,r[k])}
  if(!Number.isFinite(low)){low=-1;high=1}

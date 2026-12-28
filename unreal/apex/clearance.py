@@ -9,7 +9,7 @@ def center(d,points,length):
     return np.where((u<0)|(u>1), b+(c-b)*u,
         b+(c-b)*(3-2*u)*u*u+.5*u*(1-u)*((c-a)*(1-u)-(e-b)*u))
 
-def audit(track,streets,log=None):
+def audit(track,streets,log=None,legacy_fixture=True):
     raw=Path(track).read_bytes()
     length,n,kind=struct.unpack_from('<fII',raw)
     assert kind==2 and n>=2
@@ -55,7 +55,7 @@ def audit(track,streets,log=None):
         import re
         report=Path(log).read_text(errors='ignore')
         assert re.search(r'Apex clearance [1-9]\d* samples, \d+ exclusions, invalid 0',report),'Invalid route index'
-        assert report.count('Apex clearance omit 6867')==1,'Expected the 502 m crossing to be excluded'
+        if legacy_fixture:assert report.count('Apex clearance omit 6867')==1,'Expected the 502 m crossing to be excluded'
         removed=set(map(int,re.findall(r'Apex clearance omit (\d+)',report)))
         assert removed,'No renderer audit data'
         print('Renderer excluded',len(removed),'buildings')

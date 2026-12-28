@@ -15,8 +15,9 @@ async function profile(){
 }
 async function build(){
  const cape=process.argv.includes('--cape')?await profile():null
- const scripts=['../precision/dynamics.js','../precision/meter.js','../precision/response.js','../precision/physics.js','model.js','replay.js','field.js','validation.js','suite.js','ui.js']
- const html=read('index.html').replace('/*STYLE*/',()=>read('style.css')).replace('/*SCRIPT*/',()=>
+ const scripts=['../precision/dynamics.js','../precision/meter.js','../precision/response.js','../precision/physics.js','model.js','replay.js','../coach/coach.js','field.js','validation.js','suite.js','ui.js']
+ const template=read('index.html')
+ const html=(process.argv.includes('--meridian')?template.replace('Precision Lab 7.3','Meridian Lab 10.0').replace('PRECISION LAB &nbsp; / &nbsp; 7.3','MERIDIAN LAB &nbsp; / &nbsp; 10.0'):template).replace('/*STYLE*/',()=>read('style.css')).replace('/*SCRIPT*/',()=>
   'const localProfile='+JSON.stringify(cape)+';\n'+scripts.map(read).join('\n;\n'))
  const dest=path.resolve(process.argv[2]==='--output'?process.argv[3]:'Switchback Lab.html')
  fs.writeFileSync(dest,html)

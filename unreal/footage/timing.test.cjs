@@ -1,0 +1,51 @@
+const test=require('node:test'),assert=require('node:assert/strict')
+const T=require('./timing')
+test('different speeds follow metres and seconds, gaps return to the renderer',()=>{
+ const p=T.parseCSV('distance_m,video_s,clip\r\n0,0,1\r\n100,10,1\r\n120,20,1\r\n200,40,2\r\n300,60,2',400,80)
+ assert.equal(T.sample(p,0).t,0)
+ assert.equal(T.sample(p,50).t,5)
+ assert.equal(T.sample(p,110).t,15)
+ assert.equal(T.sample(p,110).rate,.5)
+ assert.equal(T.sample(p,120).t,20)
+ assert.equal(T.sample(p,140),null)
+ assert.equal(T.sample(p,250).t,50)
+ assert.equal(T.sample(p,301),null)
+ assert.equal(T.coverage(p).length,220)
+})
+test('the arriving clip wins at a shared boundary and the video can cut backwards',()=>{
+ const p=T.parseCSV('0,30,1\n20,35,1\n20,1,2\n100,22,2',100,35)
+ assert.equal(T.sample(p,20).t,1)
+ assert.equal(T.sample(p,100).t,22)
+ assert.equal(T.sample(p,100.01),null)
+})
+test('continuous GPX timing maps a trimmed recording and permits stationary time',()=>{
+ const p=T.continuous(600,10,100,[178,193,193,268])
+ assert.equal(T.sample(p,100).t,17.5)
+ assert.equal(T.sample(p,300).rate,0)
+ assert.equal(T.sample(p,600).t,100)
+ assert.equal(T.sample(T.continuous(400,10,50),100).t,20)
+ assert.throws(()=>T.continuous(400,10,50,[1,15,12]))
+})
+test('malformed, out-of-order, out-of-bounds and overlapping anchors are rejected',()=>{
+ for(const csv of ['','0,0','0,0\n0,1','0,1\n5,1','0,1\n200,10','0,1\n100,21','0,1\n,3','0,1\n4,2,0',
+  '0,1\n10,2\n8,5,2\n20,6,2','0,1,1\n10,2,2\n20,3,2','0,1,1\n5,2,1\n6,1,2\n7,2,2\n8,3,1\n9,4,1','0,1\nInfinity,1']){
+  assert.throws(()=>T.parseCSV(csv,100,20),csv)
+ }
+})
+test('closed-loop rate damps drift, rate limits and seek cooldown hold',()=>{
+ const control=(observed,speed=10,running=true,enter=false,seeking=false,since=2000)=>T.control({t:5,rate:.1},observed,speed,running,enter,seeking,since)
+ assert.equal(control(5).rate,1)
+ assert.ok(control(4.8).rate>1&&control(5.2).rate<1)
+ assert.equal(control(0).seek,true)
+ assert.equal(control(0,10,true,false,false,10).seek,false)
+ assert.equal(control(0,10,true,false,true).seek,false)
+ assert.equal(control(4.8,10,true,true).seek,true)
+ assert.equal(control(5,10,false).pause,true)
+ assert.equal(control(5,0).pause,true)
+ assert.equal(control(5,90).rate,3.5)
+ assert.equal(control(5,1).rate,.25)
+})
+test('108 km route has bounded lookup error across all 5,445 clock samples',()=>{
+ const ts=Array.from({length:5445},(_,i)=>i*3+Math.sin(i)),p=T.continuous(108868.56,0,ts.at(-1),ts)
+ for(let i=0;i<ts.length;i++)assert.ok(Math.abs(T.sample(p,p.len*i/(ts.length-1)).t-ts[i])<1e-8)
+})

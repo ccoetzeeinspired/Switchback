@@ -1,0 +1,46 @@
+<div id="filmEditor" hidden>
+ <div id="filmFit">
+  <div class="row"><b id="filmLength"></b><small id="filmClips"></small></div>
+  <div class="filmRail" aria-hidden="true"><canvas width="600" height="12" id="filmStrip"></canvas></div>
+  <p id="filmStatus" role="status"></p>
+ </div>
+ <label>Video timing
+  <select id="filmClock">
+   <option value="whole">Whole route · use in and out</option>
+   <option value="marks">Landmarks · allow gaps</option>
+  </select>
+ </label>
+ <div id="filmMap" hidden>
+  <p>Match two or more landmarks per clip. Distance starts at zero on the selected route. Change clip number to skip a stop or leave a stretch to scenery.</p>
+  <details id="filmAuto">
+   <summary>Match a camera GPX</summary>
+   <p>Use the timestamped GPS track recorded with a continuous video. Enter when its first point occurs in the video. Use a negative value if GPS started first. Import replaces the landmarks below.</p>
+   <label>First point · video seconds<input type="number" id="filmOffset" value="0" step="any"></label>
+   <input id="filmGPS" type="file" hidden accept=".gpx,application/gpx+xml">
+   <button id="filmMatch" type="button">Align from GPX</button>
+   <p id="filmAlignState" role="status"></p>
+  </details>
+  <button id="filmInspect" type="button">Find landmarks in the video</button>
+  <div id="filmPreviewBox" hidden>
+   <video id="filmPreview" playsinline muted controls preload="metadata"></video>
+   <div class="filmFields">
+    <label>Metres<input id="filmMetres" type="number" min="0" step="any" value="0"></label>
+    <label>Clip<input id="filmGroup" type="number" min="1" step="1" value="1"></label>
+    <button type="button" id="filmMark">Mark frame</button>
+   </div>
+  </div>
+  <label for="filmCSV">Metres, seconds, clip</label>
+  <textarea id="filmCSV" rows="5" maxlength="300000" spellcheck="false" placeholder="0, 3, 1
+250, 28, 1
+900, 40, 2
+1400, 93, 2"></textarea>
+  <input type="file" id="filmFile" accept=".csv,text/csv,text/plain" hidden>
+  <div class="row">
+   <button type="button" id="filmImport">Import CSV</button>
+   <button type="button" id="filmStore">Save timing</button>
+   <button type="button" id="filmRestore" hidden>Restore</button>
+  </div>
+  <button type="button" id="filmForget" hidden>Forget saved timing</button>
+  <p id="filmNote" role="status">Timing stays on this device. Choose the same file again after restarting.</p>
+ </div>
+</div>

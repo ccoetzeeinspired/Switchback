@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict')
 const path=require('node:path'),{pathToFileURL}=require('node:url')
-const home=path.resolve(__dirname,'../../out/precision-client/assets/index.html')
+const home=path.resolve(__dirname,process.env.SWITCHBACK_TEST_CLIENT||'../../out/precision-client/assets/index.html')
 test('phone field recording, heart dropout, partial save, export, recovery and discard',{skip:!require('fs').existsSync(home)},async()=>{
  const b=await require('playwright-core').chromium.launch({channel:'chrome'})
  try{

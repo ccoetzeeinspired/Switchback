@@ -1,7 +1,7 @@
 # Preview by default. Only remove compiler outputs in known UE projects.
-param([switch]$Apply)
+param([switch]$Apply,[switch]$MeridianOnly)
 $ErrorActionPreference='Stop'
-if(Get-Process Pass,PassClear,UnrealEditor,cl,link,UnrealBuildTool -ErrorAction SilentlyContinue){throw 'Close renderers and finish builds first.'}
+if(Get-Process Pass,PassClear,PassMeridian,UnrealEditor,cl,link,UnrealBuildTool -ErrorAction SilentlyContinue){throw 'Close renderers and finish builds first.'}
 $root=(Resolve-Path "$PSScriptRoot\..\out").Path
 function Test-LocalOutput([string]$file){
  $item=Get-Item -LiteralPath $file
@@ -14,7 +14,8 @@ function Test-LocalOutput([string]$file){
  throw $file
 }
 $bytes=0
-foreach($project in 'PassRelease','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62','Atlas63','Atlas64','Atlas65','Apex90'){
+foreach($project in 'PassRelease','Horizon','Horizon44','Atlas51','Atlas52','Atlas53','Atlas60','Atlas61','Atlas62','Atlas63','Atlas64','Atlas65','Apex90','Meridian'){
+ if($MeridianOnly -and $project -ne 'Meridian'){continue}
  $dir="$root\$project"
  $bin="$dir\Binaries\Win64"
  $items=@()
@@ -25,8 +26,10 @@ foreach($project in 'PassRelease','Horizon','Horizon44','Atlas51','Atlas52','Atl
  if((Test-Path "$bin\Pass.exe") -and (Test-Path "$dir\Saved")){
   Test-LocalOutput "$bin\Pass.exe"
   $loose=Get-Item "$bin\Pass.exe"
-  foreach($copy in Get-ChildItem "$dir\Saved" -File -Recurse -Filter 'Pass*.exe'){
-   if($copy.Length -ne $loose.Length -or $copy.Name -notin 'Pass.exe','PassClear.exe'){continue}
+  $search=if($project -eq 'Meridian'){"$root\Apex90\Saved\Atlas\Windows\Pass\Binaries\Win64"}else{"$dir\Saved"}
+  if(!(Test-Path -LiteralPath $search)){continue}
+  foreach($copy in Get-ChildItem -LiteralPath $search -File -Recurse -Filter 'Pass*.exe'){
+   if($copy.Length -ne $loose.Length -or $copy.Name -notin 'Pass.exe','PassClear.exe','PassMeridian.exe'){continue}
    Test-LocalOutput $copy.FullName
    if((Get-FileHash $copy.FullName).Hash -eq (Get-FileHash $loose.FullName).Hash){$items+=$loose.FullName;break}
   }
