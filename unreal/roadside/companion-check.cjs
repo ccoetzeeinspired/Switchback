@@ -1,11 +1,12 @@
 // Use the previous unmodified web companion on a loopback stream. There is
 // no Android bridge, BLE access or hardware feedback in this fixture.
 const {withHost,location,scrub}=require('../meridian/review.cjs')
-const streets=process.argv.includes('--streets')
+const identity=process.argv.includes('--identity')
+const streets=identity||process.argv.includes('--streets')
 const quiet=streets&&process.argv.includes('--quiet')
 const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=atmosphere||process.argv.includes('--landscapes')
-const {runtime,saved}=require(streets?'../streets/runtime.cjs':atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
+const {runtime,saved}=require(identity?'../identity/runtime.cjs':streets?'../streets/runtime.cjs':atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
 const path=require('node:path'),assert=require('node:assert/strict'),fs=require('node:fs')
 async function verify(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
@@ -27,7 +28,7 @@ async function verify(page){
 }
 async function run(){
  await withHost(verify,runtime,path.resolve(runtime,'../meridian-client/assets/index.html'),quiet?['--eco','--quiet']:'--eco')
- const log=fs.readFileSync(path.join(saved,streets?'Streets.log':atmosphere?'Atmosphere.log':landscapes?'Landscapes.log':'Roadside.log'),'utf8')
+ const log=fs.readFileSync(path.join(saved,identity?'Identity.log':streets?'Streets.log':atmosphere?'Atmosphere.log':landscapes?'Landscapes.log':'Roadside.log'),'utf8')
  assert.match(log,landscapes?/Roadside field library 24\/24/:/Roadside field library 12\/12/)
  assert.match(log,streets?/Roadside tile 245 placed [1-9]/:/Roadside tile 625 placed [1-9]/)
  if(streets){

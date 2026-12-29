@@ -13,14 +13,16 @@ module.exports=async(page,dir,long=false,roadside=false,landscapes=false)=>{
  await page.evaluate(()=>tab(0))
  const shots=roadside?[['city','verge','2'],['peak','bank','0'],['stelvio','verge','0']]:[['city','eyes','2'],['peak','contact','0'],['stelvio','wheel','0']]
  if(landscapes)shots.push(['avenue','chase','0'],['promenade','eyes','0'],['valley','eyes','0'])
- const streets=process.argv.includes('--streets')
+ const identity=process.argv.includes('--identity')
+ const streets=identity||process.argv.includes('--streets')
  const atmosphere=streets||process.argv.includes('--atmosphere')
- const scenes=streets?require('../streets/runtime.cjs').scenes:[]
+ const scenes=streets?[...require('../streets/runtime.cjs').scenes]:[]
+ if(identity)scenes.push(...require('../identity/runtime.cjs').scenes)
  for(const a of scenes)shots.push([a.id,a.lens,'0'])
  const lights={city:'2',peak:'0',stelvio:'1',avenue:'arc',promenade:'',valley:'2'}
  for(const a of scenes)lights[a.id]=''
  if(streets){
-  assert.equal(await page.locator('.tmPlaces button').count(),9)
+  assert.equal(await page.locator('.tmPlaces button').count(),identity?12:9)
   for(const a of scenes){
    const asset=await page.locator('#tm-'+a.id).evaluate(async card=>{
     const name='roadside-'+card.id.slice(3)+'.jpg'
@@ -68,7 +70,7 @@ module.exports=async(page,dir,long=false,roadside=false,landscapes=false)=>{
   if(streets&&scenes.some(s=>s.id===id)){
    await require('../meridian/review.cjs').grab(page,'demo-'+id,dir)
   }
-  if(long||(streets&&id==='market'&&process.argv.includes('--full-market'))||(landscapes&&id==='avenue'&&process.argv.includes('--full-avenue'))){
+  if(long||(identity&&id==='station'&&process.argv.includes('--full-station'))||(streets&&id==='market'&&process.argv.includes('--full-market'))||(landscapes&&id==='avenue'&&process.argv.includes('--full-avenue'))){
    const result=await page.evaluate(async ([arc,toFinish])=>{
     let lastSun=0,midpoint=false,lightingErrors=0
     const v=$('pcVideo')
@@ -87,12 +89,12 @@ module.exports=async(page,dir,long=false,roadside=false,landscapes=false)=>{
      last=performance.now();furthest=Math.max(furthest,dist)
     }
     return {from,furthest,...(toFinish?{finished:!inRide&&!running&&$('live').hidden}:{}),fps:Math.round(10000*frames/(last-start))/10,fail,...(arc?{midpoint,lastSun,lightingErrors}:{})}
-   },[atmosphere&&lights[id]==='arc',streets&&id==='market'])
+   },[atmosphere&&lights[id]==='arc',streets&&(id==='market'||id==='station')])
    console.log('Traversal',id,result)
    if(atmosphere&&lights[id]==='arc'){
     assert.ok(result.lastSun>1.99&&result.midpoint&&result.lightingErrors===0)
    }
-   if(streets&&id==='market')assert.equal(result.finished,true)
+   if(streets&&(id==='market'||id==='station'))assert.equal(result.finished,true)
    assert.ok(result.furthest>a[1]-5&&result.fail===0)
   }
   await page.evaluate(()=>{if(inRide)finish(true);tab(0)})

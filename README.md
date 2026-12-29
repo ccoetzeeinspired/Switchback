@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.6 · Geographic Identity
+
+![The Muizenberg approach in 10.5 and 10.6, with a view along the Cape route below](docs/identity106.jpg)
+
+[Ride through Muizenberg](unreal/identity/README.md) on the Cape Town Cycle Tour. In **1 - PC demo**, choose **Ride → Muizenberg station → Rider’s eye → Start 500 m demo**. Watch for the clock tower on the left and Het Posthuys on the right. Two more short rides pass Boshof Gates and the Cenotaph.
+
+The PC renderer uses mapped building footprints, building uses and roof tags across regions. Missing details are estimated from location, elevation and shape. The four Cape landmarks are original models at mapped sites. The [Android trainer and recording workflow](unreal/precision/README.md) is unchanged.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). See [sources and verification](unreal/identity/README.md#verification).
+
 ## Reality 10.5 · Living Streets
 
 ![A junction in Atmosphere 10.4 on the left and Living Streets 10.5 on the right, above a ride along the promenade at golden hour](docs/streets105.jpg)

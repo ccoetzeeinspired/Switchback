@@ -1,10 +1,10 @@
 # Only known temporary takes, after the separately saved release is verified.
-param([switch]$Apply,[string]$Folder,[switch]$Landscapes,[switch]$Atmosphere,[switch]$Streets)
-$edition=if($Streets){'Streets'}elseif($Atmosphere){'Atmosphere'}elseif($Landscapes){'Landscapes'}else{'Roadside'}
-$version=if($Streets){'10.5'}elseif($Atmosphere){'10.4'}elseif($Landscapes){'10.3'}else{'10.2'}
+param([switch]$Apply,[string]$Folder,[switch]$Landscapes,[switch]$Atmosphere,[switch]$Streets,[switch]$Identity)
+$edition=if($Identity){'Identity'}elseif($Streets){'Streets'}elseif($Atmosphere){'Atmosphere'}elseif($Landscapes){'Landscapes'}else{'Roadside'}
+$version=if($Identity){'10.6'}elseif($Streets){'10.5'}elseif($Atmosphere){'10.4'}elseif($Landscapes){'10.3'}else{'10.2'}
 if(!$Folder){$Folder=Join-Path ([Environment]::GetFolderPath('Desktop')) "Switchback Reality $version"}
-$takes=if($Streets){'atmosphere','streets'}elseif($Atmosphere){'landscapes','atmosphere'}elseif($Landscapes){'roadside','landscapes'}else{'tarmac','roadside'}
-$shots=if($Streets -or $Landscapes -or $Atmosphere){'city','avenue','promenade','stelvio','water','fork','summit'}else{'city','peak','stelvio','rain','water','fork','summit'}
+$takes=if($Identity){'streets','identity'}elseif($Streets){'atmosphere','streets'}elseif($Atmosphere){'landscapes','atmosphere'}elseif($Landscapes){'roadside','landscapes'}else{'tarmac','roadside'}
+$shots=if($Identity -or $Streets -or $Landscapes -or $Atmosphere){'city','avenue','promenade','stelvio','water','fork','summit'}else{'city','peak','stelvio','rain','water','fork','summit'}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..\..").Path
 $review="$root\out\${edition}Review"

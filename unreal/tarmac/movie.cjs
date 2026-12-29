@@ -1,8 +1,9 @@
 // Compose silent in-game captures. The two columns use identical central
 // crops and shot presets. No frame interpolation or added road detail.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
-const {dest,roadside,pair:versions,landscapes,atmosphere,streets,shots}=require('./review.cjs')
-const nameOfFilm=streets?'Streets.mp4':atmosphere?'Atmosphere.mp4':landscapes?'Landscapes.mp4':roadside?'Roadside.mp4':'Tarmac.mp4'
+const {dest,roadside,pair:versions,landscapes,atmosphere,streets,identity,shots}=require('./review.cjs')
+const geo=identity?require('../identity/shots.cjs'):null
+const nameOfFilm=identity?'Identity.mp4':streets?'Streets.mp4':atmosphere?'Atmosphere.mp4':landscapes?'Landscapes.mp4':roadside?'Roadside.mp4':'Tarmac.mp4'
 const ff=process.env.FFMPEG||'ffmpeg'
 function go(...args){
  execFileSync(ff,['-hide_banner','-loglevel','error','-nostdin','-y',...args],{windowsHide:true,cwd:dest})
@@ -49,6 +50,7 @@ if(streets){
   ['summit','The terrace','DAYLIGHT     /     CHASE',false],
   ['water','At street level','CAPE TOWN     /     LEFT VERGE',false])
 }
+if(identity)cuts.splice(0,cuts.length,...geo.cuts)
 // Pick the same real time range on both sides, trimming the ends of long
 // takes, e.g. when the PC was busy at a cut. Never stretch a ride to fit.
 const duration=id=>id==='water'?4:5
@@ -63,7 +65,7 @@ function windowFor(id,pair){
  const stop=Math.min(6800,...inputs.map(a=>a.at(-1)||6800))
  // If several windows have equally smooth delivery, frame the junction
  // arrival and the passing pedestrian at the end of the reel.
- const ideal=streets?({city:1150,avenue:100,promenade:900,stelvio:1500,water:2200})[id]??500:0
+ const ideal=identity?(id==='avenue'?900:500):streets?({city:1150,avenue:100,promenade:900,stelvio:1500,water:2200})[id]??500:0
  let cost=Infinity,start=0
  if(stop<length)throw Error('Capture too short '+id)
  for(let ms=0;ms+length<stop;ms+=50){
@@ -90,9 +92,9 @@ function titles(){
   const box=(x,y,w,h,c='261F0A',alpha='22',d)=>add(x,y,'\\p1\\1c&H'+c+'&\\1a&H'+alpha+'&','m 0 0 l '+w+' 0 '+w+' '+h+' 0 '+h,d)
   for(const left of (pair?[true,false]:[false])){
    const x=pair&&!left?1000:40
-   box(x,40,streets?420:landscapes?368:308,61,'302613')
+   box(x,40,identity?502:streets?420:landscapes?368:308,61,'302613')
    box(x,40,6,61,left?'EFDDBB':'5487FF','00')
-   add(x+24,54,'\\fs29\\fsp1',streets?(left?'ATMOSPHERE   10.4':'LIVING STREETS   10.5'):atmosphere?(left?'LANDSCAPES   10.3':'ATMOSPHERE   10.4'):landscapes?(left?'ROADSIDE   10.2':'LANDSCAPES   10.3'):roadside?(left?'TARMAC   10.1':'ROADSIDE   10.2'):(left?'MERIDIAN   10.0':'TARMAC   10.1'))
+   add(x+24,54,'\\fs29\\fsp1',identity?(left?'LIVING STREETS   10.5':'GEOGRAPHIC IDENTITY   10.6'):streets?(left?'ATMOSPHERE   10.4':'LIVING STREETS   10.5'):atmosphere?(left?'LANDSCAPES   10.3':'ATMOSPHERE   10.4'):landscapes?(left?'ROADSIDE   10.2':'LANDSCAPES   10.3'):roadside?(left?'TARMAC   10.1':'ROADSIDE   10.2'):(left?'MERIDIAN   10.0':'TARMAC   10.1'))
   }
   box(40,863,509,125,'302613','28',3.5)
   box(40,863,6,125,'5487FF','00',3.5)
@@ -130,7 +132,7 @@ function encode(){
   const start=windowFor(id,pair)
   const normalized='trim=start='+start+',setpts=PTS-STARTPTS,fps=60,trim=end_frame='+duration(id)*60+',setsar=1'
   // Matched framing. Keep the outside detail in frame on each turn.
-  const x=streets?({city:120,avenue:832,promenade:858,stelvio:740})[id]??480:atmosphere?({city:262,avenue:304,promenade:462,stelvio:286})[id]??480:landscapes?({city:954,avenue:104,promenade:888,stelvio:326})[id]??480:roadside?({city:204,rain:284,peak:808,stelvio:118})[id]??480:480
+  const x=identity?geo.stops[id][4]:streets?({city:120,avenue:832,promenade:858,stelvio:740})[id]??480:atmosphere?({city:262,avenue:304,promenade:462,stelvio:286})[id]??480:landscapes?({city:954,avenue:104,promenade:888,stelvio:326})[id]??480:roadside?({city:204,rain:284,peak:808,stelvio:118})[id]??480:480
   const half=normalized+',crop=960:1080:'+x+':0'
   const compare='[0:v]'+half+'[old];[1:v]'+half+'[new];[old][new]hstack=2:shortest=1,drawbox=x=958:y=0:w=4:h=1080:c=white@0.7:t=fill'
   const inputs=pair?versions.flatMap(src):src(versions[1])

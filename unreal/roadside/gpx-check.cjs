@@ -2,11 +2,12 @@
 // end-of-route clamp, camera, sample split and simulated ride clock.
 const assert=require('node:assert/strict'),path=require('node:path')
 const {withHost,grab,scrub}=require('../meridian/review.cjs')
-const streets=process.argv.includes('--streets')
+const identity=process.argv.includes('--identity')
+const streets=identity||process.argv.includes('--streets')
 const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=atmosphere||process.argv.includes('--landscapes')
-const {runtime,client}=require(streets?'../streets/runtime.cjs':atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
-const folder=path.resolve(runtime,streets?'../StreetsReview/streets':atmosphere?'../AtmosphereReview/atmosphere':landscapes?'../LandscapesReview/landscapes':'../RoadsideReview/roadside')
+const {runtime,client}=require(identity?'../identity/runtime.cjs':streets?'../streets/runtime.cjs':atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
+const folder=path.resolve(runtime,identity?'../IdentityReview/identity':streets?'../StreetsReview/streets':atmosphere?'../AtmosphereReview/atmosphere':landscapes?'../LandscapesReview/landscapes':'../RoadsideReview/roadside')
 async function gpx(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  const len=await page.evaluate(()=>{

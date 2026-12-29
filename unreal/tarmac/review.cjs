@@ -5,12 +5,13 @@ const {out}=require('./stage.cjs')
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const has=s=>process.argv.includes('--'+s)
 const before=has('before')
-const streets=has('streets')
+const identity=has('identity')
+const streets=identity||has('streets')
 const atmosphere=has('atmosphere')||streets
 const landscapes=has('landscapes')||atmosphere
 const roadside=has('roadside')||landscapes
-const dest=path.join(out,streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
-const pair=streets?['atmosphere','streets']:atmosphere?['landscapes','atmosphere']:landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
+const dest=path.join(out,identity?'IdentityReview':streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
+const pair=identity?['streets','identity']:streets?['atmosphere','streets']:atmosphere?['landscapes','atmosphere']:landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
 const folder=path.join(dest,pair[before?0:1])
 const places=[
  // Id, start in metres, sun, camera, weather
@@ -61,6 +62,13 @@ if(streets){
  }
  for(const s of shots)s.splice(1,4,...locations[s[0]])
 }
+if(identity){
+ const {stops}=require('../identity/shots.cjs')
+ for(const shot of shots){
+  const [m,l,cam]=stops[shot[0]]
+  shot.splice(1,4,m,l,cam,0)
+ }
+}
 async function choose(page,name){
  await page.evaluate(pass=>{
   if(inRide)finish(true)
@@ -71,14 +79,14 @@ async function choose(page,name){
    setRoute(a,a.key)
    preview()
   }
- },(!streets&&name==='stelvio')||(!atmosphere&&name==='summit'))
+ },(identity&&name==='alpine')||(!streets&&name==='stelvio')||(!atmosphere&&name==='summit'))
  await page.waitForTimeout(700)
 }
 async function confirmSection(page,metres){
  // A slow seek may still be sending valid video from a previous stop.
  // Require the actual renderer tile plus three freshly decoded frames.
  const expected=Math.floor(metres/128)
- const log=path.join(out,streets&&!before?'Streets/Saved/Streets.log':'Atmosphere/Saved/Atmosphere.log')
+ const log=path.join(out,identity&&!before?'Identity/Saved/Identity.log':(identity||streets&&!before)?'Streets/Saved/Streets.log':'Atmosphere/Saved/Atmosphere.log')
  for(let n=0;n<60;n++){
   const tile=[...fs.readFileSync(log,'utf8').matchAll(/Roadside tile (\d+) placed /g)].at(-1)
   if(tile&&Number(tile[1])===expected){
@@ -203,6 +211,22 @@ async function run(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  await page.evaluate(()=>tab(0))
  await page.waitForTimeout(1300)
+ if(identity&&has('alpine')){
+  await choose(page,'alpine')
+  for(const d of [100,260,480,760,1100,2250,4250,11480]){
+   await location(page,d,0,'eyes',0)
+   await settle(page,d)
+   assert.ok(await page.evaluate(()=>!route.cape&&route.len>11480))
+   await grab(page,'alpine-'+d,folder)
+  }
+  const log=fs.readFileSync(path.join(out,before?'Streets/Saved/Streets.log':'Identity/Saved/Identity.log'),'utf8')
+  const alpine=log.slice(log.lastIndexOf('geometry 3, terrain 0'))
+  if(!before){
+   assert.match(alpine,/Identity tile 0 homes [1-9]\d* pitched [1-9]\d* landmarks 0/)
+   assert.doesNotMatch(alpine,/Identity tile .* landmarks [1-9]/)
+  }
+  return
+ }
  if(streets&&has('scout-streets')){
   await choose(page,'city')
   for(const item of process.env.STREET_STOPS.split(',')){
@@ -251,4 +275,4 @@ if(require.main===module){
  const viewer=selected==='meridian'?undefined:path.join(out,selected+'-client/assets/index.html')
  withHost(run,dir,viewer,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
 }
-module.exports={dest,shots,places,roadside,pair,landscapes,atmosphere,streets}
+module.exports={dest,shots,places,roadside,pair,landscapes,atmosphere,streets,identity}

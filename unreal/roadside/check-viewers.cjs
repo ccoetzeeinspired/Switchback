@@ -1,10 +1,11 @@
 const path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright-core')
-const streets=process.argv.includes('--streets')
+const identity=process.argv.includes('--identity')
+const streets=identity||process.argv.includes('--streets')
 const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=process.argv.includes('--landscapes')
-const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.resolve(__dirname,streets?'../../out/StreetsReview':atmosphere?'../../out/AtmosphereReview':landscapes?'../../out/LandscapesReview':'../../out/RoadsideReview')
+const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.resolve(__dirname,identity?'../../out/IdentityReview':streets?'../../out/StreetsReview':atmosphere?'../../out/AtmosphereReview':landscapes?'../../out/LandscapesReview':'../../out/RoadsideReview')
 async function check(){
  const b=await chromium.launch({channel:'chrome'})
  try{
@@ -21,6 +22,7 @@ async function check(){
     if(atmosphere&&count===14){
      const km=[.12,6,12,20,30,40,50,60,70,80,88,95,102,108][i]
      assert.equal(await p.textContent('#dist'),km+' km')
+     if(identity)assert.ok((await p.textContent('#slope')).startsWith(require('../identity/shots.cjs').localities[i]))
      assert.ok((await p.textContent('#slope')).endsWith(km>=102?'Dusk':km>=70?'Golden hour':'Daylight'))
     }
     const sizes=await p.evaluate(()=>Promise.all([...document.querySelectorAll('figure img')].map(async im=>{
@@ -36,7 +38,7 @@ async function check(){
     assert.equal(await p.locator('#old').isHidden(),true)
     await slider.press('End')
     assert.equal(await p.locator('#new').isHidden(),true)
-    assert.deepEqual(await p.locator('figure b').allTextContents(),streets?['Atmosphere 10.4','Living Streets 10.5']:atmosphere?['Landscapes 10.3','Atmosphere 10.4']:landscapes?['Roadside 10.2','Landscapes 10.3']:['Tarmac 10.1','Roadside 10.2'])
+    assert.deepEqual(await p.locator('figure b').allTextContents(),identity?['Living Streets 10.5','Geographic Identity 10.6']:streets?['Atmosphere 10.4','Living Streets 10.5']:atmosphere?['Landscapes 10.3','Atmosphere 10.4']:landscapes?['Roadside 10.2','Landscapes 10.3']:['Tarmac 10.1','Roadside 10.2'])
    }else{
     await p.keyboard.press('ArrowRight')
     assert.equal(await p.textContent('#dist'),'0.12 km')

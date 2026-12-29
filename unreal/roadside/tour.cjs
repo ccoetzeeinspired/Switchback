@@ -1,10 +1,11 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {out,read,save,edit}=require('./stage.cjs')
-const streets=process.argv.includes('--streets')
+const identity=process.argv.includes('--identity')
+const streets=identity||process.argv.includes('--streets')
 const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=process.argv.includes('--landscapes')
-const dest=path.join(out,streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':'RoadsideReview')
-const source=path.join(dest,streets?'streets':atmosphere?'atmosphere':landscapes?'landscapes':'roadside')
+const dest=path.join(out,identity?'IdentityReview':streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':'RoadsideReview')
+const source=path.join(dest,identity?'identity':streets?'streets':atmosphere?'atmosphere':landscapes?'landscapes':'roadside')
 const entries=JSON.parse(read(path.join(source,'positions.json')))
 assert.equal(entries.length,14)
 const stops=entries.map(({km,height,grade,light},index)=>{
@@ -13,8 +14,9 @@ const stops=entries.map(({km,height,grade,light},index)=>{
  const data=fs.readFileSync(path.join(source,'km-'+km+'.jpg'))
  assert.ok(data.length>30000&&data[0]===255&&data[1]===216)
  if(atmosphere)assert.ok(['Daylight','Golden hour','Dusk'].includes(light))
- return {km,height,grade,light,frame:'data:image/jpeg;base64,'+data.toString('base64')}
+ return {km,height,grade,light,...(identity?{area:require('../identity/shots.cjs').localities[index]}:{}),frame:'data:image/jpeg;base64,'+data.toString('base64')}
 })
 let template=read(path.join(__dirname,'tour.html'))
+if(identity)template=edit(template," el('slope').textContent=height", " el('slope').textContent=stops[current].area+' · '+height")
 if(streets)template=template.replace('</main>',' <footer><span>Map data © <a style="color:inherit" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>\n</main>')
-save(path.join(dest,'Cape Tour.html'),edit(template.replace('Roadside 10.2',streets?'Living Streets 10.5':atmosphere?'Atmosphere 10.4':landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))
+save(path.join(dest,'Cape Tour.html'),edit(template.replace('Roadside 10.2',identity?'Geographic Identity 10.6':streets?'Living Streets 10.5':atmosphere?'Atmosphere 10.4':landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))

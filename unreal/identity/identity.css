@@ -1,0 +1,14 @@
+/* Four compact columns on desktop keep all twelve rides in three rows. */
+@media (min-width:880px) {
+ #tarmac .tmPlaces {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #tarmac .tmPlaces button {height:clamp(110px,8.8vw,139px)}
+}
+@media (max-width:660px) {
+ #tarmac .tmPlaces #tm-market {grid-column:auto;height:102px}
+ #tarmac .tmPlaces button {min-height:102px}
+ #tarmac .tmPlaces strong {font-size:15px;text-align:left}
+ #tarmac .tmPlaces span {text-align:left}
+}
+@media (max-width:355px) {
+ #tarmac .tmPlaces button, #tarmac .tmPlaces #tm-market {height:82px;min-height:82px}
+}
