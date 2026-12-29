@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.4 · Atmosphere
+
+![Chapman’s Peak at golden hour in 10.3 on the left and 10.4 on the right, above a daylight ride at kilometre 30](docs/atmosphere104.jpg)
+
+[Try the same road in changing light](unreal/atmosphere/README.md). In the PC demo, pick **Chapman’s Peak**, **Rider’s eye** and **Day to dusk**. Halfway through the 500 m section the sun reaches golden hour. Pause and the light holds its place. You can also try this on a section of an imported GPX.
+
+The Windows renderer samples a moving cloud volume for the sky, surface shading and ocean reflections. Swell fades into the shallows, and haze follows the change in elevation between you and distant ridges. The existing Android companion still handles the KICKR, sensors and [ride diagnostics](unreal/precision/README.md).
+
+The images show simulated scenery from the local Unreal stream. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Terrain and asset credits](unreal/atmosphere/README.md#sources).
+
 ## Reality 10.3 · Living Landscapes
 
 ![The Atlantic promenade in 10.2 and 10.3, followed by the chase camera six kilometres into the Cape Town Cycle Tour](docs/landscapes103.jpg)

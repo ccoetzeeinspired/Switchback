@@ -1,8 +1,9 @@
 // Exercise the renderer with the full Cape Town GPX on disk. No phone or trainer required.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url')
-const landscapes=process.argv.includes('--landscapes')
-const target=['landscapes','roadside','tarmac'].find(k=>process.argv.includes('--'+k))||'meridian'
+const atmosphere=process.argv.includes('--atmosphere')
+const landscapes=atmosphere||process.argv.includes('--landscapes')
+const target=['atmosphere','landscapes','roadside','tarmac'].find(k=>process.argv.includes('--'+k))||'meridian'
 const build=target==='meridian'?require('./stage.cjs'):require('../'+target+'/runtime.cjs')
 const {saved,runtime}=build
 const out=path.resolve(runtime,'..')

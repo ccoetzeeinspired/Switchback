@@ -2,9 +2,10 @@
 // end-of-route clamp, camera, sample split and simulated ride clock.
 const assert=require('node:assert/strict'),path=require('node:path')
 const {withHost,grab,scrub}=require('../meridian/review.cjs')
-const landscapes=process.argv.includes('--landscapes')
-const {runtime,client}=require(landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
-const folder=path.resolve(runtime,landscapes?'../LandscapesReview/landscapes':'../RoadsideReview/roadside')
+const atmosphere=process.argv.includes('--atmosphere')
+const landscapes=atmosphere||process.argv.includes('--landscapes')
+const {runtime,client}=require(atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
+const folder=path.resolve(runtime,atmosphere?'../AtmosphereReview/atmosphere':landscapes?'../LandscapesReview/landscapes':'../RoadsideReview/roadside')
 async function gpx(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  const len=await page.evaluate(()=>{
@@ -24,6 +25,7 @@ async function gpx(page){
  assert.equal(await page.inputValue('#rsPosition'),'1125')
  assert.match(await page.textContent('#rsReadout'),/1\.131–1\.627 km  ·  496 m/)
  await page.selectOption('#tmView','bank')
+ if(atmosphere)await page.selectOption('#tmLight','1')
  await page.setViewportSize({width:390,height:842})
  assert.ok(await page.evaluate(()=>$('tarmac').scrollWidth<=$('tarmac').clientWidth+1))
  await page.locator('#pcPanel').screenshot({path:path.join(folder,'custom.png')})
@@ -34,6 +36,7 @@ async function gpx(page){
  assert.ok(Math.abs(r[0]-500)<22&&Math.abs(r[1]-1.125)<.011)
  assert.equal(r[2],'bank');assert.equal(r[3],len);assert.equal(r[4],true)
  assert.ok(r[6]>50&&!r[5].includes('Road map on PC'))
+ if(atmosphere)assert.equal(await page.evaluate(()=>horizonClock().sun),1)
  console.log('Custom course',r)
  await grab(page,'custom',folder)
  await page.evaluate(()=>finish(true))

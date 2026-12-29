@@ -5,10 +5,11 @@ const {out}=require('./stage.cjs')
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const has=s=>process.argv.includes('--'+s)
 const before=has('before')
-const landscapes=has('landscapes')
+const atmosphere=has('atmosphere')
+const landscapes=has('landscapes')||atmosphere
 const roadside=has('roadside')||landscapes
-const dest=path.join(out,landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
-const pair=landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
+const dest=path.join(out,atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
+const pair=atmosphere?['landscapes','atmosphere']:landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
 const folder=path.join(dest,pair[before?0:1])
 const places=[
  // Id, start in metres, sun, camera, weather
@@ -40,6 +41,16 @@ if(landscapes){
  shots.find(a=>a[0]==='summit').splice(1,3,11620,0,'chase')
  shots.find(a=>a[0]==='fork').splice(1,3,80062,1,'eyes')
 }
+// Keep clip IDs stable for capture, cleanup and edit lists across editions.
+if(atmosphere){
+ const locations={
+  city:[80062,1,'eyes',0],avenue:[30000,0,'eyes',0],
+  promenade:[108000,2,'eyes',0],stelvio:[11480,0,'eyes',0],
+  valley:[20000,1,'eyes',0],fork:[95000,1,'chase',0],
+  water:[80060,1,'bank',0],summit:[20000,0,'chase',0]
+ }
+ for(const s of shots)s.splice(1,4,...locations[s[0]])
+}
 async function choose(page,name){
  await page.evaluate(pass=>{
   if(inRide)finish(true)
@@ -50,14 +61,37 @@ async function choose(page,name){
    setRoute(a,a.key)
    preview()
   }
- },['stelvio','summit'].includes(name))
+ },name==='stelvio'||(!atmosphere&&name==='summit'))
  await page.waitForTimeout(700)
 }
-async function settle(page){
+async function confirmSection(page,metres){
+ // A slow seek may still be sending valid video from a previous stop.
+ // Require the actual renderer tile plus three freshly decoded frames.
+ const expected=Math.floor(metres/128)
+ const log=path.join(out,'Atmosphere/Saved/Atmosphere.log')
+ for(let n=0;n<60;n++){
+  const tile=[...fs.readFileSync(log,'utf8').matchAll(/Roadside tile (\d+) placed /g)].at(-1)
+  if(tile&&Number(tile[1])===expected){
+   const initial=await page.evaluate(()=>$('pcVideo').getVideoPlaybackQuality().totalVideoFrames)
+   await page.waitForFunction(prev=>$('pcVideo').getVideoPlaybackQuality().totalVideoFrames>prev+3,initial,{timeout:5500})
+   console.log('Confirmed tile',expected,'at',metres)
+   return
+  }
+  if(n===19)await page.evaluate(pos=>{stopScout();Object.assign(scout,{pos,course:route,mode:'road'});scoutDraw()},metres)
+  await page.waitForTimeout(175)
+ }
+ throw Error('No renderer confirmation for tile '+expected)
+}
+async function settle(page,metres){
  // A live signal can precede the async terrain mesh after a long seek.
- // For these daylight presets check for a dark foreground, distinct from
- // the bright sky and open sea. This check never gates an actual ride.
+ // In Atmosphere we can test the actual renderer tile and the decoded
+ // frame counter. A sunlit road may have no dark foreground pixels.
  await page.waitForTimeout(1600)
+ if(atmosphere&&!before&&Number.isFinite(metres)){
+  await confirmSection(page,metres)
+  await page.waitForTimeout(310)
+  return
+ }
  await page.waitForFunction(()=>{
   const v=$('pcVideo')
   if(!passReady()||v.hidden||v.videoWidth<1280)return false
@@ -79,13 +113,13 @@ async function ride(page,shot){
  const state=await page.evaluate(()=>[route.len,$('mLayers').textContent,scout.pos])
  assert.ok(state[0]>d&&Math.abs(state[2]-d)<2,state.join(' '))
  assert.ok(state[1].includes('Satellite colour'),state[1])
- if(landscapes||has('sample')||['city','peak','stelvio','rain'].includes(name))await settle(page)
+ if(landscapes||has('sample')||['city','peak','stelvio','rain'].includes(name))await settle(page,d)
  await grab(page,name+'-still',folder)
  console.log('Preview',name,Math.round(state[0]),state[2])
  if(has('sample')){
   for(const dx of [125,250,375,499]){
    await location(page,d+dx,sun,cam,weather)
-   await settle(page)
+   await settle(page,d+dx)
    await grab(page,name+'-'+dx,folder)
   }
   return
@@ -115,7 +149,7 @@ async function ride(page,shot){
   const snapshot=await sample(page)
   const data=await (has('native')?require('./stream.cjs').capture:record)(page,name,7,folder)
   await report(page,name+' rec',snapshot)
-  fs.writeFileSync(path.join(folder,name+'.json'),JSON.stringify({start:stats[2],...data}))
+  fs.writeFileSync(path.join(folder,name+'.json'),JSON.stringify({start:stats[2],...(atmosphere?{distanceM:d,sun,cam,weather}:{}),...data}))
  }
  await page.evaluate(()=>finish(true))
 }
@@ -150,12 +184,13 @@ async function run(page){
   await choose(page,'city')
   const stops=[]
   for(const km of [0.12,6,12,20,30,40,50,60,70,80,88,95,102,108]){
-   await location(page,km*1000,0,'eyes',0)
-   await settle(page)
+   const sun=atmosphere?(km>=102?2:km>=70?1:0):0
+   await location(page,km*1000,sun,'eyes',0)
+   await settle(page,km*1000)
    await grab(page,'km-'+km,folder)
    const label=await page.evaluate(()=>$('survey').textContent)
    const parts=label.split('·').map(s=>s.trim().split(/\s/)[0])
-   stops.push({km,height:Number(parts[1]),grade:parts[2].replace('%','')})
+   stops.push({km,...(atmosphere?{light:['Daylight','Golden hour','Dusk'][sun]}:{}),height:Number(parts[1]),grade:parts[2].replace('%','')})
    console.log('Tour',label)
   }
   fs.writeFileSync(path.join(folder,'positions.json'),JSON.stringify(stops))
@@ -174,10 +209,11 @@ async function run(page){
  }
 }
 if(require.main===module){
+ if(atmosphere&&!before)process.env.SWITCHBACK_CAPTURE='1'
  fs.mkdirSync(folder,{recursive:true})
  const selected=pair[before?0:1]
  const dir=selected==='meridian'?undefined:path.join(out,selected[0].toUpperCase()+selected.slice(1)+'Runtime')
  const viewer=selected==='meridian'?undefined:path.join(out,selected+'-client/assets/index.html')
  withHost(run,dir,viewer,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
 }
-module.exports={dest,shots,places,roadside,pair,landscapes}
+module.exports={dest,shots,places,roadside,pair,landscapes,atmosphere}

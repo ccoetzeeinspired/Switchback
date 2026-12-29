@@ -56,7 +56,7 @@ function loopback(){
  })
 }
 async function capture(page,name,seconds,folder){
- const {times,metres}=await page.evaluate(async duration=>{
+ let {times,metres}=await page.evaluate(async duration=>{
   if(!running||real||connected||window.Bike||!passReady())throw Error('Simulated desktop only')
   const start=dist
   const times=await window.qaRecord(duration)
@@ -64,9 +64,8 @@ async function capture(page,name,seconds,folder){
   return {times,metres:Math.round(dist-start)}
  },seconds)
  const file=path.join(folder,name)
- const bytes=times.reduce((n,x)=>n+x[1],0)
+ let bytes=times.reduce((n,x)=>n+x[1],0)
  if(bytes<100000||times.length<2)throw Error('Missing frames')
- fs.writeFileSync(file+'.rtp.json',JSON.stringify(times))
  const fd=fs.openSync(file+'.h264','w')
  try{
   for(let start=0;start<bytes;start+=1048576){
@@ -79,6 +78,14 @@ async function capture(page,name,seconds,folder){
    fs.writeFileSync(fd,Buffer.from(encoded,'base64'))
   }
  }finally{fs.closeSync(fd)}
+ if(times.some(([t],i)=>i&&t===times[i-1][0])){
+  const clean=require('./frames.cjs').uniqueFrames(times,fs.readFileSync(file+'.h264'))
+  console.log(name,'repeated frames',times.length-clean.times.length)
+  times=clean.times
+  bytes=clean.data.length
+  fs.writeFileSync(file+'.h264',clean.data)
+ }
+ fs.writeFileSync(file+'.rtp.json',JSON.stringify(times))
  execFileSync('python',[path.join(__dirname,'mux.py'),file],{stdio:'inherit',windowsHide:true})
  const duration=((times.at(-1)[0]-times[0][0])>>>0)/90000
  const stats={bytes,fps:+((times.length-1)/duration).toFixed(1),metres}

@@ -1,15 +1,17 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {out,read,save,edit}=require('./stage.cjs')
+const atmosphere=process.argv.includes('--atmosphere')
 const landscapes=process.argv.includes('--landscapes')
-const dest=path.join(out,landscapes?'LandscapesReview':'RoadsideReview')
-const source=path.join(dest,landscapes?'landscapes':'roadside')
+const dest=path.join(out,atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':'RoadsideReview')
+const source=path.join(dest,atmosphere?'atmosphere':landscapes?'landscapes':'roadside')
 const entries=JSON.parse(read(path.join(source,'positions.json')))
 assert.equal(entries.length,14)
-const stops=entries.map(({km,height,grade},index)=>{
+const stops=entries.map(({km,height,grade,light},index)=>{
  assert.ok(Number.isFinite(km)&&km>=0&&km<=109&&(!index||km>entries[index-1].km))
  assert.ok(Number.isFinite(height)&&/^[-+]?[0-9.]+$/.test(grade))
  const data=fs.readFileSync(path.join(source,'km-'+km+'.jpg'))
  assert.ok(data.length>30000&&data[0]===255&&data[1]===216)
- return {km,height,grade,frame:'data:image/jpeg;base64,'+data.toString('base64')}
+ if(atmosphere)assert.ok(['Daylight','Golden hour','Dusk'].includes(light))
+ return {km,height,grade,light,frame:'data:image/jpeg;base64,'+data.toString('base64')}
 })
-save(path.join(dest,'Cape Tour.html'),edit(read(path.join(__dirname,'tour.html')).replace('Roadside 10.2',landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))
+save(path.join(dest,'Cape Tour.html'),edit(read(path.join(__dirname,'tour.html')).replace('Roadside 10.2',atmosphere?'Atmosphere 10.4':landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))

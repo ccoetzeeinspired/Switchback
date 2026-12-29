@@ -1,8 +1,9 @@
 // Use the previous unmodified web companion on a loopback stream. There is
 // no Android bridge, BLE access or hardware feedback in this fixture.
 const {withHost,location,scrub}=require('../meridian/review.cjs')
-const landscapes=process.argv.includes('--landscapes')
-const {runtime,saved}=require(landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
+const atmosphere=process.argv.includes('--atmosphere')
+const landscapes=atmosphere||process.argv.includes('--landscapes')
+const {runtime,saved}=require(atmosphere?'../atmosphere/runtime.cjs':landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
 const path=require('node:path'),assert=require('node:assert/strict'),fs=require('node:fs')
 async function verify(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
@@ -24,7 +25,7 @@ async function verify(page){
 }
 async function run(){
  await withHost(verify,runtime,path.resolve(runtime,'../meridian-client/assets/index.html'),'--eco')
- const log=fs.readFileSync(path.join(saved,landscapes?'Landscapes.log':'Roadside.log'),'utf8')
+ const log=fs.readFileSync(path.join(saved,atmosphere?'Atmosphere.log':landscapes?'Landscapes.log':'Roadside.log'),'utf8')
  assert.match(log,landscapes?/Roadside field library 24\/24/:/Roadside field library 12\/12/)
  assert.match(log,/Roadside tile 625 placed [1-9]/)
  assert.doesNotMatch(log,/Default Material will be used|missing usage flag|Fatal error|Failed to compile Material/i)

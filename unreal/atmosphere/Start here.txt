@@ -1,0 +1,46 @@
+SWITCHBACK    /    REALITY 10.4    /    ATMOSPHERE
+
+Watch the new light
+
+Open Atmosphere.mp4 for the 34-second film. Living Landscapes 10.3
+is on the left, Atmosphere 10.4 on the right. The last three shots
+fill the frame. Compare.html has a draggable divider for five stops.
+Cape Tour.html follows 14 points on the climb and coast in daylight,
+golden hour and dusk. All three files work offline on their own.
+
+Try it on the PC
+
+1. Close any other Switchback host with Q then Enter.
+2. Open 1 - PC demo and leave the terminal open. Wait for the browser
+   to connect. On Ride choose Chapman's Peak and Rider's eye.
+3. Pick Day to dusk and Clear. Press Start 500 m demo. The light
+   changes with distance. Scene light uses the suggested light
+   for each location or your current PC light for a custom section.
+4. For another route, select it or import a GPX. Expand Choose a start
+   on your route and drag the slider or enter a kilometre. The readout
+   shows the closest section that fits the elevation samples.
+5. Finish the demo. Type Q then Enter in the host.
+
+Ride with the KICKR
+
+1. Close other Switchback hosts. Open 2 - Phone host and leave that
+   window open. Only one viewer can connect. For a lighter stream use
+   Eco - Phone host instead. The previous 10.3 host is still available.
+2. Use the existing Switchback Android app on the same trusted home
+   network as the PC. Enter the address and pairing code from the PC
+   under PC link on Ride. Wait for PC connected.
+3. Pair your KICKR, heart-rate sensor and Clicks on the phone. Check
+   for live power and cadence. Choose Cape Town Cycle Tour and the
+   section, mode, camera and light you want. Start demo uses simulated
+   data. Check the trainer connection before starting your ride.
+4. For a test trace, enable Record ride diagnostics locally before
+   starting. Tap Mark moment to flag anything you notice on the road.
+   A short ride is enough. Choose Save & end on the phone, then Q
+   and Enter on the PC.
+5. Once saved, open Log and choose Export ride diagnostics. Transfer
+   the .trace.json file to the PC. In 3 - Ride lab choose Import ride,
+   GPX or CSV. Keep traces private.
+
+Light and clouds are simulations. A course outside a local map pack
+uses generated scenery. The shortcuts depend on the original location
+of the Switchback project on this PC.

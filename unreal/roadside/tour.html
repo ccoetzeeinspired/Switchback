@@ -51,10 +51,10 @@ const stops=/*STOPS*/[],el=id=>document.getElementById(id),nav=document.querySel
 let current=0
 function show(i){
  current=(i+stops.length)%stops.length
- const {km,height,grade,frame}=stops[current]
+ const {km,height,grade,light,frame}=stops[current]
  el('count').textContent=(current+1)+' / '+stops.length
  el('dist').textContent=km+' km'
- el('slope').textContent=height+' m   ·   '+grade+'%'
+ el('slope').textContent=height+' m   ·   '+grade+'%'+(light?'   ·   '+light:'')
  el('scene').alt='Simulated rider view on the Cape route at '+km+' kilometres'
  el('scene').src=frame
  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(current===j)))

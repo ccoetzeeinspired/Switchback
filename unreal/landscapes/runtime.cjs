@@ -10,16 +10,19 @@ const scenes=[
  {id:'promenade',name:'Atlantic coast',start:108,light:0,lens:'eyes',caption:'Cape Town · Promenade'},
  {id:'valley',name:'Open country',start:20,light:0,lens:'eyes',caption:'Cape Peninsula · Hills'}
 ]
-function install(){
- fs.mkdirSync(saved,{recursive:true})
- for(const name of fs.readdirSync(old.saved)){
+function seedTerrain(source,dest){
+ fs.mkdirSync(dest,{recursive:true})
+ for(const name of fs.readdirSync(source)){
   const fixed=/^(athlete|peninsula|palm|pine|streets)\.bin$|^earth\.rgb$|^cape\.ways$/.test(name)
   if(!fixed&&!/^[a-f0-9]{32}\.(hgt|blocks|rgb|ways)$/.test(name))continue
-  const from=path.join(old.saved,name),to=path.join(saved,name)
+  const from=path.join(source,name),to=path.join(dest,name)
   if(fs.existsSync(to))continue
   if(fixed){try{fs.linkSync(from,to);continue}catch{}}
   fs.copyFileSync(from,to,fs.constants.COPYFILE_EXCL)
  }
+}
+function install(){
+ seedTerrain(old.saved,saved)
  for(const f of ['host.cjs','track.cjs','motion.cjs','region.py','layers.cjs','builder.cjs','survey.cjs','Launch.cmd','download.py','roads.py','publish-track.cjs']){
   let code=read(path.join(old.runtime,f)).replaceAll('Roadside','Landscapes').replaceAll('roadside-client','landscapes-client')
   if(f==='Launch.cmd')code=code.replaceAll('Reality 10.2 - Landscapes','Reality 10.3 - Living Landscapes').replaceAll('\n','\r\n')
@@ -44,4 +47,4 @@ function install(){
  }
 }
 if(require.main===module)install()
-module.exports={runtime,client,saved,exe,install,scenes}
+module.exports={runtime,client,saved,exe,install,scenes,seedTerrain}

@@ -1,0 +1,12 @@
+# Non-colour density and erosion data. Keep alpha and linear sampling.
+cloud_source=source.parent / "Clouds.tga"
+if cloud_source.stat().st_size != 18+2048*1024*4:
+    raise ValueError("Rebuild the atmospheric lookup table")
+cloud_id=hashlib.sha256(cloud_source.read_bytes()).hexdigest()[:16]
+vapour=import_one(cloud_source, "T_Clouds_" + cloud_id)
+vapour.set_editor_property("compression_settings", u.TextureCompressionSettings.TC_BC7)
+vapour.set_editor_property("srgb", False)
+vapour.set_editor_property("never_stream", True)
+if not assets.save_loaded_asset(vapour, False):
+    raise RuntimeError("Could not save cloud atlas")
+textures["Vapour"]=(vapour, u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
