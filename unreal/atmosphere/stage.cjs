@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path')
 const {out,root,project:base,read,save,edit}=require('../landscapes/stage.cjs')
 const project=path.join(out,'Atmosphere')
-function stage(warm=false){
+function stage(warm=false){overlay(base,project,warm?null:apply)}
+function overlay(base,project,patch){
  const files=new Map()
  for(const dir of ['Source','Config','ShadersAtlas']){
   for(const name of fs.readdirSync(path.join(base,dir),{recursive:true})){
@@ -23,7 +24,7 @@ function stage(warm=false){
    else if(!fs.readFileSync(a).equals(fs.readFileSync(b)))throw Error('Different cached input '+file)
   }
  }
- if(!warm)apply(files)
+ if(patch)patch(files)
  for(const [name,s] of files)save(path.join(project,name),s)
 }
 function apply(files){
@@ -80,4 +81,4 @@ function apply(files){
  update(scene,[slopeEnd,get('scree.hlsl')+'\n'+slopeEnd])
 }
 if(require.main===module)stage(process.argv.includes('--warm'))
-module.exports={out,root,base,project,read,save,edit,stage}
+module.exports={out,root,base,project,read,save,edit,stage,overlay}

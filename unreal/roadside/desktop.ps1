@@ -1,6 +1,6 @@
-param([string]$Folder,[switch]$Landscapes,[switch]$Atmosphere)
-$edition=if($Atmosphere){'Atmosphere'}elseif($Landscapes){'Landscapes'}else{'Roadside'}
-$version=if($Atmosphere){'10.4'}elseif($Landscapes){'10.3'}else{'10.2'}
+param([string]$Folder,[switch]$Landscapes,[switch]$Atmosphere,[switch]$Streets)
+$edition=if($Streets){'Streets'}elseif($Atmosphere){'Atmosphere'}elseif($Landscapes){'Landscapes'}else{'Roadside'}
+$version=if($Streets){'10.5'}elseif($Atmosphere){'10.4'}elseif($Landscapes){'10.3'}else{'10.2'}
 if(!$Folder){$Folder=Join-Path ([Environment]::GetFolderPath('Desktop')) "Switchback Reality $version"}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..\..").Path
@@ -25,8 +25,12 @@ function Add-RoadsideShortcut([string]$Name,[string]$Target,[string]$Flags=''){
 }
 Add-RoadsideShortcut '1 - PC demo' $launcher
 Add-RoadsideShortcut '2 - Phone host' $launcher 'phone'
-if($Landscapes -or $Atmosphere){Add-RoadsideShortcut '3 - Ride lab' "$root\out\meridian-client\Meridian Lab.html"}
+if($Streets -or $Landscapes -or $Atmosphere){Add-RoadsideShortcut '3 - Ride lab' "$root\out\meridian-client\Meridian Lab.html"}
 Add-RoadsideShortcut 'Eco - Phone host' $launcher 'phone eco'
+if($Streets){
+ Add-RoadsideShortcut 'Quiet - PC demo' $launcher 'demo quiet'
+ Add-RoadsideShortcut 'Quiet - Phone host' $launcher 'phone quiet'
+}
 Add-RoadsideShortcut 'Manual pairing - PC viewer' $client
 foreach($name in 'Compare.html','Cape Tour.html',"$edition.mp4"){
  $dest=Join-Path $folderPath $name
@@ -34,6 +38,6 @@ foreach($name in 'Compare.html','Cape Tour.html',"$edition.mp4"){
  Copy-Item -LiteralPath $from -Destination $dest -Force
  if((Get-FileHash -LiteralPath $dest).Hash -ne (Get-FileHash -LiteralPath $from).Hash){throw "Copy failed for $name"}
 }
-$guide=if($Atmosphere){"$PSScriptRoot\..\atmosphere\Start here.txt"}elseif($Landscapes){"$PSScriptRoot\..\landscapes\Start here.txt"}else{"$PSScriptRoot\Start here.txt"}
+$guide=if($Streets){"$PSScriptRoot\..\streets\Start here.txt"}elseif($Atmosphere){"$PSScriptRoot\..\atmosphere\Start here.txt"}elseif($Landscapes){"$PSScriptRoot\..\landscapes\Start here.txt"}else{"$PSScriptRoot\Start here.txt"}
 Copy-Item -LiteralPath $guide -Destination $folderPath -Force
 Write-Output $folderPath

@@ -1,9 +1,10 @@
 // Exercise the renderer with the full Cape Town GPX on disk. No phone or trainer required.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url')
-const atmosphere=process.argv.includes('--atmosphere')
+const streets=process.argv.includes('--streets')
+const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=atmosphere||process.argv.includes('--landscapes')
-const target=['atmosphere','landscapes','roadside','tarmac'].find(k=>process.argv.includes('--'+k))||'meridian'
+const target=['streets','atmosphere','landscapes','roadside','tarmac'].find(k=>process.argv.includes('--'+k))||'meridian'
 const build=target==='meridian'?require('./stage.cjs'):require('../'+target+'/runtime.cjs')
 const {saved,runtime}=build
 const out=path.resolve(runtime,'..')
@@ -39,6 +40,21 @@ async function sweep(){
    await sleep(1000)
    const lines=fs.readFileSync(log,'utf8').split('\n')
    if(lines.some(x=>x.includes('traversal complete: '+Math.ceil(length/128)+' sections'))){
+    if(target==='streets'){
+     const blocks=new Map()
+     for(const line of lines){
+      const m=line.match(/Streets tile (\d+) walkers (\d+) parked (\d+) arms (\d+) queues (\d+) cafes (\d+) rejected (\d+)/)
+      if(m)blocks.set(+m[1],m.slice(2).map(Number))
+     }
+     for(let n=0;n<Math.ceil(length/128);n++)if(!blocks.has(n))throw Error('Missing district '+n)
+     const data=[...blocks.values()]
+     const active=['walkers','parked','junctions','queues','cafes'].map((name,i)=>{
+      const visible=data.filter(a=>a[i]>0)
+      if(!visible.length)throw Error('No '+name+' on Cape ride')
+      return [name,visible.length]
+     })
+     console.log('Tiles with activity (overlapping windows)',JSON.stringify(Object.fromEntries(active)))
+    }
     if(landscapes||target==='roadside'){
      const counts=new Map()
      for(const line of lines){

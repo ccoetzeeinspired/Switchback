@@ -1,9 +1,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {out,read,save,edit}=require('./stage.cjs')
-const atmosphere=process.argv.includes('--atmosphere')
+const streets=process.argv.includes('--streets')
+const atmosphere=streets||process.argv.includes('--atmosphere')
 const landscapes=process.argv.includes('--landscapes')
-const dest=path.join(out,atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':'RoadsideReview')
-const source=path.join(dest,atmosphere?'atmosphere':landscapes?'landscapes':'roadside')
+const dest=path.join(out,streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':'RoadsideReview')
+const source=path.join(dest,streets?'streets':atmosphere?'atmosphere':landscapes?'landscapes':'roadside')
 const entries=JSON.parse(read(path.join(source,'positions.json')))
 assert.equal(entries.length,14)
 const stops=entries.map(({km,height,grade,light},index)=>{
@@ -14,4 +15,6 @@ const stops=entries.map(({km,height,grade,light},index)=>{
  if(atmosphere)assert.ok(['Daylight','Golden hour','Dusk'].includes(light))
  return {km,height,grade,light,frame:'data:image/jpeg;base64,'+data.toString('base64')}
 })
-save(path.join(dest,'Cape Tour.html'),edit(read(path.join(__dirname,'tour.html')).replace('Roadside 10.2',atmosphere?'Atmosphere 10.4':landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))
+let template=read(path.join(__dirname,'tour.html'))
+if(streets)template=template.replace('</main>',' <footer><span>Map data © <a style="color:inherit" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span></footer>\n</main>')
+save(path.join(dest,'Cape Tour.html'),edit(template.replace('Roadside 10.2',streets?'Living Streets 10.5':atmosphere?'Atmosphere 10.4':landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))

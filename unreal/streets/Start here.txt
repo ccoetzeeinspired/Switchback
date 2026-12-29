@@ -1,0 +1,56 @@
+SWITCHBACK    /    REALITY 10.5    /    LIVING STREETS
+
+See the change
+
+Open Streets.mp4 for a 34-second ride. Atmosphere 10.4 is on the
+left and Living Streets 10.5 on the right. The last three shots
+fill the frame. Compare.html has a draggable divider for five stops.
+Cape Tour.html visits 14 points on the 108.87 km course. These three
+files work offline on their own.
+
+Try the streets on the PC
+
+1. Close any other Switchback host with Q then Enter.
+2. Open 1 - PC demo, keep the terminal open and wait for the browser
+   to connect. On Ride, select Living streets and Rider's eye.
+3. Choose Scene light and Clear, then Start 500 m demo. Look to the
+   kerbs and the side roads. For a different view try Sunset ride
+   in Chase, or Café strip in daylight. Day to dusk changes the light
+   as you ride. The bike data in these short demos is simulated.
+4. For a different start, select your route or import a GPX. Expand
+   Choose a start on your route, then type a distance or drag the
+   slider. The closest usable section appears below.
+5. Finish the demo. Press Q then Enter in the host.
+
+Quiet - PC demo and Quiet - Phone host turn off the new pedestrians,
+vehicles, side-road barriers and terraces. Buildings, street lighting,
+course spectators and riders stay visible. Close the regular host
+before opening a quiet one.
+
+Ride with the KICKR
+
+1. Close other Switchback hosts. Open 2 - Phone host and leave that
+   window open. Only one viewer can connect. For a lighter stream use
+   Eco - Phone host instead. The previous 10.4 host is still available.
+2. Use the existing Switchback Android app on the same trusted home
+   network as the PC. Enter the address and pairing code from the PC
+   under PC link on Ride. Wait for PC connected.
+3. Pair your KICKR, heart-rate sensor and Clicks on the phone. Check
+   for live power and cadence. Choose Cape Town Cycle Tour and the
+   section, mode, camera and light you want. Start demo uses simulated
+   data. Check the trainer connection before starting your ride.
+4. For a test trace, enable Record ride diagnostics locally before
+   starting. Tap Mark moment to flag anything you notice on the road.
+   A short ride is enough. Choose Save & end on the phone, then Q
+   and Enter on the PC.
+5. Once saved, open Log and choose Export ride diagnostics. Transfer
+   the .trace.json file to the PC. In 3 - Ride lab choose Import ride,
+   GPX or CSV. Keep traces private.
+
+Side streets are based on local road data. Cars, people and businesses
+are simulated. The course is closed to traffic. Outside the installed
+map packs, routes use generated scenery. The shortcuts depend on the
+original location of the Switchback project on this PC.
+
+Map data © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright

@@ -5,11 +5,12 @@ const {out}=require('./stage.cjs')
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const has=s=>process.argv.includes('--'+s)
 const before=has('before')
-const atmosphere=has('atmosphere')
+const streets=has('streets')
+const atmosphere=has('atmosphere')||streets
 const landscapes=has('landscapes')||atmosphere
 const roadside=has('roadside')||landscapes
-const dest=path.join(out,atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
-const pair=atmosphere?['landscapes','atmosphere']:landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
+const dest=path.join(out,streets?'StreetsReview':atmosphere?'AtmosphereReview':landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
+const pair=streets?['atmosphere','streets']:atmosphere?['landscapes','atmosphere']:landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
 const folder=path.join(dest,pair[before?0:1])
 const places=[
  // Id, start in metres, sun, camera, weather
@@ -51,6 +52,15 @@ if(atmosphere){
  }
  for(const s of shots)s.splice(1,4,...locations[s[0]])
 }
+if(streets){
+ const locations={
+  city:[31390,0,'eyes',0],avenue:[30771,0,'eyes',0],
+  promenade:[108035,2,'eyes',0],stelvio:[72590,1,'eyes',0],
+  valley:[774,0,'eyes',0],fork:[108038,1,'chase',0],
+  water:[757,0,'verge',0],summit:[25710,0,'chase',0]
+ }
+ for(const s of shots)s.splice(1,4,...locations[s[0]])
+}
 async function choose(page,name){
  await page.evaluate(pass=>{
   if(inRide)finish(true)
@@ -61,14 +71,14 @@ async function choose(page,name){
    setRoute(a,a.key)
    preview()
   }
- },name==='stelvio'||(!atmosphere&&name==='summit'))
+ },(!streets&&name==='stelvio')||(!atmosphere&&name==='summit'))
  await page.waitForTimeout(700)
 }
 async function confirmSection(page,metres){
  // A slow seek may still be sending valid video from a previous stop.
  // Require the actual renderer tile plus three freshly decoded frames.
  const expected=Math.floor(metres/128)
- const log=path.join(out,'Atmosphere/Saved/Atmosphere.log')
+ const log=path.join(out,streets&&!before?'Streets/Saved/Streets.log':'Atmosphere/Saved/Atmosphere.log')
  for(let n=0;n<60;n++){
   const tile=[...fs.readFileSync(log,'utf8').matchAll(/Roadside tile (\d+) placed /g)].at(-1)
   if(tile&&Number(tile[1])===expected){
@@ -87,7 +97,7 @@ async function settle(page,metres){
  // In Atmosphere we can test the actual renderer tile and the decoded
  // frame counter. A sunlit road may have no dark foreground pixels.
  await page.waitForTimeout(1600)
- if(atmosphere&&!before&&Number.isFinite(metres)){
+ if((streets||atmosphere&&!before)&&Number.isFinite(metres)){
   await confirmSection(page,metres)
   await page.waitForTimeout(310)
   return
@@ -125,15 +135,28 @@ async function ride(page,shot){
   return
  }
  if((!has('movie')&&!has('quick')&&!has('probe'))||name==='valley')return
- await page.evaluate(()=>{
-  const len=route.len,position=scout.pos
-  $('fromHere').click()
-  if(Math.abs(route.len-(len-position))>22)throw Error('Incorrect segment')
-  if(route.fineCoords&&Math.abs(route.fineCoords[0][0]-route.coords[0][0])>1e-6)throw Error('Coordinates')
-  startRide()
- })
- await page.waitForFunction(()=>running&&!real&&passReady()&&dist>9&&$('pcVideo').readyState>=2,null,{timeout:23000})
+ if(streets){
+  // Seek inside the simulated ride. Cutting a new route here inserts a
+  // festival, two rows of fans and a start arch at every comparison point.
+  await page.evaluate(start=>{
+   if(connected||window.Bike||inRide||view||!route.cape||route.len<108000)throw Error('Full simulated Cape course required')
+   startRide()
+   if(!running||real)throw Error('Cannot seek a live ride')
+   dist=start-10
+  },d)
+  await page.waitForFunction(start=>running&&!real&&passReady()&&dist>=start&&$('pcVideo').readyState>=2,d,{timeout:23000})
+ }else{
+  await page.evaluate(()=>{
+   const len=route.len,position=scout.pos
+   $('fromHere').click()
+   if(Math.abs(route.len-(len-position))>22)throw Error('Incorrect segment')
+   if(route.fineCoords&&Math.abs(route.fineCoords[0][0]-route.coords[0][0])>1e-6)throw Error('Coordinates')
+   startRide()
+  })
+  await page.waitForFunction(()=>running&&!real&&passReady()&&dist>9&&$('pcVideo').readyState>=2,null,{timeout:23000})
+ }
  const stats=await page.evaluate(()=>[config.camera,horizonClock().weather,dist,passReady(),$('pcVideo').videoWidth])
+ if(streets)assert.ok(Math.abs(stats[2]-d)<2,'Late simulated course seek')
  assert.equal(stats[0],cam)
  assert.ok(Math.abs(stats[1]-weather)<.02)
  assert.equal(stats[4],1920)
@@ -149,7 +172,7 @@ async function ride(page,shot){
   const snapshot=await sample(page)
   const data=await (has('native')?require('./stream.cjs').capture:record)(page,name,7,folder)
   await report(page,name+' rec',snapshot)
-  fs.writeFileSync(path.join(folder,name+'.json'),JSON.stringify({start:stats[2],...(atmosphere?{distanceM:d,sun,cam,weather}:{}),...data}))
+  fs.writeFileSync(path.join(folder,name+'.json'),JSON.stringify({start:stats[2],...(atmosphere?{distanceM:d,sun,cam,weather,...(streets?{fullCourse:true}:{})}:{}),...data}))
  }
  await page.evaluate(()=>finish(true))
 }
@@ -180,6 +203,18 @@ async function run(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  await page.evaluate(()=>tab(0))
  await page.waitForTimeout(1300)
+ if(streets&&has('scout-streets')){
+  await choose(page,'city')
+  for(const item of process.env.STREET_STOPS.split(',')){
+   const [metres,sun='0',cam='eyes']=item.split('-')
+   const d=Number(metres)
+   assert.ok(Number.isInteger(d)&&d>0&&d<108869)
+   await location(page,d,Number(sun),cam,0)
+   await settle(page,d)
+   await grab(page,'stop-'+item,folder)
+  }
+  return
+ }
  if(roadside&&has('tour')){
   await choose(page,'city')
   const stops=[]
@@ -209,11 +244,11 @@ async function run(page){
  }
 }
 if(require.main===module){
- if(atmosphere&&!before)process.env.SWITCHBACK_CAPTURE='1'
+ if(streets||atmosphere&&!before)process.env.SWITCHBACK_CAPTURE='1'
  fs.mkdirSync(folder,{recursive:true})
  const selected=pair[before?0:1]
  const dir=selected==='meridian'?undefined:path.join(out,selected[0].toUpperCase()+selected.slice(1)+'Runtime')
  const viewer=selected==='meridian'?undefined:path.join(out,selected+'-client/assets/index.html')
  withHost(run,dir,viewer,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
 }
-module.exports={dest,shots,places,roadside,pair,landscapes,atmosphere}
+module.exports={dest,shots,places,roadside,pair,landscapes,atmosphere,streets}

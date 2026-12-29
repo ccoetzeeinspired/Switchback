@@ -174,7 +174,7 @@ function encode(){
  go('-xerror','-i','Meridian.mp4','-f','null','-')
 }
 async function withHost(visit,dir=runtime,client=path.join(runtime,'../meridian-client/assets/index.html'),mode='--hd',setupPage){
- const host=spawn(process.execPath,[path.join(dir,'host.cjs'),'--ride',mode],{windowsHide:true})
+ const host=spawn(process.execPath,[path.join(dir,'host.cjs'),'--ride',...[mode].flat()],{windowsHide:true})
  const shutdown=()=>{if(host.exitCode===null&&!host.stdin.destroyed)host.stdin.end('q\n')}
  host.stdin.on('error',()=>{})
  process.once('SIGINT',shutdown);process.once('SIGTERM',shutdown)

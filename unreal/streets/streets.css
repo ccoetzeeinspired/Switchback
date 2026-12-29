@@ -1,0 +1,19 @@
+/* Nine demo cards keep the start controls within easy reach. */
+#tarmac .tmPlaces button {
+ height:clamp(108px,9vw,123px);
+ background-position:center 53%;
+}
+@media (max-width:660px) {
+ #tarmac .tmPlaces {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #tarmac .tmPlaces button {height:102px;padding:10px}
+ #tarmac .tmPlaces #tm-market {grid-column:1/-1;height:112px}
+ #tarmac .tmPlaces strong {font-size:16px}
+ #tarmac .tmPlaces span {font-size:11px;line-height:1.18}
+ #tarmac .tmPlaces button[aria-pressed=true]::before {
+  top:6px;right:6px;height:21px;width:21px;line-height:21px
+ }
+}
+@media (max-width:360px) {
+ #tarmac .tmPlaces {grid-template-columns:minmax(0,1fr)}
+ #tarmac .tmPlaces button {height:76px}
+}

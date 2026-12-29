@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.5 · Living Streets
+
+![A junction in Atmosphere 10.4 on the left and Living Streets 10.5 on the right, above a ride along the promenade at golden hour](docs/streets105.jpg)
+
+[Ride a 500 m section](unreal/streets/README.md) at **30.778 km** on the Cape Town Cycle Tour. Pick **Living streets** and **Rider’s eye** in the PC demo. Look for cars waiting behind the barriers on side roads, or try **Café strip** and **Sunset ride** for two different neighbourhoods.
+
+The renderer uses mapped roads and the actual pavement it builds to place walkers, runners, terraces and event traffic. Cars stay off the cycling line. Quiet mode leaves the new street activity out. The [Android trainer and recording workflow](unreal/precision/README.md) stays the same.
+
+The street scenes are simulated. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Sources and checks](unreal/streets/README.md#verification).
+
 ## Reality 10.4 · Atmosphere
 
 ![Chapman’s Peak at golden hour in 10.3 on the left and 10.4 on the right, above a daylight ride at kilometre 30](docs/atmosphere104.jpg)
