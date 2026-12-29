@@ -2,6 +2,16 @@
 
 A personal indoor cycling studio for Android and desktop. Create a route, ride a GPX track or follow a structured workout. Use the demo without hardware or connect a trainer over Bluetooth FTMS.
 
+## Reality 10.3 · Living Landscapes
+
+![The Atlantic promenade in 10.2 and 10.3, followed by the chase camera six kilometres into the Cape Town Cycle Tour](docs/landscapes103.jpg)
+
+[Ride through Living Landscapes](unreal/landscapes/README.md) with six short demo sections or your own GPX. The top row shows the same stretch of the Cape Town Cycle Tour in 10.2 on the left and 10.3 on the right. The lower frame follows a rider through the trees.
+
+Blender-built branches and palm fronds cast moving shadows. The terrain now shares slope and colour between neighbouring faces. Windows, balconies and shopfronts follow mapped buildings where footprints are available. Individual trees and architectural details are illustrative. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Surface and foliage credits](unreal/landscapes/README.md#sources).
+
+The Windows host keeps the existing Android connection and ride controls. For a trainer session, the phone can [record a diagnostic trace](unreal/precision/README.md) for local review in Ride Lab.
+
 ## Reality 10.2 · Roadside
 
 ![Stelvio with Tarmac on the left and Roadside on the right, above a low camera view along the sandstone at Chapman’s Peak](docs/roadside102.jpg)

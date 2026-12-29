@@ -1,0 +1,15 @@
+    # Additional illumination for sky-facing and translucent foliage.
+    if name in ("Lace", "Needles", "Blade", "Timber", "Husk"):
+        nodes["Seed"] = mel.create_material_expression(mat, u.MaterialExpressionPerInstanceRandom, -1320, -685)
+        if cutout:
+            mat.set_editor_property("opacity_mask_clip_value", .244)
+            shade = program(mat, -670, 16, types.CMOT_FLOAT3, nodes, """
+float3 tint=lerp(float3(1.16,1.05,.81),float3(.74,1.01,1.17),Seed);
+return Colour.rgb*tint*(.95+.39*Growth.y)*(.88+.24*Finish.r);
+""")
+            glow = program(mat, -660, 250, types.CMOT_FLOAT3, nodes, """
+return Colour.rgb*float3(.55,.62,.53)*(.55+.75*Growth.x)*(.8+.4*Seed);
+""")
+        else:
+            shade = program(mat, -670, 16, types.CMOT_FLOAT3, nodes,
+                            "return Colour.rgb*(1.37+.79*Seed)*(.67+.33*Finish.r);")

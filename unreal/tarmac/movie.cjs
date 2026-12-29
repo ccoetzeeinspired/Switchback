@@ -1,8 +1,8 @@
 // Compose silent in-game captures. The two columns use identical central
 // crops and shot presets. No frame interpolation or added road detail.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
-const {dest,roadside,pair:versions}=require('./review.cjs')
-const nameOfFilm=roadside?'Roadside.mp4':'Tarmac.mp4'
+const {dest,roadside,pair:versions,landscapes}=require('./review.cjs')
+const nameOfFilm=landscapes?'Landscapes.mp4':roadside?'Roadside.mp4':'Tarmac.mp4'
 const ff=process.env.FFMPEG||'ffmpeg'
 function go(...args){
  execFileSync(ff,['-hide_banner','-loglevel','error','-nostdin','-y',...args],{windowsHide:true,cwd:dest})
@@ -20,6 +20,14 @@ if(roadside){
  cuts[4][2]='RAIN     /     LEFT VERGE'
  cuts[5][2]='ITALY     /     LEFT VERGE'
  cuts[6][2]='SOUTH AFRICA     /     RIGHT VERGE'
+}
+if(landscapes){
+ cuts[1]=['avenue','Under the pines','CAPE TOWN     /     CHASE',true]
+ cuts[2][2]='ASCENT     /     RIDER VIEW'
+ cuts[3]=['promenade','Atlantic promenade','CAPE TOWN     /     RIDER VIEW',true]
+ cuts[4][1]='Atlantic promenade'
+ cuts[5][2]='ITALY     /     CHASE'
+ cuts[6][2]='GOLDEN HOUR     /     RIDER VIEW'
 }
 // Pick the same real time range on both sides, trimming the ends of long
 // takes, e.g. when the PC was busy at a cut. Never stretch a ride to fit.
@@ -59,9 +67,9 @@ function titles(){
   const box=(x,y,w,h,c='261F0A',alpha='22',d)=>add(x,y,'\\p1\\1c&H'+c+'&\\1a&H'+alpha+'&','m 0 0 l '+w+' 0 '+w+' '+h+' 0 '+h,d)
   for(const left of (pair?[true,false]:[false])){
    const x=pair&&!left?1000:40
-   box(x,40,308,61,'302613')
+   box(x,40,landscapes?368:308,61,'302613')
    box(x,40,6,61,left?'EFDDBB':'5487FF','00')
-   add(x+24,54,'\\fs29\\fsp1',roadside?(left?'TARMAC   10.1':'ROADSIDE   10.2'):(left?'MERIDIAN   10.0':'TARMAC   10.1'))
+   add(x+24,54,'\\fs29\\fsp1',landscapes?(left?'ROADSIDE   10.2':'LANDSCAPES   10.3'):roadside?(left?'TARMAC   10.1':'ROADSIDE   10.2'):(left?'MERIDIAN   10.0':'TARMAC   10.1'))
   }
   box(40,863,509,125,'302613','28',3.5)
   box(40,863,6,125,'5487FF','00',3.5)
@@ -84,7 +92,7 @@ function encode(){
   const start=windowFor(id,pair)
   const normalized='trim=start='+start+',setpts=PTS-STARTPTS,fps=60,trim=end_frame='+duration(id)*60+',setsar=1'
   // Matched framing. Keep the outside detail in frame on each turn.
-  const x=roadside?({city:204,rain:284,peak:808,stelvio:118})[id]??480:480
+  const x=landscapes?({city:954,avenue:104,promenade:888,stelvio:326})[id]??480:roadside?({city:204,rain:284,peak:808,stelvio:118})[id]??480:480
   const half=normalized+',crop=960:1080:'+x+':0'
   const compare='[0:v]'+half+'[old];[1:v]'+half+'[new];[old][new]hstack=2:shortest=1,drawbox=x=958:y=0:w=4:h=1080:c=white@0.7:t=fill'
   const inputs=pair?versions.flatMap(src):src(versions[1])

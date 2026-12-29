@@ -1,7 +1,8 @@
 // Exercise the renderer with the full Cape Town GPX on disk. No phone or trainer required.
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process'),{pathToFileURL}=require('node:url')
-const target=process.argv.includes('--roadside')?'roadside':process.argv.includes('--tarmac')?'tarmac':'meridian'
+const landscapes=process.argv.includes('--landscapes')
+const target=['landscapes','roadside','tarmac'].find(k=>process.argv.includes('--'+k))||'meridian'
 const build=target==='meridian'?require('./stage.cjs'):require('../'+target+'/runtime.cjs')
 const {saved,runtime}=build
 const out=path.resolve(runtime,'..')
@@ -37,14 +38,25 @@ async function sweep(){
    await sleep(1000)
    const lines=fs.readFileSync(log,'utf8').split('\n')
    if(lines.some(x=>x.includes('traversal complete: '+Math.ceil(length/128)+' sections'))){
-    if(target==='roadside'){
+    if(landscapes||target==='roadside'){
      const counts=new Map()
      for(const line of lines){
       const m=line.match(/Roadside tile (\d+) placed (\d+) culled (\d+)/)
       if(m)counts.set(+m[1],[+m[2],+m[3]])
      }
-     if(!lines.some(s=>s.includes('Roadside field library 12/12')))throw Error('Incomplete model library')
+     if(!lines.some(s=>s.includes(landscapes?'Roadside field library 24/24':'Roadside field library 12/12')))throw Error('Incomplete model library')
      for(let n=0;n<Math.ceil(length/128);n++)if(!counts.has(n))throw Error('Missing tile '+n)
+     if(landscapes){
+      const trees=new Map()
+      for(const line of lines){
+       const match=line.match(/Landscapes tile (\d+) trees (\d+)/)
+       if(match)trees.set(+match[1],+match[2])
+      }
+      for(const [n,[count]] of counts)if(!trees.has(n)||trees.get(n)>1050||trees.get(n)*2>count)throw Error('Invalid canopy count at '+n)
+      const totals=[...trees.values()]
+      if(Math.max(...totals)<10)throw Error('No forest loaded')
+      console.log('Canopy tiles',totals.filter(x=>x>0).length,'max trees',Math.max(...totals))
+     }
      const plants=[...counts.values()].map(a=>a[0])
      console.log('Roadside tiles',counts.size,'min/max instances',Math.min(...plants),Math.max(...plants),'mean',Math.round(plants.reduce((a,b)=>a+b)/plants.length))
     }

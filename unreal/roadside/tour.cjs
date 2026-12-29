@@ -1,7 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {out,read,save,edit}=require('./stage.cjs')
-const dest=path.join(out,'RoadsideReview')
-const source=path.join(dest,'roadside')
+const landscapes=process.argv.includes('--landscapes')
+const dest=path.join(out,landscapes?'LandscapesReview':'RoadsideReview')
+const source=path.join(dest,landscapes?'landscapes':'roadside')
 const entries=JSON.parse(read(path.join(source,'positions.json')))
 assert.equal(entries.length,14)
 const stops=entries.map(({km,height,grade},index)=>{
@@ -11,4 +12,4 @@ const stops=entries.map(({km,height,grade},index)=>{
  assert.ok(data.length>30000&&data[0]===255&&data[1]===216)
  return {km,height,grade,frame:'data:image/jpeg;base64,'+data.toString('base64')}
 })
-save(path.join(dest,'Cape Tour.html'),edit(read(path.join(__dirname,'tour.html')),'/*STOPS*/[]',JSON.stringify(stops)))
+save(path.join(dest,'Cape Tour.html'),edit(read(path.join(__dirname,'tour.html')).replace('Roadside 10.2',landscapes?'Living Landscapes 10.3':'Roadside 10.2'),'/*STOPS*/[]',JSON.stringify(stops)))

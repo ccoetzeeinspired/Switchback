@@ -1,0 +1,9 @@
+        # Preserve fine leaves at distance and feather the last quarter of the instance range.
+        if name in ("Lace", "Needles", "Blade"):
+            fade = mel.create_material_expression(mat, u.MaterialExpressionPerInstanceFadeAmount, -1160, -790)
+            coverage = program(mat, -610, -785, types.CMOT_FLOAT1,
+                               {"MaskMap": samples["Cut"], "Visibility": fade},
+                               "return MaskMap.r*saturate(Visibility*1.1);")
+            output(coverage, "", props.MP_OPACITY_MASK)
+        else:
+            output(samples["Cut"], "R", props.MP_OPACITY_MASK)

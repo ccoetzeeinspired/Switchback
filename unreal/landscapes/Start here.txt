@@ -1,0 +1,47 @@
+SWITCHBACK    /    REALITY 10.3    /    LIVING LANDSCAPES
+
+Ride with your Android phone
+
+1. Close any other Switchback host with Q then Enter.
+2. Open 2 - Phone host and keep its window open.
+3. On your phone, use your existing Switchback app. Connect to the
+   same trusted home network as the PC. In Ride, enter the address
+   and pairing code from the PC window under PC link.
+4. Pair the KICKR on the phone. Pair the heart-rate sensor and Click
+   controls there too if you are using them. Check live watts and RPM.
+5. If you want a trace for this ride, make sure Record ride diagnostics
+   locally is checked. Wait for PC connected. Choose Cape Town Cycle
+   Tour, the section and your preferred ride mode. Check that the app
+   shows a connected trainer. Start demo uses simulated ride data.
+6. Use Mark moment if you want to flag something during the ride.
+   Choose Save & end on the phone, then Q and Enter on the PC.
+7. If recording was on, open Log and choose Export ride diagnostics
+   after saving finishes. Move the .trace.json file to the PC to review
+   it in 3 - Ride lab using Import ride, GPX or CSV. Keep the file private.
+
+For a lighter stream use Eco - Phone host. Only one viewer can connect
+at a time. If you prefer to ride with the previous build, close this
+host first and use the 10.2 phone host. Both use the same phone app.
+
+Watch without starting Unreal
+
+Landscapes.mp4 shows matched runs in Roadside 10.2 on the left and
+Living Landscapes 10.3 on the right. The last three clips fill the frame.
+In Compare.html drag the divider to compare five fixed viewpoints.
+Cape Tour.html visits 14 stops across the route with distance and grade.
+The video and both HTML files work offline and can travel separately.
+
+Explore the scenery without a trainer
+
+1. Close other Switchback hosts. Open 1 - PC demo and wait for the
+   browser to connect. Keep the terminal open.
+2. On Ride, try Under the pines, Atlantic coast or Open country.
+   Pick a camera and weather, then press Start 500 m demo.
+3. To ride part of another route, select it or load a GPX, then open
+   Choose a start on your route. Drag the slider or enter a kilometre.
+   The readout shows the interval snapped to the elevation samples.
+4. Finish the demo in the browser. Press Q and Enter in the host.
+
+These scenes combine map data and illustrative scenery. A route without
+an offline map pack uses generated surrounding terrain. The shortcuts
+need the local Switchback project and its original folder location.

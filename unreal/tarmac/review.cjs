@@ -5,9 +5,10 @@ const {out}=require('./stage.cjs')
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
 const has=s=>process.argv.includes('--'+s)
 const before=has('before')
-const roadside=has('roadside')
-const dest=path.join(out,roadside?'RoadsideReview':'TarmacReview')
-const pair=roadside?['tarmac','roadside']:['meridian','tarmac']
+const landscapes=has('landscapes')
+const roadside=has('roadside')||landscapes
+const dest=path.join(out,landscapes?'LandscapesReview':roadside?'RoadsideReview':'TarmacReview')
+const pair=landscapes?['roadside','landscapes']:roadside?['tarmac','roadside']:['meridian','tarmac']
 const folder=path.join(dest,pair[before?0:1])
 const places=[
  // Id, start in metres, sun, camera, weather
@@ -15,6 +16,11 @@ const places=[
  ['peak',80000,1,'chase',0],
  ['stelvio',11480,0,'wheel',0]
 ]
+if(landscapes){
+ places[1]=['avenue',6000,0,'chase',0]
+ places[2][3]='eyes'
+ places.push(['valley',20000,0,'eyes',0])
+}
 const shots=[
  ...places.slice(0,2),
  ['rain',122,0,'eyes',2],
@@ -27,6 +33,12 @@ if(roadside){
  shots.find(a=>a[0]==='fork').splice(1,3,80062,1,'bank')
  shots.find(a=>a[0]==='water').splice(1,3,132,0,'verge')
  shots.find(a=>a[0]==='summit').splice(1,3,11516,0,'verge')
+}
+if(landscapes){
+ shots.find(a=>a[0]==='rain').splice(0,5,'promenade',108000,0,'eyes',0)
+ shots.find(a=>a[0]==='water').splice(1,3,108085,0,'verge')
+ shots.find(a=>a[0]==='summit').splice(1,3,11620,0,'chase')
+ shots.find(a=>a[0]==='fork').splice(1,3,80062,1,'eyes')
 }
 async function choose(page,name){
  await page.evaluate(pass=>{
@@ -67,7 +79,7 @@ async function ride(page,shot){
  const state=await page.evaluate(()=>[route.len,$('mLayers').textContent,scout.pos])
  assert.ok(state[0]>d&&Math.abs(state[2]-d)<2,state.join(' '))
  assert.ok(state[1].includes('Satellite colour'),state[1])
- if(has('sample')||['city','peak','stelvio','rain'].includes(name))await settle(page)
+ if(landscapes||has('sample')||['city','peak','stelvio','rain'].includes(name))await settle(page)
  await grab(page,name+'-still',folder)
  console.log('Preview',name,Math.round(state[0]),state[2])
  if(has('sample')){
@@ -78,7 +90,7 @@ async function ride(page,shot){
   }
   return
  }
- if(!has('movie')&&!has('quick')&&!has('probe'))return
+ if((!has('movie')&&!has('quick')&&!has('probe'))||name==='valley')return
  await page.evaluate(()=>{
   const len=route.len,position=scout.pos
   $('fromHere').click()
@@ -150,10 +162,11 @@ async function run(page){
   return
  }
  if(has('ui')){
-  await require('./ui-test.cjs')(page,folder,has('long'),roadside)
+  await require('./ui-test.cjs')(page,folder,has('long'),roadside,landscapes)
   if(!has('sample'))return
  }
  for(const shot of shots){
+  if(before&&landscapes&&!['city','avenue','stelvio','promenade','valley'].includes(shot[0]))continue
   if(before&&['contact','verge','bank'].includes(shot[3]))continue
   if(has('sample')&&!places.some(p=>p[0]===shot[0]))continue
   if(process.env.TARMAC_SHOTS&&!process.env.TARMAC_SHOTS.split(',').includes(shot[0]))continue
@@ -162,7 +175,9 @@ async function run(page){
 }
 if(require.main===module){
  fs.mkdirSync(folder,{recursive:true})
- const args=before&&!roadside?[undefined,undefined]:[path.join(out,!before&&roadside?'RoadsideRuntime':'TarmacRuntime'),path.join(out,pair[before?0:1]+'-client/assets/index.html')]
- withHost(run,...args,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
+ const selected=pair[before?0:1]
+ const dir=selected==='meridian'?undefined:path.join(out,selected[0].toUpperCase()+selected.slice(1)+'Runtime')
+ const viewer=selected==='meridian'?undefined:path.join(out,selected+'-client/assets/index.html')
+ withHost(run,dir,viewer,has('eco')?'--eco':'--hd',setupPage).catch(e=>{console.error(scrub(e.stack));process.exitCode=1})
 }
-module.exports={dest,shots,places,roadside,pair}
+module.exports={dest,shots,places,roadside,pair,landscapes}

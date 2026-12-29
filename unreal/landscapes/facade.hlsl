@@ -1,0 +1,58 @@
+// The wall coordinates are local to a mapped footprint edge. Whole bays
+// meet the corners even on oblique streets, with space for the end piers.
+[branch] if(layer>=38&&layer<=42){
+ bool shop=layer==42;
+ float height=Surface.y;
+ float2 along=normalize(float2(-N.y,N.x)+.00001);
+ float2 wallPosition=float2(dot(p.xy,along),p.z);
+ float2 facade=shop?wallPosition/float2(2.8,3.1):float2((Surface.x-layer)*160.,height/3.1);
+ float2 cell=frac(facade);
+ float2 seed=hz.pair(floor(facade)+floor(pigment.rg*64.)*23.);
+ float2 inset=layer==38?float2(.165,.204):layer==39?float2(.084,.14):layer==40?float2(.036,.114):float2(.018,.048);
+ float2 opening=abs(cell-.5)-(.5-inset);
+ float rim=max(opening.x,opening.y);
+ float aa=clamp(.002+footprint*.315,.002,.19);
+ float openingMask=shop?1.:smoothstep(.05,.23,height)*(1.-smoothstep(-aa,aa,rim));
+ float reveal=1.-smoothstep(.009-aa,.016+aa,abs(rim));
+ float panes=layer==41?3.:2.;
+ float rail=abs(frac(cell.x*panes+.5)-.5)/panes;
+ float trim=1.-smoothstep(.004-aa,.009+aa,min(rail,abs(cell.y-.726)));
+ float3 frame=(layer==39||layer==40)?float3(.038,.05,.056):float3(.46,.48,.45);
+ float3 plaster=pigment;
+ float2 ddWall=float2(max(.0001,footprint*.297),0.);
+ float2 grainUV=wallPosition*.297;
+ float3 render=Texture2DSampleGrad(RenderBase,PitchBaseSampler,grainUV,ddWall,ddWall.yx).rgb;
+ float coat=Texture2DSampleGrad(RenderFinish,PitchBaseSampler,grainUV,ddWall,ddWall.yx).r;
+ float2 scratch=Texture2DSampleGrad(RenderRelief,PitchBaseSampler,grainUV,ddWall,ddWall.yx).rg*2.-1.;
+ float streak=hz.n(wallPosition*float2(6.,.146));
+ float patina=(.78+.24*coat)*(.88+.18*streak)*clamp(.74+.7*render.g,.78,1.23);
+ float crown=smoothstep(.0,.08,cell.y)*(1.-smoothstep(.87,1.,cell.y));
+ plaster*=patina*(.68+.32*crown)*lerp(.66,1.,smoothstep(.08,2.02,height));
+ float facing=max(.12,dot(v,N));
+ float2 eye=float2(dot(v.xy,along),v.z)/facing;
+ float2 back=cell-.123*eye;
+ float2 recess=abs(back-.5)-(.5-inset);
+ float bevel=smoothstep(-aa,.014+aa,max(recess.x,recess.y));
+ float drapes=1.-smoothstep(.013,.048+aa,abs(back.x-.51)-(.06+.35*seed.y));
+ float ribs=hz.n(float2(back.x*31.,seed.y*117.));
+ float curtain=lerp(.66+.32*ribs,.085,drapes);
+ float blind=smoothstep(.51+seed.x*.55,.54+seed.x*.55,back.y);
+ float louvres=.87+.13*cos(back.y*138.)*(1.-smoothstep(.008,.057,footprint));
+ float interior=lerp(curtain, louvres,blind);
+ float3 room=lerp(float3(.032,.045,.052),float3(.26,.233,.189),interior)*(.44+.43*seed.x);
+ room=lerp(room,room*.47+.023,bevel);
+ float3 skyRay=reflect(-v,N);
+ float fresnel=.12+.74*pow(1.-saturate(facing),4.);
+ float3 outdoors=lerp(float3(.046,.072,.077),litSky,smoothstep(-.1,.34,skyRay.z));
+ float skyline=hz.n(float2(floor(atan2(skyRay.y,skyRay.x)*7.),11.));
+ outdoors*=.53+.47*smoothstep(.12*skyline-.04,.12*skyline+.04,skyRay.z);
+ float3 pane=room*float3(.62,.86,.97);
+ float glowWindow=blue*smoothstep(.61,.72,seed.y)*(.36+.42*interior);
+ float glass=openingMask*(1.-trim)*(shop?1.:1.-reveal);
+ float3 reflection=outdoors*(.21+fresnel)*(.75+.3*seed.y);
+ pigment=lerp(plaster,pane,openingMask);
+ pigment=lerp(pigment,frame,shop?trim:max(trim*openingMask,reveal));
+ extra+=glass*(reflection+glowWindow*float3(1.,.57,.25));
+ rough=lerp(.87,.17,glass);
+ normalWS=normalize(N+float3(along*scratch.x,scratch.y)*.18*(1.-openingMask));
+}

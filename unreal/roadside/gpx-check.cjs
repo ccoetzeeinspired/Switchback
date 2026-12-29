@@ -2,8 +2,9 @@
 // end-of-route clamp, camera, sample split and simulated ride clock.
 const assert=require('node:assert/strict'),path=require('node:path')
 const {withHost,grab,scrub}=require('../meridian/review.cjs')
-const {runtime,client}=require('./runtime.cjs')
-const folder=path.resolve(runtime,'../RoadsideReview/roadside')
+const landscapes=process.argv.includes('--landscapes')
+const {runtime,client}=require(landscapes?'../landscapes/runtime.cjs':'./runtime.cjs')
+const folder=path.resolve(runtime,landscapes?'../LandscapesReview/landscapes':'../RoadsideReview/roadside')
 async function gpx(page){
  await page.waitForFunction(()=>$('pcStatus').textContent.includes('ready to ride'),null,{timeout:40000})
  const len=await page.evaluate(()=>{

@@ -1,7 +1,8 @@
 const path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const {chromium}=require('playwright-core')
-const base=process.argv[2]||path.resolve(__dirname,'../../out/RoadsideReview')
+const landscapes=process.argv.includes('--landscapes')
+const base=process.argv.slice(2).find(a=>!a.startsWith('--'))||path.resolve(__dirname,landscapes?'../../out/LandscapesReview':'../../out/RoadsideReview')
 async function check(){
  const b=await chromium.launch({channel:'chrome'})
  try{
@@ -28,7 +29,7 @@ async function check(){
     assert.equal(await p.locator('#old').isHidden(),true)
     await slider.press('End')
     assert.equal(await p.locator('#new').isHidden(),true)
-    assert.deepEqual(await p.locator('figure b').allTextContents(),['Tarmac 10.1','Roadside 10.2'])
+    assert.deepEqual(await p.locator('figure b').allTextContents(),landscapes?['Roadside 10.2','Landscapes 10.3']:['Tarmac 10.1','Roadside 10.2'])
    }else{
     await p.keyboard.press('ArrowRight')
     assert.equal(await p.textContent('#dist'),'0.12 km')

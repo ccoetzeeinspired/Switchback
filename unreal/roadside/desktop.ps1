@@ -1,11 +1,14 @@
-param([string]$Folder=(Join-Path ([Environment]::GetFolderPath('Desktop')) 'Switchback Reality 10.2'))
+param([string]$Folder,[switch]$Landscapes)
+$edition=if($Landscapes){'Landscapes'}else{'Roadside'}
+$version=if($Landscapes){'10.3'}else{'10.2'}
+if(!$Folder){$Folder=Join-Path ([Environment]::GetFolderPath('Desktop')) "Switchback Reality $version"}
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath "$PSScriptRoot\..\..").Path
-$launcher="$root\out\RoadsideRuntime\Launch.cmd"
-$client="$root\out\roadside-client\assets\index.html"
-$review="$root\out\RoadsideReview"
-$renderer="$root\out\Roadside\Saved\Reality\Windows\Pass\Binaries\Win64\Pass.exe"
-foreach($asset in $launcher,$client,$renderer,"$review\Compare.html","$review\Cape Tour.html","$review\Roadside.mp4"){
+$launcher="$root\out\${edition}Runtime\Launch.cmd"
+$client="$root\out\$($edition.ToLowerInvariant())-client\assets\index.html"
+$review="$root\out\${edition}Review"
+$renderer="$root\out\$edition\Saved\Reality\Windows\Pass\Binaries\Win64\Pass.exe"
+foreach($asset in $launcher,$client,$renderer,"$review\Compare.html","$review\Cape Tour.html","$review\$edition.mp4"){
  if(!(Test-Path -LiteralPath $asset -PathType Leaf)){throw "Missing release file $asset"}
 }
 $folderPath=(New-Item -Path $Folder -ItemType Directory -Force).FullName
@@ -22,13 +25,15 @@ function Add-RoadsideShortcut([string]$Name,[string]$Target,[string]$Flags=''){
 }
 Add-RoadsideShortcut '1 - PC demo' $launcher
 Add-RoadsideShortcut '2 - Phone host' $launcher 'phone'
+if($Landscapes){Add-RoadsideShortcut '3 - Ride lab' "$root\out\meridian-client\Meridian Lab.html"}
 Add-RoadsideShortcut 'Eco - Phone host' $launcher 'phone eco'
 Add-RoadsideShortcut 'Manual pairing - PC viewer' $client
-foreach($name in 'Compare.html','Cape Tour.html','Roadside.mp4'){
+foreach($name in 'Compare.html','Cape Tour.html',"$edition.mp4"){
  $dest=Join-Path $folderPath $name
  $from=Join-Path $review $name
  Copy-Item -LiteralPath $from -Destination $dest -Force
  if((Get-FileHash -LiteralPath $dest).Hash -ne (Get-FileHash -LiteralPath $from).Hash){throw "Copy failed for $name"}
 }
-Copy-Item -LiteralPath "$PSScriptRoot\Start here.txt" -Destination $folderPath -Force
+$guide=if($Landscapes){"$PSScriptRoot\..\landscapes\Start here.txt"}else{"$PSScriptRoot\Start here.txt"}
+Copy-Item -LiteralPath $guide -Destination $folderPath -Force
 Write-Output $folderPath
